@@ -284,7 +284,7 @@
             "syncedCloud": "Molndata synkroniserade.",
             "upToDate": "Dina inställningar är uppdaterade.",
             "updated": "Dina inställningar har uppdaterats! Klicka här för att starta om för att tillämpa ändringarna helt!",
-            "updatedRemote": "Inställningarna synkroniserade med molnet!"
+            "updatedRemote": "Inställningarna har synkroniserats till molnet!"
         }
     },
     "colorSighted": {
@@ -480,6 +480,7 @@
         "fileNotice": "Filen ska vara APNG eller PNG.",
         "guidelinesAgreementNotice": "Genom att skicka in en dekoration godkänner du {guidelines}. Om du inte läser dessa riktlinjer kan ditt konto stängas av från att skapa fler dekorationer i framtiden.",
         "guidelinesNotice": "Se till att din dekoration inte bryter mot {guidelines} innan du skickar in den.",
+        "holdOn": "Vänta lite",
         "logOut": "Logga ut",
         "name": "Namn",
         "nameNotice": "Detta namn kommer att användas när man syftar på denna dekoration.",
@@ -1202,6 +1203,12 @@
     "noSystemBadge": {
         "description": "Inaktiverar aktivitetsfältet och systemfältets olästa antal märke."
     },
+    "noTrack": {
+        "description": "Inaktivera Discords spårning (analys/'science'), mätvärden och kraschrapportering via Sentry",
+        "settings": {
+            "disableAnalytics": "Inaktivera Discords spårning (analys/'science')"
+        }
+    },
     "noTypingAnimation": {
         "description": "Inaktiverar den CPU-intensiva animeringen av skrivprickar"
     },
@@ -1469,6 +1476,7 @@
         "nevermind": "Avbryt",
         "newReviews": "Du har nya recensioner på din profil!",
         "noBlockedUsers": "Inga blockerade användare.",
+        "noReviewsYet": "Inga recensioner ännu",
         "notLoggedIn": "Du är inte inloggad i ReviewDB!",
         "ok": "Ok",
         "readMore": "Läs mer",
@@ -1654,7 +1662,7 @@
         },
         "frameless": {
             "description": "Ta bort den inbyggda fönsterramen för ett renare utseende. Du kan fortfarande flytta fönstret genom att dra i namnlistens område.",
-            "title": "Inaktivera fönsterramen"
+            "title": "Inaktivera alla fönsterramar"
         },
         "hint": "Tips: Du kan ändra placeringen av denna inställningssektion i <0>inställningarna för insticksprogrammet Inställningar</0>!",
         "macosVibrancyStyle": {
@@ -1703,6 +1711,16 @@
             "description": "Ersätt Discords anpassade namnlist med standardnamnlisten i Windows. Detta kan förbättra kompatibiliteten med vissa fönsterhanteringsverktyg.",
             "title": "Använd Windows inbyggda namnlist istället för Discords anpassade"
         }
+    },
+    "settingsPlugin": {
+        "aboveActivity": "Ovanför Aktivitetsinställningar",
+        "aboveNitro": "Ovanför Nitro-avsnittet",
+        "belowActivity": "Nedanför Aktivitetsinställningar",
+        "belowNitro": "Nedanför Nitro-avsnittet",
+        "bottom": "Allra längst ner",
+        "description": "Lägger till inställningsgränssnitt och felsökningsinformation",
+        "settingsLocation": "Var Equicords inställningsavsnitt ska placeras",
+        "top": "Allra högst upp"
     },
     "settingsSync": {
         "failedToImport": "Det gick inte att importera inställningar: {e}",
@@ -1903,6 +1921,7 @@
             "membersListIndicators": "Medlemslista Indikatorer",
             "silentTyping": "Tyst typning"
         },
+        "description": "Dölj din skrivindikator i chatten.",
         "noChanges": "Inga ändringar har gjorts i inställningarna för tyst skrivning.",
         "settings": {
             "chatContextMenu": "Visa en rullgardinsmeny i chattens sammanhangsberoende meny för att ändra plugininställningar när du är på språng.",
@@ -1964,21 +1983,34 @@
             "unlimitedSuperReactionPlaying": "Ta bort gränsen för Superreaktioner som spelas på en gång"
         }
     },
+    "supportHelper": {
+        "debug": "Skicka felsökningsinformation för Equicord",
+        "description": "Hjälper oss att ge dig support",
+        "plugins": "Skicka pluginlista för Equicord"
+    },
     "tabs": {
         "settings": "Equicord Inställningar"
     },
     "textReplace": {
+        "description": "Ersätt text i dina eller andras meddelanden. Du hittar färdiga regler i kanalen #textreplace-rules på Vencords server.",
         "find": "Hitta",
+        "findDesc": "Texten som ska ersättas",
+        "findDescRegex": "Regex-mönstret",
         "messageWithRules": "Meddelande med tillämpade regler",
         "onlyIfIncludes": "Endast om det ingår",
+        "onlyIfIncludesDesc": "Den här regeln tillämpas endast om meddelandet innehåller den här texten. Detta är valfritt",
+        "regexRules": "Kraftfullare ersättningar med reguljära uttryck. Det här avsnittet är för avancerade användare. Om du inte förstår det kan du bara ignorera det",
         "replace": "Ersätta",
+        "replaceDesc": "Texten som den hittade texten ska ersättas med",
         "scope.allMessages": "Apply to all messages",
         "scope.myMessages": "Apply to your messages (visible to everyone)",
         "scope.othersMessages": "Apply to others' messages (only visible to you)",
+        "stringRules": "\"Enkla sök- och ersättningsregler. Hitta till exempel 'brb' och ersätt det med 'be right back",
+        "testMessage": "Skriv ett meddelande att testa reglerna på",
         "testRules": "Testregler",
         "typeMessage": "Skriv ett meddelande",
-        "usingRegex": "Använder Regex",
-        "usingString": "Använder String"
+        "usingRegex": "Regex-ersättningar",
+        "usingString": "Enkla ersättningar"
     },
     "themeAttributes": {
         "description": "Lägger till dataattribut till olika element för temaändamål"
@@ -1990,6 +2022,7 @@
             "title": "Equicord Automatisk översättning aktiverad"
         },
         "autoTranslateEnabledLabel": "Automatisk översättning aktiverad",
+        "description": "Översätt meddelanden med Google Översätt eller DeepL",
         "disableAutoTranslate": "Inaktivera automatisk översättning",
         "dontShowAgain": "Visa inte igen",
         "gotIt": "Jag förstår",
@@ -1997,6 +2030,16 @@
         "openTranslateModal": "Öppna Translate Modal",
         "selectLanguage": "Välj ett språk",
         "translate": "Översätta"
+    },
+    "translation": {
+        "description": "Hjälper till med att översätta Equicord",
+        "settings": {
+            "forceLocale": {
+                "description": "Tvinga Equicord att använda ett annat språk",
+                "followDiscord": "Standard (följ Discord)"
+            },
+            "showMissingKeys": "Om det aktuella språket saknar översättningar visas nycklarna istället för att falla tillbaka på engelska"
+        }
     },
     "typingIndicator": {
         "description": "Lägger till en indikator om någon skriver på en kanal.",
@@ -2111,6 +2154,11 @@
         },
         "speechSynthesisNotSupported": "Talsyntes stöds inte eller inga berättarröster hittades. Detta plugin kommer alltså inte att fungera. Kontrollera mina inställningar för mer information"
     },
+    "vencordDonor": {
+        "description": "Det här märket är en särskild förmån för Vencord-donatorer",
+        "description2": "Överväg gärna att stödja utvecklingen av Vencord genom att bli donator. Det skulle betyda mycket!",
+        "title": "Vencord-donator"
+    },
     "viewIcons": {
         "description": "Gör avatarer och banners i användarprofiler klickbara, lägger till Visa Ikon/Banner-poster i användar-, server- och gruppkanalens snabbmeny.",
         "settings": {
@@ -2134,6 +2182,7 @@
         "settings": {
             "clickMethodDescription": "Ändra knappen för att se råinnehållet/data för alla meddelanden.",
             "leftClick": "Vänsterklicka för att se det råa innehållet.",
+            "messageContextMenu": "Visa i meddelandets snabbmeny",
             "rightClick": "Högerklicka för att se det råa innehållet."
         },
         "viewRaw": "Visa Raw",
@@ -2144,6 +2193,7 @@
         "downloadVoiceMessage": "Ladda ner röstmeddelande"
     },
     "voiceMessages": {
+        "description": "Låter dig skicka röstmeddelanden precis som på mobilen. Gör detta genom att högerklicka på uppladdningsknappen och klicka på Skicka röstmeddelande.",
         "echoCancellation": "Ekoreduktion",
         "failedToParse": "Det gick inte att tolka den valda ljudfilen: {error}",
         "failedToUpload": "Det gick inte att ladda upp röstmeddelande",
@@ -2176,6 +2226,7 @@
         "description": "Tar bort 2500 kbps bithastighetstak på chromium- och vesktop-klienter."
     },
     "whoReacted": {
+        "description": "Visar profilbilderna för användare som har reagerat på ett meddelande",
         "settings": {
             "avatarClick": "Växla klickande avatarer i reaktioner"
         }
