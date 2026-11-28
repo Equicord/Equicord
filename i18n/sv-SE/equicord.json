@@ -55,6 +55,9 @@
         },
         "description": "Nämn någon slumpmässigt"
     },
+    "audioPlayerAPI": {
+        "description": "API för att spela upp interna ljudfiler i Discord eller externa ljudlänkar."
+    },
     "autoZipper": {
         "description": "ZIPar automatiskt angivna filtyper och mappar innan uppladdning till Discord",
         "settings": {
@@ -554,6 +557,11 @@
             "reset": "Återställ"
         }
     },
+    "equicordDonor": {
+        "description": "Det här märket är en särskild förmån för Equicord-donatorer (inte Vencord).",
+        "description2": "Överväg gärna att stödja utvecklingen av Equicord genom att bli donator. Det skulle betyda mycket!",
+        "title": "Equicord-donator"
+    },
     "equicordHelper": {
         "alerts": {
             "equicordSupport": "Equicord Support",
@@ -601,6 +609,10 @@
             "themes": "teman",
             "tooltip": "Equicord Verktygslåda"
         }
+    },
+    "equicordTranslator": {
+        "description": "Tilldelas bidragsgivare som utökar Equicords språkstöd genom att översätta innehåll för communityn.",
+        "title": "Equicord-översättare"
     },
     "equissant": {
         "description": "Croissant varje angivet antal klick :trolley:",
@@ -937,6 +949,9 @@
             "disableAdoptTagPrompt": "Inaktivera uppmaningen att anta taggar",
             "hideTags": "Dölj taggar"
         }
+    },
+    "headerBarAPI": {
+        "description": "API för att lägga till knappar i rubrikfältet och kanalverktygsfältet."
     },
     "hideChatButtons": {
         "description": "Kan dölja chattknapparna",
@@ -1318,6 +1333,10 @@
             "enableAndRestart": "Aktivera plugin-programmet och starta om din klient för att skanna en QR-kod för inloggning",
             "scanQrCode": "Skanna QR-koden"
         }
+    },
+    "mainWindowFrameless": {
+        "description": "Ta bort den inbyggda fönsterramen för ett renare utseende. Du kan fortfarande flytta fönstret genom att dra i namnlisten.",
+        "title": "Inaktivera huvudfönstrets ram"
     },
     "mediaPlaybackSpeed": {
         "description": "Styr mediauppspelningshastigheten för röstmeddelanden, videor och ljudbilagor",
@@ -2095,7 +2114,10 @@
         "description": "Ett plugin som hjälper dig att svara på triviafrågor med hjälp av AI.",
         "settings": {
             "apiKey": "API Tangent.",
-            "autoRespond": "Svara automatiskt på meddelanden när du får ett svar.",
+            "autoReply": "Autosvar",
+            "autoRespond": "Hur ska svar hanteras?",
+            "bot": "Clyde",
+            "chatbar": "Ersätt text i chattfältet",
             "endpoint": "OpenAI-kompatibel AI-slutpunkt.",
             "maxTokens": "Maximalt antal tokens i svaret.",
             "model": "AI-modell att använda.",
@@ -2152,6 +2174,9 @@
             "patternPlaceholder": "*.example.com",
             "urlPatterns": "URL Mönster"
         }
+    },
+    "userAreaAPI": {
+        "description": "API för att lägga till knappar i användarområdet."
     },
     "userpfp": {
         "avatarOptions": {
