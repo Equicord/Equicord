@@ -441,6 +441,7 @@ export type ListScrollerThin = ComponentType<ScrollerBaseProps & {
 
 export type Clickable = <T extends "a" | "div" | "span" | "li" = "div">(props: PropsWithChildren<ComponentPropsWithRef<T>> & {
     tag?: T;
+    focusProps?: { offset?: number; };
 }) => ReactNode;
 
 export type Avatar = ComponentType<PropsWithChildren<{
