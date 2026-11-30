@@ -9,6 +9,7 @@ import "./styles.css";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { useUserAvatarURL } from "@plugins/editUsers/images";
 import showMeYourName from "@plugins/showMeYourName";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
@@ -82,6 +83,7 @@ export default definePlugin({
     renderUsername: ErrorBoundary.wrap(({ user, username, showMeYourNameMention }: { user: User, username: string, showMeYourNameMention: JSX.Element | null | undefined; }) => {
         const [isHovering, setIsHovering] = useState(false);
 
+        const avatarUrl = useUserAvatarURL(user, SelectedGuildStore.getGuildId(), 16, isHovering);
         const nameContent = isPluginEnabled(showMeYourName.name) && showMeYourNameMention
             ? showMeYourNameMention : <>{getUsernameString(username)}</>;
 
@@ -93,7 +95,7 @@ export default definePlugin({
             >
                 {user && (
                     <img
-                        src={user.getAvatarURL(SelectedGuildStore.getGuildId(), 16, isHovering)}
+                        src={avatarUrl}
                         className="vc-mentionAvatars-icon"
                         style={{ borderRadius: "50%" }}
                     />
