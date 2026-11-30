@@ -42,6 +42,7 @@ interface Rule {
     find: string;
     replace: string;
     onlyIfIncludes: string;
+    onlyIfNotIncludes: string;
     scope: string;
     id: string;
 }
@@ -63,6 +64,7 @@ const makeEmptyRule: () => Rule = () => ({
     find: "",
     replace: "",
     onlyIfIncludes: "",
+    onlyIfNotIncludes: "",
     scope: "myMessages",
     id: crypto.randomUUID()
 });
@@ -215,7 +217,7 @@ function matchesRuleSearch(rule: Rule, query: string) {
     if (!query) return true;
 
     const normalizedQuery = query.trim().toLowerCase();
-    return [rule.name ?? "", rule.find, rule.replace, rule.onlyIfIncludes]
+    return [rule.name ?? "", rule.find, rule.replace, rule.onlyIfIncludes, rule.onlyIfNotIncludes]
         .some(value => value.toLowerCase().includes(normalizedQuery));
 }
 
@@ -240,7 +242,8 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
         rulesArray[index][key] = e;
 
         // If a rule is empty after editing and is not the last rule, remove it
-        if (rulesArray[index].name === "" && rulesArray[index].find === "" && rulesArray[index].replace === "" && rulesArray[index].onlyIfIncludes === "" && index !== rulesArray.length - 1) {
+        const rule = rulesArray[index];
+        if (rule.name === "" && rule.find === "" && rule.replace === "" && rule.onlyIfIncludes === "" && rule.onlyIfNotIncludes === "" && index !== rulesArray.length - 1) {
             rulesArray.splice(index, 1);
         }
     }
@@ -348,6 +351,12 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
                                             value={rule.onlyIfIncludes}
                                             onChange={e => onChange(e, index, "onlyIfIncludes")}
                                         />
+                                        <TextRow
+                                            label="Only if not includes"
+                                            description="Optionally, only apply this rule if the message does not include this text."
+                                            value={rule.onlyIfNotIncludes}
+                                            onChange={e => onChange(e, index, "onlyIfNotIncludes")}
+                                        />
                                     </div>
                                     <div style={{ marginTop: "0.25em" }}>
                                         <Select
@@ -428,6 +437,7 @@ function applyRules(content: string, scope: "myMessages" | "othersMessages" | "a
     for (const rule of settings.store.stringRules) {
         if (!rule.find) continue;
         if (rule.onlyIfIncludes && !content.includes(rule.onlyIfIncludes)) continue;
+        if (rule.onlyIfNotIncludes && content.includes(rule.onlyIfNotIncludes)) continue;
         if (rule.scope !== "allMessages" && rule.scope !== scope && scope !== "allMessages") continue;
 
         content = ` ${content} `.replaceAll(rule.find, rule.replace.replaceAll("\\n", "\n")).replace(/^\s|\s$/g, "");
@@ -436,6 +446,7 @@ function applyRules(content: string, scope: "myMessages" | "othersMessages" | "a
     for (const rule of settings.store.regexRules) {
         if (!rule.find) continue;
         if (rule.onlyIfIncludes && !content.includes(rule.onlyIfIncludes)) continue;
+        if (rule.onlyIfNotIncludes && content.includes(rule.onlyIfNotIncludes)) continue;
         if (rule.scope !== "allMessages" && rule.scope !== scope && scope !== "allMessages") continue;
 
         try {
