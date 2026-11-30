@@ -80,7 +80,7 @@ export function isVesktopVersionAtLeast(version: string) {
 }
 
 export const IS_UNSUPPORTED_INSTALL = !IS_WEB && IS_UPDATER_DISABLED;
-export const IS_UNSUPPORTED_VESKTOP_VERSION = IS_VESKTOP && !isVesktopVersionAtLeast("1.6.9");
+export const IS_UNSUPPORTED_VESKTOP_VERSION = (IS_VESKTOP || IS_EQUIBOP) && !isVesktopVersionAtLeast(IS_EQUIBOP ? "3.3.3" : "1.6.9");
 
 const isContributor = () => isAnyPluginDev(AuthenticationStore.getId());
 const isTrustedMember = () => {
@@ -346,17 +346,18 @@ function showUnsupportedBuildModal() {
 }
 
 export function showUnsupportedVesktopVersionModal() {
+    const name = IS_EQUIBOP ? "Equibop" : "Vesktop";
     confirmAction({
-        title: "Outdated Vesktop",
+        title: `Outdated ${name}`,
         subtitle:
             <Flex flexDirection="column">
-                <Paragraph>Your Vesktop is severely outdated. You will run into many issues. It is vital to keep your Vesktop up to date.</Paragraph>
-                <Paragraph>If you are on <strong>NixOS</strong>, we can't help you. NixOs ships an ancient, broken Vesktop version. The only advice I can give you is to not use Vesktop on NixOs.</Paragraph>
+                <Paragraph>Your {name} is severely outdated. You will run into many issues. It is vital to keep your {name} up to date.</Paragraph>
+                <Paragraph>If you are on <strong>NixOS</strong>, we can't help you. NixOs ships an ancient, broken {name} version. The only advice I can give you is to not use {name} on NixOs.</Paragraph>
             </Flex>,
         confirmText: "Update now",
         variant: "primary",
         onConfirm() {
-            VencordNative.native.openExternal("https://vesktop.dev/install");
+            VencordNative.native.openExternal(IS_EQUIBOP ? "https://equibop.org/install" : "https://vesktop.dev/install");
         }
     });
 }
