@@ -81,7 +81,7 @@ export function createWordDiff(oldText: string, newText: string): DiffPart[] {
     for (let i = 0; i < wordParts.length; i++) {
         const part = wordParts[i];
         const next = wordParts[i + 1];
-    
+
         if (next && part.type !== "unchanged" && next.type !== "unchanged") {
             const [removed, added] = part.type === "removed" ? [part, next] : [next, part];
             const refined = refineWordEdit(removed.text, added.text);
