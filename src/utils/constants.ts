@@ -1365,7 +1365,11 @@ export const EquicordDevs = Object.freeze({
     ShaunLWM: {
         name: "sprxsheep",
         id: 130964561900732416n,
-    }
+    },
+    andrew: {
+        name: "andrew",
+        id: 1134930159686926336n
+    },
 } satisfies Record<string, Dev>);
 
 // iife so #__PURE__ works correctly
