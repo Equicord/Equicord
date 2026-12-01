@@ -15,7 +15,10 @@ export class FavoriteStore extends FluxStore {
     getFavoriteChannels(): Record<string, FavoriteChannel>;
     get favoriteGuildMuted(): boolean;
     get favoriteGuildEnabled(): boolean;
-    get autoAddJoinedThreads(): boolean;
+    get autoAddThreadsMode(): "never" | "own-category" | "per-guild";
+    get pruneInactiveThreads(): boolean;
+    get pruneInactiveThreadsDays(): number;
+    get pruneInactiveThreadsScope(): "auto-added" | "all";
     isFavorite(channelId: string | null | undefined): boolean;
     isChannelOrParentFavorited(channel: Channel): boolean;
     getFavorite(channelId: string | null | undefined): FavoriteChannel | undefined;
