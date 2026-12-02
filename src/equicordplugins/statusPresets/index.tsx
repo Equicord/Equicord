@@ -141,8 +141,15 @@ export default definePlugin({
         {
             find: "#{intl::STATUS_MENU_LABEL}",
             replacement: {
-                match: /(?<=\i=)\(0,\i\.jsx\)\(\i,\{action:"PRESS_SET_STATUS".{0,1200}?(?=,\i=\i&&\(0,\i\.jsx\)\(\i,\{action:"PRESS_VIEW_BADGES")/,
-                replace: "[$&,$self.render()]"
+                match: /\}\)\}\),.{0,100}children:\[\i,\i,\i/,
+                replace: "$&,$self.render()"
+            }
+        },
+        {
+            find: "#{intl::STATUS_MENU_LABEL}",
+            replacement: {
+                match: /\.TAKE_ACTION\),\i\(\)\},ref:\i\}\),\i,\i,\i,\i/,
+                replace: "$&,$self.render()"
             }
         },
         {
