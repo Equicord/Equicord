@@ -4,17 +4,23 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "./styles.css";
+
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { Paragraph } from "@components/Paragraph";
 import { Devs, EquicordDevs } from "@utils/constants";
-import { useFixedTimer } from "@utils/react";
-import { formatDurationMs } from "@utils/text";
+import { classNameFactory } from "@utils/css";
+import { useFixedTimer, useTimer } from "@utils/react";
+import { formatDuration, formatDurationMs } from "@utils/text";
 import definePlugin, { OptionType } from "@utils/types";
-import { PassiveUpdateState, VoiceState } from "@vencord/discord-types";
-import { FluxDispatcher, GuildStore, React, UserStore } from "@webpack/common";
+import type { Channel, PassiveUpdateState, User, VoiceState } from "@vencord/discord-types";
+import { FluxDispatcher, GuildStore, React, UserStore, useStateFromStores, VoiceStateStore } from "@webpack/common";
 
 import alignedChatInputFix from "./alignedChatInputFix.css?managed";
 import { Timer } from "./Timer";
+
+const cl = classNameFactory("vc-callTimer-");
 
 export const settings = definePluginSettings({
     format: {
@@ -67,6 +73,12 @@ export const settings = definePluginSettings({
         description: "Track users in large guilds. This may cause lag if you're in a lot of large guilds with active voice users. Tested with up to 2000 active voice users with no issues.",
         restartNeeded: true,
         default: false
+    },
+    showInHoverCard: {
+        type: OptionType.BOOLEAN,
+        description: "Show how long a user has been connected when hovering over them in a voice channel",
+        default: true,
+        restartNeeded: true
     }
 });
 
@@ -106,6 +118,21 @@ let myLastChannelId: string | undefined;
 // Allow user updates on discord first load
 let runOneTime = true;
 
+function useConnectedAt(channelId: string, userId?: string) {
+    const connectedAt = useStateFromStores(
+        [VoiceStateStore],
+        () => VoiceStateStore.getVoiceStateForChannel(channelId, userId)?.connectedAt,
+        [channelId, userId]
+    );
+    return connectedAt ? connectedAt * 1000 : null;
+}
+
+function ElapsedTime({ channelId, connectedAt }: { channelId: string; connectedAt: number | null; }) {
+    const time = useTimer({ deps: [channelId] });
+    const elapsed = connectedAt === null ? time : Math.max(0, Date.now() - connectedAt);
+    return formatDuration(elapsed, settings.store.format === "human");
+}
+
 export default definePlugin({
     name: "CallTimer",
     description: "Add call timers for all users in voice channels and in the connection status.",
@@ -142,6 +169,24 @@ export default definePlugin({
                 replace: "$1[$2,$self.renderConnectionTimer({ channelId: this?.props?.channel?.id })]"
             }
         },
+        // Show timer in VC member hover card
+        {
+            find: '"VoiceUserActivities"',
+            predicate: () => settings.store.showInHoverCard,
+            replacement: [
+                {
+                    // Show the hover card even when the user has no activities.
+                    // if (useEffect(...), !hasHoverActions) return null; return React.createElement(HoverCard)
+                    match: /!\i(?=\)return null;.{0,200}?stream:\i,streamActivity:)/,
+                    replace: "false"
+                },
+                // Insert the hover timer into the children array of the hover card.
+                {
+                    match: /children:\[(?=.{0,50}?{stream:\i,streamActivity:)/,
+                    replace: "$&$self.renderHoverTimer(arguments[0]),"
+                }
+            ]
+        }
     ],
 
     flux: {
@@ -275,6 +320,19 @@ export default definePlugin({
             <p style={{ margin: 0, fontFamily: "var(--font-code)" }}>
                 {formatDurationMs(time, settings.store.format === "human")}
             </p>
+        );
+    }, { noop: true }),
+
+    renderHoverTimer: ErrorBoundary.wrap(({ channel, user }: { channel: Channel; user: User; }) => {
+        const connectedAt = useConnectedAt(channel.id, user.id);
+        if (connectedAt === null) {
+            return null;
+        }
+
+        return (
+            <Paragraph className={cl("timer")}>
+                In voice for <ElapsedTime channelId={channel.id} connectedAt={connectedAt} />
+            </Paragraph>
         );
     }, { noop: true }),
 });

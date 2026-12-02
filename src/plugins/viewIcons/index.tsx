@@ -32,6 +32,13 @@ interface UserContextProps {
     user: User;
 }
 
+interface AvatarEditContextProps {
+    avatarEditContextProps: {
+        user: User;
+        guildId?: string;
+    };
+}
+
 interface GuildContextProps {
     guild?: Guild;
 }
@@ -149,6 +156,48 @@ const UserContext: NavContextMenuPatchCallback = (children, { user, guildId }: U
     ));
 };
 
+const AvatarEditContext: NavContextMenuPatchCallback = (children, { avatarEditContextProps }: AvatarEditContextProps) => {
+    if (!avatarEditContextProps) return;
+    const { user, guildId } = avatarEditContextProps;
+
+    const memberAvatar = GuildMemberStore.getMember(guildId!, user.id)?.avatar || null;
+
+    const avatarDecoration = user.avatarDecorationData ?? user.avatarDecoration;
+
+    children.push(
+        <Menu.MenuGroup>
+            <Menu.MenuItem
+                id="view-avatar"
+                label="View Avatar"
+                action={() => openAvatar(IconUtils.getUserAvatarURL(user, true))}
+            />
+            {memberAvatar && (
+                <Menu.MenuItem
+                    id="view-server-avatar"
+                    label="View Server Avatar"
+                    action={() => openAvatar(IconUtils.getGuildMemberAvatarURLSimple({
+                        userId: user.id,
+                        avatar: memberAvatar,
+                        guildId: guildId!,
+                        canAnimate: true
+                    }))}
+                />
+            )}
+            {avatarDecoration && (
+                <Menu.MenuItem
+                    id="view-avatar-decoration"
+                    label="View Avatar Decoration"
+                    action={() => openAvatar(IconUtils.getAvatarDecorationURL({
+                        avatarDecoration,
+                        size: 1024,
+                        canAnimate: true
+                    })!)}
+                />
+            )}
+        </Menu.MenuGroup>
+    );
+};
+
 const GuildContext: NavContextMenuPatchCallback = (children, { guild }: GuildContextProps) => {
     if (!guild) return;
 
@@ -220,6 +269,7 @@ export default definePlugin({
 
     contextMenus: {
         "user-context": UserContext,
+        "avatar-edit-context": AvatarEditContext,
         "guild-context": GuildContext,
         "gdm-context": GroupDMContext
     },
@@ -231,6 +281,14 @@ export default definePlugin({
             replacement: {
                 match: /(?<=onClick:.{0,30}?)null!=(\i)(?=.{0,200}children:.{0,50}...(\i),imageClassName:)/,
                 replace: "null!=($1&&=$self.openAvatar.bind(undefined,$2.src))",
+            }
+        },
+        // Avatar editor context used in the Profile Editor. This passes user & guildId to the context
+        {
+            find: '"avatar-edit-context"',
+            replacement: {
+                match: /renderPopout:\i=>.{0,50}?items:\i(?=,onMenuClose:)/,
+                replace: "$&,avatarEditContextProps:arguments[0]"
             }
         },
         // Banners
