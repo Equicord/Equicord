@@ -21,7 +21,7 @@ import ServerInfo, { settings } from ".";
 
 const IconClasses = findCssClassesLazy("icon", "acronym", "childWrapper");
 const FriendRow = LazyComponent(() => ServerInfo.FriendRow!);
-const requireProfileModal = extractAndLoadChunksLazy(['"USER_PROFILE_MODAL_KEY:"']);
+const requireProfileModal = extractAndLoadChunksLazy(["USER_PROFILE_MODAL_OPEN:"]);
 
 const cl = classNameFactory("vc-gp-");
 
