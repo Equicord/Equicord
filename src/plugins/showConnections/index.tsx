@@ -246,14 +246,6 @@ export default definePlugin({
             }
         },
         {
-            find: ",applicationRoleConnection:",
-            predicate: () => settings.store.showOnModal,
-            replacement: {
-                match: /\i\.length>0.{0,250}locale:\i\}\)\}\)/,
-                replace: "$self.profilePopoutComponent(arguments[0]),",
-            }
-        },
-        {
             find: ".MODAL_V2,onClose:",
             predicate: () => settings.store.showOnModal,
             replacement: {

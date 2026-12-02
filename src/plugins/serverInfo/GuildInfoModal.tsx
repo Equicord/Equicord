@@ -12,20 +12,21 @@ import { Paragraph } from "@components/Paragraph";
 import { classNameFactory } from "@utils/css";
 import { getGuildAcronym, openImageModal, openUserProfile } from "@utils/discord";
 import { classes } from "@utils/misc";
-import { useAwaiter } from "@utils/react";
+import { LazyComponent, useAwaiter } from "@utils/react";
 import { Guild, RenderModalProps, User } from "@vencord/discord-types";
-import { findComponentByCodeLazy, findCssClassesLazy } from "@webpack";
+import { extractAndLoadChunksLazy, findCssClassesLazy } from "@webpack";
 import { FluxDispatcher, GuildChannelStore, GuildMemberStore, GuildRoleStore, GuildStore, IconUtils, Modal, openModal, Parser, PresenceStore, RelationshipStore, ScrollerThin, SnowflakeUtils, TabBar, Timestamp, useEffect, UserStore, UserUtils, useState, useStateFromStores } from "@webpack/common";
 
-import { settings } from ".";
+import ServerInfo, { settings } from ".";
 
 const IconClasses = findCssClassesLazy("icon", "acronym", "childWrapper");
-const FriendRow = findComponentByCodeLazy("discriminatorClass:", ".isMobileOnline", "avatarSrc:");
+const FriendRow = LazyComponent(() => ServerInfo.FriendRow!);
+const requireProfileModal = extractAndLoadChunksLazy(['"USER_PROFILE_MODAL_KEY:"']);
 
 const cl = classNameFactory("vc-gp-");
 
 export function openGuildInfoModal(guild: Guild) {
-    openModal(props => <GuildInfoModal guild={guild} modalProps={props} />);
+    requireProfileModal().finally(() => openModal(props => <GuildInfoModal guild={guild} modalProps={props} />));
 }
 
 const enum Tabs {

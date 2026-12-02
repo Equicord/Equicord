@@ -95,7 +95,7 @@ export default definePlugin({
         {
             find: 'autocompleteInputElementType:"timestampMentionInput"',
             replacement: {
-                match: /(?<=return )\i(?=\}\(\i\)\}\}\))/,
+                match: /(?<=\i=)\i\(\i,\i\)(?=;if\(!\i\)return\{mentions:)/,
                 replace: "$self.choose(arguments[0],$&)"
             }
         }
