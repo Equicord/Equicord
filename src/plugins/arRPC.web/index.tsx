@@ -78,6 +78,7 @@ export default definePlugin({
     },
 
     async start() {
+        if (IS_EQUIBOP || IS_VESKTOP || "legcord" in window) return;
         if (ws) ws.close();
         ws = new WebSocket("ws://127.0.0.1:1337"); // try to open WebSocket
 
