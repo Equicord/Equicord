@@ -97,7 +97,6 @@ interface ExperimentState {
 
 export class ExperimentStore extends FluxStore {
     hasLoadedExperiments: boolean;
-    persistKey: string;
     getAllExperimentAssignments(): Record<string, number>;
     getAllExperimentOverrideDescriptors(): ExperimentAssignmentOverride;
     getAllUserExperimentDescriptors(): Record<number, UserExperimentAssignment>;

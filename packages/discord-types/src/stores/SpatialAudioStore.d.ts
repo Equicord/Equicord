@@ -2,6 +2,7 @@ import { FluxStore } from "..";
 
 /** 0 unknown, 1 active, 2 mono output, 3 init failed, 4 HRTF failed */
 export type SpatialAudioStatus = 0 | 1 | 2 | 3 | 4;
+export type SpatialAudioOverrideSource = "none" | "devtools" | "conjure";
 
 export interface SpatialAudioAbsorption {
     low: number;
@@ -61,5 +62,7 @@ export class SpatialAudioStore extends FluxStore {
     getActiveSpatialAudioOptions(): SpatialAudioOptions;
     /** deep-merged over the default options */
     getSpatialAudioOverrides(): Partial<SpatialAudioOptions>;
+    getSpatialAudioOverrideSource(): SpatialAudioOverrideSource;
     getSpatialAudioStatus(): SpatialAudioStatus;
+    getExperimentPositioningModel(model: string): string;
 }

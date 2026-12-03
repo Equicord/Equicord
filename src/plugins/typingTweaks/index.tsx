@@ -20,6 +20,8 @@ import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings, migratePluginToSettings, Settings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { getCustomColorString } from "@equicordplugins/customUserColors";
+import { getNameColor } from "@plugins/editUsers/data";
+import { useUserAvatarURL } from "@plugins/editUsers/images";
 import showMeYourName from "@plugins/showMeYourName";
 import { Devs, EquicordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
@@ -28,7 +30,7 @@ import { isNonNullish } from "@utils/guards";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
 import { Channel, User } from "@vencord/discord-types";
-import { AuthenticationStore, Avatar, GuildMemberStore, React, RelationshipStore, TypingStore, UserStore, useStateFromStores } from "@webpack/common";
+import { AuthenticationStore, Avatar, GuildMemberStore, React, RelationshipStore, TypingStore, UsernameUtils, UserStore, useStateFromStores } from "@webpack/common";
 import { PropsWithChildren } from "react";
 
 import managedStyle from "./style.css?managed";
@@ -89,6 +91,9 @@ function typingUserColor(guildId: string, userId: string): string | undefined {
 }
 
 const TypingUser = ErrorBoundary.wrap(function TypingUser({ user, guildId }: TypingUserProps) {
+    const avatarUrl = useUserAvatarURL(user, guildId, 128);
+    const roleColor = typingUserColor(guildId, user.id);
+
     return (
         <strong
             className={cl("user")}
@@ -97,21 +102,20 @@ const TypingUser = ErrorBoundary.wrap(function TypingUser({ user, guildId }: Typ
                 openUserProfile(user.id);
             }}
             style={{
-                color: settings.store.showRoleColors ? typingUserColor(guildId, user.id) : undefined,
+                color: settings.store.showRoleColors ? getNameColor(user.id, roleColor) ?? roleColor : undefined,
             }}
         >
             {settings.store.showAvatars && (
                 <Avatar
                     className={cl("avatar")}
                     size="SIZE_16"
-                    src={user.getAvatarURL(guildId, 128)} />
+                    src={avatarUrl} />
             )}
             {isPluginEnabled(showMeYourName.name)
                 && showMeYourName.getTypingMemberListProfilesReactionsVoiceNameText({ user, guildId, type: "typingIndicator" })
                 || GuildMemberStore.getNick(guildId!, user.id)
                 || (!guildId && RelationshipStore.getNickname(user.id))
-                || (user as any).globalName
-                || user.username
+                || UsernameUtils.getName(user)
             }
         </strong>
     );

@@ -124,10 +124,10 @@ export default definePlugin({
             ]
         },
         {
-            find: 'case"video":(',
+            find: 'case"video":[',
             predicate: () => settings.store.betterCodecs,
             replacement: {
-                match: /\i\?\[(\i\.\i)\.H265,\i\.\i\.H264,\i\.\i\.VP8,\i\.\i\.VP9\]:\[\i\.\i\.H264,\i\.\i\.VP8,\i\.\i\.VP9\]/,
+                match: /\[(\i\.\i)\.H264,\i\.\i\.VP8\](?=\.forEach)/,
                 replace: '["AV1",$1.VP9,$1.H264,$1.VP8]'
             }
         },
@@ -139,7 +139,7 @@ export default definePlugin({
                 // However, they don't mute it, leading to a loud audio spike every 5 minutes
                 // https://github.com/Vencord/Vesktop/issues/1355
                 {
-                    match: /(\i)\.srcObject=(\i),\1\.play\(\)/,
+                    match: /(\i)\.srcObject=(\i),\1\.play\(\)(?=.{0,50}?\.getContext\("2d"\))/,
                     replace: "$1.muted=true,$&"
                 },
                 // Discord tries to remove the srcObject with removeAttribute, but that's not valid, it does nothing.

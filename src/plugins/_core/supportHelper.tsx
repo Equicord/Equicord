@@ -29,8 +29,8 @@ import { openSettingsTabModal, UpdaterTab } from "@components/settings";
 import { platformName } from "@equicordplugins/equicordHelper/utils";
 import customIdle from "@plugins/customIdle";
 import { gitHash, gitHashShort } from "@shared/vencordUserAgent";
-import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, EQUICORD_TEAM, GUILD_ID, SUPPORT_CHANNEL_ID, SUPPORT_CHANNEL_IDS, VC_CONTRIB_ROLE_ID, VC_DONOR_ROLE_ID, VC_GUILD_ID, VC_REGULAR_ROLE_ID, VENCORD_CONTRIB_ROLE_ID } from "@utils/constants";
-import { sendMessage } from "@utils/discord";
+import { CONTRIB_ROLE_ID, Devs, DONOR_ROLE_ID, EQUICORD_TEAM, GUILD_ID, SUPPORT_CHANNEL_ID, VC_CONTRIB_ROLE_ID, VC_DONOR_ROLE_ID, VC_GUILD_ID, VC_REGULAR_ROLE_ID, VENCORD_CONTRIB_ROLE_ID } from "@utils/constants";
+import { confirmAction, sendMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { Margins } from "@utils/margins";
 import { isAnyPluginDev, isEquicordGuild, isEquicordSupport, isSupportChannel, tryOrElse } from "@utils/misc";
@@ -41,7 +41,7 @@ import definePlugin from "@utils/types";
 import { checkForUpdates, isOutdated, update } from "@utils/updater";
 import { RenderModalProps } from "@vencord/discord-types";
 import { CloudUploadPlatform } from "@vencord/discord-types/enums";
-import { Alerts, ChannelStore, CloudUploader, ConfirmModal, Constants, GuildMemberStore, openModal, Parser, PermissionsBits, PermissionStore, RelationshipStore, RestAPI, SelectedChannelStore, showToast, SnowflakeUtils, UserStore } from "@webpack/common";
+import { Alerts, AuthenticationStore, ChannelStore, CloudUploader, ConfirmModal, Constants, GuildMemberStore, openModal, Parser, PermissionsBits, PermissionStore, RelationshipStore, RestAPI, SelectedChannelStore, showToast, SnowflakeUtils, UserStore } from "@webpack/common";
 import { JSX } from "react";
 
 import plugins, { PluginMeta } from "~plugins";
@@ -52,6 +52,8 @@ const TrustedRolesIds = [
     VC_CONTRIB_ROLE_ID, // Vencord Contributor
     VC_REGULAR_ROLE_ID, // Vencord Regular
     VC_DONOR_ROLE_ID, // Vencord Donor
+    "1564808439241375764", // Vencord COTD
+    "1136687385434918992", // Vencord Image Sender
     EQUICORD_TEAM, // Equicord Team
     DONOR_ROLE_ID, // Equicord Donor
     CONTRIB_ROLE_ID, // Equicord Contributor
@@ -70,6 +72,22 @@ interface clientData {
     hash?: string | null | undefined;
     dev?: boolean | null | undefined;
 }
+
+const vesktopVersion: string = IS_VESKTOP || IS_EQUIBOP ? VesktopNative.app.getVersion() : "0";
+
+export function isVesktopVersionAtLeast(version: string) {
+    return vesktopVersion.localeCompare(version, undefined, { numeric: true }) >= 0;
+}
+
+export const IS_UNSUPPORTED_INSTALL = !IS_WEB && IS_UPDATER_DISABLED;
+export const IS_UNSUPPORTED_VESKTOP_VERSION = (IS_VESKTOP || IS_EQUIBOP) && !isVesktopVersionAtLeast(IS_EQUIBOP ? "3.3.3" : "1.6.9");
+
+const isContributor = () => isAnyPluginDev(AuthenticationStore.getId());
+const isTrustedMember = () => {
+    const roles = GuildMemberStore.getSelfMember(VC_GUILD_ID)?.roles || GuildMemberStore.getSelfMember(GUILD_ID)?.roles;
+    return !!roles && TrustedRolesIds.some(id => roles.includes(id));
+};
+const canAccessSupport = () => !(IS_UNSUPPORTED_INSTALL || IS_UNSUPPORTED_VESKTOP_VERSION) || isContributor() || isTrustedMember();
 
 async function forceUpdate() {
     const outdated = await checkForUpdates();
@@ -308,6 +326,42 @@ function DevBuildConfirmModal(props: RenderModalProps) {
     );
 }
 
+function showUnsupportedBuildModal() {
+    openModal(props => (
+        <ConfirmModal
+            {...props}
+            title="Hold on!"
+            confirmText="OK"
+            variant="primary"
+        >
+            <div>
+                <Paragraph>You are using an externally updated Equicord version, which we do not provide support for!</Paragraph>
+                <Paragraph className={Margins.top8}>
+                    Please either switch to an <Link href="https://equicord.org/download">officially supported version of Equicord</Link>, or
+                    contact your package maintainer for support instead.
+                </Paragraph>
+            </div>
+        </ConfirmModal>
+    ));
+}
+
+export function showUnsupportedVesktopVersionModal() {
+    const name = IS_EQUIBOP ? "Equibop" : "Vesktop";
+    confirmAction({
+        title: `Outdated ${name}`,
+        subtitle:
+            <Flex flexDirection="column">
+                <Paragraph>Your {name} is severely outdated. You will run into many issues. It is vital to keep your {name} up to date.</Paragraph>
+                <Paragraph>If you are on <strong>NixOS</strong>, we can't help you. NixOs ships an ancient, broken {name} version. The only advice I can give you is to not use {name} on NixOs.</Paragraph>
+            </Flex>,
+        confirmText: "Update now",
+        variant: "primary",
+        onConfirm() {
+            VencordNative.native.openExternal(IS_EQUIBOP ? "https://equibop.org/install" : "https://vesktop.dev/install");
+        }
+    });
+}
+
 export default definePlugin({
     name: "SupportHelper",
     required: true,
@@ -359,13 +413,31 @@ export default definePlugin({
         }
     ],
 
+    // Denies support message sending to users on unsupported installs (NixOs or severely outdated Vesktop)
+    // All their issues are caused by being severely outdated, and the only solution is for them to update. Which they can't do because
+    // NixOs ships an ancient broken Vesktop version. "Unstable" is 3 versions behind, "Stable" is SEVEN versions behind.
+    // Until NixOs does something about this, NixOs users are banned from support.
+    // Because this is extreme noise we can't do ANYTHING about.
+
+    onBeforeMessageSend(channelId) {
+        if (!isSupportChannel(channelId, true) || canAccessSupport()) return;
+
+        if (IS_UNSUPPORTED_INSTALL) {
+            showUnsupportedBuildModal();
+
+            return { cancel: true };
+        }
+
+        if (IS_UNSUPPORTED_VESKTOP_VERSION) {
+            showUnsupportedVesktopVersionModal();
+
+            return { cancel: true };
+        }
+    },
+
     flux: {
         async CHANNEL_SELECT({ channelId }) {
-            const isSupportChannel = SUPPORT_CHANNEL_IDS.includes(channelId);
-            if (!isSupportChannel) return;
-
-            const selfId = UserStore.getCurrentUser()?.id;
-            if (!selfId || isAnyPluginDev(selfId)) return;
+            if (isContributor() || !isSupportChannel(channelId, true)) return;
 
             if (!IS_UPDATER_DISABLED) {
                 await checkForUpdatesOnce().catch(() => { });
@@ -396,26 +468,15 @@ export default definePlugin({
                 }
             }
 
-            const roles = GuildMemberStore.getSelfMember(VC_GUILD_ID)?.roles || GuildMemberStore.getSelfMember(GUILD_ID)?.roles;
-            if (!roles || TrustedRolesIds.some(id => roles.includes(id))) return;
+            if (isTrustedMember()) return;
 
-            if (!IS_WEB && IS_UPDATER_DISABLED) {
-                openModal(props => (
-                    <ConfirmModal
-                        {...props}
-                        title="Hold on!"
-                        confirmText="OK"
-                        variant="primary"
-                    >
-                        <div>
-                            <Paragraph>You are using an externally updated Equicord version, which we do not provide support for!</Paragraph>
-                            <Paragraph className={Margins.top8}>
-                                Please either switch to an <Link href="https://equicord.org/download">officially supported version of Equicord</Link>, or
-                                contact your package maintainer for support instead.
-                            </Paragraph>
-                        </div>
-                    </ConfirmModal>
-                ));
+            if (IS_UNSUPPORTED_INSTALL) {
+                showUnsupportedBuildModal();
+                return;
+            }
+
+            if (IS_UNSUPPORTED_VESKTOP_VERSION) {
+                showUnsupportedVesktopVersionModal();
                 return;
             }
 
@@ -427,7 +488,7 @@ export default definePlugin({
     },
 
     renderMessageAccessory(props) {
-        if (props.message.vencordEmbeddedBy) return null;
+        if (props.message.vencordEmbeddedBy || !canAccessSupport()) return null;
 
         const buttons = [] as JSX.Element[];
 

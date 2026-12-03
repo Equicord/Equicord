@@ -9,6 +9,9 @@ export interface DiffPart {
     text: string;
 }
 
+const WORD_RE = /[\p{L}\p{N}_]+/uy;
+const FULL_WORD_RE = /^[\p{L}\p{N}_]+$/u;
+
 function tokenizeMessage(text: string): string[] {
     const tokens: string[] = [];
     let i = 0;
@@ -35,6 +38,14 @@ function tokenizeMessage(text: string): string[] {
             }
         }
 
+        WORD_RE.lastIndex = i;
+        const word = WORD_RE.exec(text);
+        if (word) {
+            tokens.push(word[0]);
+            i += word[0].length;
+            continue;
+        }
+
         // handle regular characters (including Unicode emojis)
         const char = Array.from(text.slice(i))[0];
         tokens.push(char);
@@ -56,43 +67,30 @@ export function createWordDiff(oldText: string, newText: string): DiffPart[] {
         return parts;
     }
 
-    // same as above
-    if (oldText.length < newText.length && newText.endsWith(oldText)) {
-        const added = newText.slice(0, newText.length - oldText.length);
-        const parts: DiffPart[] = [];
-        parts.push({ type: "added", text: added });
-        if (oldText.length > 0) {
-            parts.push({ type: "unchanged", text: oldText });
+    const wordParts = diffTokens(tokenizeMessage(oldText), tokenizeMessage(newText));
+    const result: DiffPart[] = [];
+    for (let i = 0; i < wordParts.length; i++) {
+        const part = wordParts[i];
+        const next = wordParts[i + 1];
+
+        if (next && part.type !== "unchanged" && next.type !== "unchanged") {
+            const [removed, added] = part.type === "removed" ? [part.text, next.text] : [next.text, part.text];
+            if (FULL_WORD_RE.test(removed) && FULL_WORD_RE.test(added)) {
+                const charParts = diffTokens(Array.from(removed), Array.from(added));
+                const kept = charParts.reduce((n, p) => p.type === "unchanged" ? n + p.text.length : n, 0);
+                if (kept * 2 > Math.max(removed.length, added.length)) {
+                    result.push(...charParts);
+                    i++;
+                    continue;
+                }
+            }
         }
-        return parts;
+        result.push(part);
     }
+    return result;
+}
 
-    // Handle simple prefix removal: "watch this" -> "watch"
-    if (newText.length < oldText.length && oldText.startsWith(newText)) {
-        const removed = oldText.slice(newText.length);
-        const parts: DiffPart[] = [];
-        if (newText.length > 0) {
-            parts.push({ type: "unchanged", text: newText });
-        }
-        parts.push({ type: "removed", text: removed });
-        return parts;
-    }
-
-    // Handle simple suffix removal: "prefix watch" -> "watch"
-    if (newText.length < oldText.length && oldText.endsWith(newText)) {
-        const removed = oldText.slice(0, oldText.length - newText.length);
-        const parts: DiffPart[] = [];
-        parts.push({ type: "removed", text: removed });
-        if (newText.length > 0) {
-            parts.push({ type: "unchanged", text: newText });
-        }
-        return parts;
-    }
-
-    // For complex cases, fall back to LCS algorithm
-    const oldChars = tokenizeMessage(oldText);
-    const newChars = tokenizeMessage(newText);
-
+function diffTokens(oldChars: string[], newChars: string[]): DiffPart[] {
     const dp: number[][] = [];
 
     for (let i = 0; i <= oldChars.length; i++) {

@@ -8,6 +8,7 @@ export interface GradientPreset {
 export class ClientThemesBackgroundStore extends FluxStore {
     get gradientPreset(): GradientPreset | undefined;
     get isPreview(): boolean;
+    get isUpsellGradientPreview(): boolean;
     get isCoachmark(): boolean;
     get mobilePendingThemeIndex(): number | undefined;
     get hasHiddenHexagonCampaignPreset(): boolean;

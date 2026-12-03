@@ -5,12 +5,15 @@ export type UseSystemThemeSetting = 0 | 1 | 2;
 export type ListDensity = "auto" | "compact" | "cozy";
 export type HdrDynamicRange = "no-limit" | "standard";
 export type ExpressionPickerWidth = "min" | "max" | number;
+export type EmojiPickerSortOrder = "default" | "newest" | "frequent" | "recent" | "alphabetical";
 
 export interface UnsyncedUserSettings {
     lowQualityImageMode?: boolean;
     videoUploadQuality?: string;
     dataSavingMode?: boolean;
     expressionPickerWidth?: ExpressionPickerWidth;
+    expressionPickerHeight?: number;
+    emojiPickerSortOrder?: EmojiPickerSortOrder;
     messageRequestSidebarWidth?: number;
     threadSidebarWidth?: number;
     postSidebarWidth?: number;
@@ -45,6 +48,8 @@ export class UnsyncedUserSettingsStore extends FluxStore {
     get videoUploadQuality(): string;
     get dataSavingMode(): boolean;
     get expressionPickerWidth(): ExpressionPickerWidth;
+    get expressionPickerHeight(): number | undefined;
+    get emojiPickerSortOrder(): EmojiPickerSortOrder;
     get messageRequestSidebarWidth(): number;
     get threadSidebarWidth(): number;
     get postSidebarWidth(): number;

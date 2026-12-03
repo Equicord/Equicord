@@ -55,7 +55,7 @@ export default definePlugin({
                     replace: "$1arguments[0]?.collected?.isDragging?$self.dragItem():$2",
                 },
                 {
-                    match: /\[(\i\.\i)\](?=.{0,5}\[\i\?\?)/,
+                    match: /\[(\i\.\i)\](?=:\i,\[\i\?\?""\])/,
                     replace: '[arguments[0].collected.isDragging?"":$1]',
                 },
                 {
