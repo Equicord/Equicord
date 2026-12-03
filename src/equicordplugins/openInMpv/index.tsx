@@ -12,14 +12,14 @@ import { parseUrl } from "@utils/misc";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
 import { findCssClassesLazy } from "@webpack";
 import { Clickable, Menu, showToast, Tooltip } from "@webpack/common";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 const Native = VencordNative.pluginHelpers.OpenInMpv as PluginNative<typeof import("./native")>;
 
 const settings = definePluginSettings({
     openOnClick: {
         type: OptionType.BOOLEAN,
-        description: "Open videos in mpv when clicked. Hold Alt or Shift to play them inline.",
+        description: "Open videos in mpv when clicked. Hold Alt, Shift, Ctrl or Meta to play them inline.",
         default: false
     }
 });
@@ -83,9 +83,7 @@ function PlayExternalIcon() {
     );
 }
 
-const OpenButton = ErrorBoundary.wrap(({ mimeType, downloadURL, isVisualMediaType }: ToolbarProps) => {
-    if (!getDiscordMediaUrl(downloadURL) || !isVisualMediaType || (mimeType[0] !== "video" && !isVideoUrl(downloadURL))) return null;
-
+const OpenButton = ErrorBoundary.wrap(({ downloadURL }: ToolbarProps) => {
     return (
         <Tooltip text="Open in mpv">
             {tooltipProps => (
@@ -124,10 +122,8 @@ export default definePlugin({
         {
             find: '["VIDEO","CLIP","AUDIO"]',
             replacement: {
-                match: /(?<=\[\i>0&&\i\.length>0.{0,150}?children:)(?:\[|\i\.slice\(\i\))/,
-                replace: (children: string) => children === "["
-                    ? "[$self.renderButton(arguments[0]),"
-                    : `${children}.toSpliced(0,0,$self.renderButton(arguments[0]))`
+                match: /(?=let \i=Math\.max\(0,(\i)\.length-\i\))/,
+                replace: "$self.addButton(arguments[0],$1);"
             }
         },
         {
@@ -143,7 +139,11 @@ export default definePlugin({
         "image-context": contextMenuPatch("copy-native-link", ["src", "href"])
     },
 
-    renderButton: (props: ToolbarProps) => <OpenButton key="open-in-mpv" {...props} />,
+    addButton(props: ToolbarProps, buttons: ReactNode[]) {
+        const { mimeType, downloadURL, isVisualMediaType } = props;
+        if (getDiscordMediaUrl(downloadURL) && isVisualMediaType && (mimeType[0] === "video" || isVideoUrl(downloadURL)))
+            buttons.unshift(<OpenButton key="open-in-mpv" {...props} />);
+    },
 
     handleVideoClick(event: MouseEvent, { props, state }: MediaPlayer) {
         if (!settings.store.openOnClick || props.type !== "VIDEO" || props.playable === false || state.playing || state.hasClickedPlay) return false;
