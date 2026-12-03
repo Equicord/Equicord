@@ -35,8 +35,8 @@ export default definePlugin({
         {
             find: ".hasUnsavedChanges()&&",
             replacement: {
-                match: /(return (\i===(?=\i\.\i\.ACTIVITY)))/,
-                replace: '$1"SONG_SPOTLIGHT"?$self.renderWidgetSongs({user:arguments[0]}):$3',
+                match: /return (\i===(?=\i\.\i\.ACTIVITY))/,
+                replace: '$&"SONG_SPOTLIGHT"?$self.renderWidgetSongs({user:arguments[0]}):$1',
             },
         },
     ],
