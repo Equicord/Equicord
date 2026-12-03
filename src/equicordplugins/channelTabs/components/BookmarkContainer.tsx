@@ -654,7 +654,6 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                 <div className={cl("bookmark-search-field")}>
                     <TextInput
                         inputRef={searchInputRef}
-                        inputClassName={cl("bookmark-search-input")}
                         style={{ width: "100%" }}
                         value={searchQuery}
                         onChange={setSearchQuery}

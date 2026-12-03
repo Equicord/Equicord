@@ -89,7 +89,6 @@ export default definePlugin({
     authors: [Devs.amia],
 
     patches: [
-        // User Profile Modal v2
         {
             find: ".WIDGETS?",
             replacement: [

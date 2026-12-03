@@ -46,7 +46,6 @@ const getAttachments = async (channelId: string) =>
             .map(async (upload: CloudUpload) => {
                 const { isImage, filename, spoiler, item: { file } } = upload;
 
-                // FIXME: revoke object url to fix memory leak
                 const url = URL.createObjectURL(file);
                 const attachment: MessageAttachment = {
                     id: generateId(),
@@ -84,7 +83,7 @@ const PreviewIcon: IconComponent = ({ height = 20, width = 20, className }) => {
 };
 
 const PreviewButton: ChatBarButtonFactory = ({ isAnyChat, isEmpty, type: { attachments }, channel: { id: channelId } }) => {
-    const draft = useStateFromStores([DraftStore], () => getDraft(channelId));
+    const draft = useStateFromStores([DraftStore], () => getDraft(channelId), [channelId]);
 
     if (!isAnyChat) return null;
 

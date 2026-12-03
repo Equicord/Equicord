@@ -11,8 +11,8 @@ import { ErrorCard } from "@components/ErrorCard";
 import { Flex } from "@components/Flex";
 import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
+import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import { Margins } from "@utils/margins";
 import { identity } from "@utils/misc";
 import { Modal, openModal, Select, Slider } from "@webpack/common";
 

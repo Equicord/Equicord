@@ -20,7 +20,6 @@ import "./MessagePopover.css";
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { ChevronSmallLeftIcon, ChevronSmallRightIcon } from "@components/Icons";
-import { Logger } from "@utils/Logger";
 import { classes } from "@utils/misc";
 import { IconComponent, IconProps } from "@utils/types";
 import { Message } from "@vencord/discord-types";
@@ -29,8 +28,6 @@ import { Clickable, useLayoutEffect, useRef } from "@webpack/common";
 import type { ComponentType, HTMLProps, ReactElement, ReactNode } from "react";
 
 import { useSettings } from "./Settings";
-
-const logger = new Logger("MessagePopover");
 
 const ToolbarClasses = findCssClassesLazy("wrapper", "button", "selected", "separator", "disabled", "dangerous");
 const HoverBarClasses = findCssClassesLazy("popover", "hoverBarButton", "icon", "buttonContent");
@@ -78,29 +75,26 @@ export function removeMessagePopoverButton(identifier: string) {
     MessagePopoverButtonMap.delete(identifier);
 }
 
-function VencordPopoverButtons(props: { Component: React.ComponentType<MessagePopoverButtonItem>, message: Message; }) {
-    const { Component, message } = props;
+interface PopoverProps {
+    Component: ComponentType<MessagePopoverButtonItem>;
+    message: Message;
+}
 
+function PopoverButton({ Component, message, render }: PopoverProps & { render: MessagePopoverButtonFactory; }) {
+    const item = render(message);
+    return item && <Component {...item} />;
+}
+
+function VencordPopoverButtons({ Component, message }: PopoverProps) {
     const { messagePopoverButtons } = useSettings(["uiElements.messagePopoverButtons.*"]).uiElements;
 
     const elements = Array.from(MessagePopoverButtonMap.entries())
         .filter(([key]) => messagePopoverButtons[key]?.enabled !== false)
-        .map(([key, { render }]) => {
-            try {
-                // FIXME: this should use proper React to ensure hooks work
-                const item = render(message);
-                if (!item) return null;
-
-                return (
-                    <ErrorBoundary noop key={key}>
-                        <Component {...item} />
-                    </ErrorBoundary>
-                );
-            } catch (err) {
-                logger.error(`[${key}]`, err);
-                return null;
-            }
-        });
+        .map(([key, { render }]) => (
+            <ErrorBoundary key={key} noop message={`Failed to render message popover button ${key}`}>
+                <PopoverButton Component={Component} message={message} render={render} />
+            </ErrorBoundary>
+        ));
 
     return <>{elements}</>;
 }

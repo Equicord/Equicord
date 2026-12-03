@@ -156,14 +156,7 @@
     font-weight: 600;
 }
 
-.vc-gp-scroller [class*="listRow"] {
+.vc-gp-scroller .vc-gp-user-row {
     margin: 1px 0;
-}
-
-.vc-gp-scroller [class*="listRow"]:hover {
-    background-color: var(--background-mod-subtle);
-}
-
-.vc-gp-scroller [class*="row"] {
-    margin: 1px 0;
+    padding: 4px;
 }

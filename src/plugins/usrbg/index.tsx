@@ -70,8 +70,7 @@ export default definePlugin({
             find: "\"data-selenium-video-tile\":",
             replacement: [
                 {
-                    // FIXME: Stable compat: (?: \i)?
-                    match: /(?<=function(?: \i)?\((\i)\)\{)(?=let.{20,40},style:)/,
+                    match: /(?<=function\((\i)\)\{)(?=let.{20,40},style:)/,
                     replace: "Object.assign($1.style=$1.style||{},$self.getVoiceBackgroundStyles($1));"
                 }
             ]

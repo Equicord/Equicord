@@ -46,7 +46,7 @@ export interface MessageComponentClass extends Omit<ComponentClass<MessageCompon
 
 export interface ManaSearchBarProps extends Pick<
     ComponentPropsWithRef<TextInput>,
-    "autoFocus" | "placeholder" | "onKeyDown" | "disabled" | "onChange" | "onBlur" | "onFocus" | "autoComplete" | "ref"
+    "autoFocus" | "placeholder" | "onKeyDown" | "disabled" | "onChange" | "onBlur" | "onFocus" | "autoComplete"
 > {
     query?: string;
     onClear?: () => void;

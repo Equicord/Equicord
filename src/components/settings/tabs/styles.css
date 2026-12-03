@@ -10,11 +10,6 @@
     margin-bottom: -2px;
 }
 
-.vc-settings-donate {
-    display: flex;
-    flex-direction: row;
-}
-
 .vc-settings-discordinvite {
     display: flex;
     flex-direction: row;
@@ -66,13 +61,6 @@
 
 .vc-settings-theme-links:focus {
     background-color: var(--background-base-lowest);
-}
-
-.vc-cloud-settings-sync-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1em;
-    margin-top: 16px;
 }
 
 .vc-cloud-erase-data-danger-btn {
