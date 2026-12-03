@@ -9,6 +9,9 @@ export interface DiffPart {
     text: string;
 }
 
+const WORD_RE = /[\p{L}\p{N}_]+/uy;
+const FULL_WORD_RE = /^[\p{L}\p{N}_]+$/u;
+
 function tokenizeMessage(text: string): string[] {
     const tokens: string[] = [];
     let i = 0;
@@ -35,7 +38,6 @@ function tokenizeMessage(text: string): string[] {
             }
         }
 
-        const WORD_RE = /[\p{L}\p{N}_]+/uy;
         WORD_RE.lastIndex = i;
         const word = WORD_RE.exec(text);
         if (word) {
@@ -53,16 +55,6 @@ function tokenizeMessage(text: string): string[] {
     return tokens;
 }
 
-// chooses whether to keep the char diffs or diff the entire word
-function refineWordEdit(removed: string, added: string): DiffPart[] | null {
-    const PATTERN = /^[\p{L}\p{N}_]+$/u;
-    if (!PATTERN.test(removed) || !PATTERN.test(added)) return null;
-
-    const parts = diffTokens(Array.from(removed), Array.from(added));
-    const kept = parts.reduce((n, p) => p.type === "unchanged" ? n + p.text.length : n, 0);
-    return kept * 2 > Math.max(removed.length, added.length) ? parts : null;
-}
-
 export function createWordDiff(oldText: string, newText: string): DiffPart[] {
     // suffix shit, if oldText is shorter than newText and newText starts with oldText
     if (oldText.length < newText.length && newText.startsWith(oldText)) {
@@ -75,7 +67,6 @@ export function createWordDiff(oldText: string, newText: string): DiffPart[] {
         return parts;
     }
 
-    // For complex cases, fall back to LCS algorithm
     const wordParts = diffTokens(tokenizeMessage(oldText), tokenizeMessage(newText));
     const result: DiffPart[] = [];
     for (let i = 0; i < wordParts.length; i++) {
@@ -83,12 +74,15 @@ export function createWordDiff(oldText: string, newText: string): DiffPart[] {
         const next = wordParts[i + 1];
 
         if (next && part.type !== "unchanged" && next.type !== "unchanged") {
-            const [removed, added] = part.type === "removed" ? [part, next] : [next, part];
-            const refined = refineWordEdit(removed.text, added.text);
-            if (refined) {
-                result.push(...refined);
-                i++;
-                continue;
+            const [removed, added] = part.type === "removed" ? [part.text, next.text] : [next.text, part.text];
+            if (FULL_WORD_RE.test(removed) && FULL_WORD_RE.test(added)) {
+                const charParts = diffTokens(Array.from(removed), Array.from(added));
+                const kept = charParts.reduce((n, p) => p.type === "unchanged" ? n + p.text.length : n, 0);
+                if (kept * 2 > Math.max(removed.length, added.length)) {
+                    result.push(...charParts);
+                    i++;
+                    continue;
+                }
             }
         }
         result.push(part);
