@@ -85,7 +85,8 @@ export default definePlugin({
             },
         },
         {
-            find: "#{intl::CATEGORY_FAVORITE}),icon:",
+            // discord knows ball
+            find: "https://media.giphy.com/media/1TOSaJsWtnhe0/giphy.gif",
             replacement: {
                 match: /(\i)\.name\),renderExtras:this\.renderCategoryExtras,/,
                 replace: "$&onContextMenu:(e)=>$self.openCategoryContextMenu(e,$1),"
