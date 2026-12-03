@@ -118,6 +118,10 @@ export default definePlugin({
                 {
                     match: /let.{0,10}{disableAppDownload:\i=\i\.isPlatformEmbedded/,
                     replace: "$self.useStore();$&",
+                },
+                {
+                    match: /(?<=getNode\((\i)\);if\(\i\?\.parentId==null\)break;\i=this\.nodeRefs\[)(?=\i\.parentId\])/,
+                    replace: "$1="
                 }
             ]
         },
