@@ -360,7 +360,7 @@ export function showUnsupportedVesktopVersionModal(force = false) {
                 title={`Outdated ${name}`}
                 subtitle={
                     <Flex flexDirection="column">
-                        <Paragraph>Your {name} is severely outdated. You will run into many issues like broken functionality & crashes. It is vital to keep your {name} up to date.</Paragraph>
+                        <Paragraph>Your {name} is {IS_EQUIBOP ? "" : "severely "}outdated. You will run into many issues like broken functionality & crashes. It is vital to keep your {name} up to date.</Paragraph>
                         <Paragraph>If you are on <strong>NixOS</strong>, we can't help you. NixOs ships an ancient, broken {name} version. The only advice I can give you is to not use {name} on NixOs.</Paragraph>
                     </Flex>
                 }
