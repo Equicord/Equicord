@@ -100,8 +100,8 @@ export default definePlugin({
         {
             find: '"PendingReplyStore"',
             replacement: {
-                match: /CREATE_PENDING_REPLY:function\((\i)\){let{channel:(\i),message:(\i),shouldMention:\i=!0,showMentionToggle:(\i)=!0[^}]{0,80}}=\1;/,
-                replace: "$&$4=$self.showMentionToggle($4,$2,$3);"
+                match: /(?<=channel:(\i),message:(\i),shouldMention:\i,showMentionToggle:)\i/,
+                replace: "$self.showMentionToggle($&,$1,$2)"
             }
         }
     ],
