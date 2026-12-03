@@ -35,6 +35,15 @@ function tokenizeMessage(text: string): string[] {
             }
         }
 
+        const WORD_RE = /[\p{L}\p{N}_]+/uy;
+        WORD_RE.lastIndex = i;
+        const word = WORD_RE.exec(text);
+        if (word) {
+            tokens.push(word[0]);
+            i += word[0].length;
+            continue;
+        }
+
         // handle regular characters (including Unicode emojis)
         const char = Array.from(text.slice(i))[0];
         tokens.push(char);
@@ -42,6 +51,16 @@ function tokenizeMessage(text: string): string[] {
     }
 
     return tokens;
+}
+
+// chooses whether to keep the char diffs or diff the entire word
+function refineWordEdit(removed: string, added: string): DiffPart[] | null {
+    const PATTERN = /^[\p{L}\p{N}_]+$/u;
+    if (!PATTERN.test(removed) || !PATTERN.test(added)) return null;
+
+    const parts = diffTokens(Array.from(removed), Array.from(added));
+    const kept = parts.reduce((n, p) => p.type === "unchanged" ? n + p.text.length : n, 0);
+    return kept * 2 > Math.max(removed.length, added.length) ? parts : null;
 }
 
 export function createWordDiff(oldText: string, newText: string): DiffPart[] {
@@ -56,43 +75,28 @@ export function createWordDiff(oldText: string, newText: string): DiffPart[] {
         return parts;
     }
 
-    // same as above
-    if (oldText.length < newText.length && newText.endsWith(oldText)) {
-        const added = newText.slice(0, newText.length - oldText.length);
-        const parts: DiffPart[] = [];
-        parts.push({ type: "added", text: added });
-        if (oldText.length > 0) {
-            parts.push({ type: "unchanged", text: oldText });
-        }
-        return parts;
-    }
-
-    // Handle simple prefix removal: "watch this" -> "watch"
-    if (newText.length < oldText.length && oldText.startsWith(newText)) {
-        const removed = oldText.slice(newText.length);
-        const parts: DiffPart[] = [];
-        if (newText.length > 0) {
-            parts.push({ type: "unchanged", text: newText });
-        }
-        parts.push({ type: "removed", text: removed });
-        return parts;
-    }
-
-    // Handle simple suffix removal: "prefix watch" -> "watch"
-    if (newText.length < oldText.length && oldText.endsWith(newText)) {
-        const removed = oldText.slice(0, oldText.length - newText.length);
-        const parts: DiffPart[] = [];
-        parts.push({ type: "removed", text: removed });
-        if (newText.length > 0) {
-            parts.push({ type: "unchanged", text: newText });
-        }
-        return parts;
-    }
-
     // For complex cases, fall back to LCS algorithm
-    const oldChars = tokenizeMessage(oldText);
-    const newChars = tokenizeMessage(newText);
+    const wordParts = diffTokens(tokenizeMessage(oldText), tokenizeMessage(newText));
+    const result: DiffPart[] = [];
+    for (let i = 0; i < wordParts.length; i++) {
+        const part = wordParts[i];
+        const next = wordParts[i + 1];
 
+        if (next && part.type !== "unchanged" && next.type !== "unchanged") {
+            const [removed, added] = part.type === "removed" ? [part, next] : [next, part];
+            const refined = refineWordEdit(removed.text, added.text);
+            if (refined) {
+                result.push(...refined);
+                i++;
+                continue;
+            }
+        }
+        result.push(part);
+    }
+    return result;
+}
+
+function diffTokens(oldChars: string[], newChars: string[]): DiffPart[] {
     const dp: number[][] = [];
 
     for (let i = 0; i <= oldChars.length; i++) {
