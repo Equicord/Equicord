@@ -387,10 +387,10 @@ export default definePlugin({
             predicate: () => settings.store.removeChannelSuggestions
         },
         {
-            find: "UserProfileBadgeListRows",
+            find: "UserProfileBadgeList",
             replacement: {
-                match: /let (\i)=\i&&!\i(?=,\i=\1\?Math\.max\()/,
-                replace: "let $1=!1"
+                match: /Math\.max\([^)]+\)(;return [^;]+:)\[(\i)\.slice\(0,6\)\]/,
+                replace: "0$1[$2]"
             },
             predicate: () => settings.store.showAllBadges
         },
