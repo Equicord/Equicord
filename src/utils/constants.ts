@@ -738,6 +738,7 @@ export const Devs = /* #__PURE__*/ Object.freeze({
 } satisfies Record<string, Dev>);
 
 export const EquicordDevs = Object.freeze({
+    Ritanium: { name: "6wwl", id: 619573479607369758n },
     lethied: {
         name: "lethied",
         id: 892246841016590386n
