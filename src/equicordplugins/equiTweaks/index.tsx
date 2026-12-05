@@ -387,7 +387,7 @@ export default definePlugin({
             predicate: () => settings.store.removeChannelSuggestions
         },
         {
-            find: "isTargetUserBot:",
+            find: '"UserProfileBadgeList"',
             replacement: {
                 match: /(?<=let \i=)(\i)(\?0:Math\.max\(.{0,40}?return \i=)\1/,
                 replace: "!0$2!0"
