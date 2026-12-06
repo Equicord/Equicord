@@ -184,7 +184,7 @@ export default definePlugin({
                                                                 {showCount && (
                                                                     <div className={ProfileCardContainerClasses.displayCountText}>
                                                                         <Span className={ProfileCardContainerClasses.displayCountTextColor} size="xs" weight="medium" defaultColor={false}>
-                                                                            +{reviewData.reviewCount - 4}
+                                                                            +{reviewData.reviewCount - 3}
                                                                         </Span>
                                                                     </div>
                                                                 )}
