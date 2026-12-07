@@ -95,16 +95,17 @@
 .vc-badge-directory-equicord-donor .vc-invite-button,
 .vc-badge-directory-equicord-donor .vc-special-card-special button {
     overflow: visible !important;
-    color: black !important;
-    background-color: color-mix(in srgb, #575757 50%, rgb(255 255 255)) !important;
+    color: white !important;
+    background-color: rgb(60 62 68 / 80%) !important;
+    backdrop-filter: blur(8px);
 }
 
 .vc-badge-directory-equicord-donor .vc-donate-button:hover,
 .vc-badge-directory-equicord-donor .vc-invite-button:hover,
 .vc-badge-directory-equicord-donor .vc-special-card-special button:hover {
     overflow: visible !important;
-    color: black !important;
-    background-color: color-mix(in srgb, #575757 50%, rgb(201 201 201)) !important;
+    color: white !important;
+    background-color: rgb(80 82 90 / 80%) !important;
 }
 
 .vc-badge-directory-section .vc-special-image {
