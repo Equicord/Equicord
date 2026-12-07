@@ -8,6 +8,9 @@ Equicord is a fork of [Vencord](https://github.com/Vendicated/Vencord), with ove
 
 You can join our [Discord server](https://equicord.org/discord) for commits, changes, chatting, or even support.
 
+> [!NOTE]
+> We do not own discord.gg/equicord. The only official way to join is [equicord.org/discord](https://equicord.org/discord), which redirects to our invite.
+
 ### Included Plugins
 
 Our included plugins can be found [here](https://equicord.org/plugins).
