@@ -19,6 +19,7 @@ const LANGUAGE_ICON_MAP: Record<string, string> = {
     "dockerfile": "docker",
     "gdscript": "godot",
     "html": "html5",
+    "mdx": "markdown",
 };
 
 export function getLanguageIconUrl(language: string | null): string {
