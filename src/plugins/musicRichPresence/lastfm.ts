@@ -23,7 +23,7 @@ const logger = new Logger("MusicRichPresence/LastFM");
 const url = (path: string) => `https://www.last.fm${path}`;
 
 async function scrapeTrackData() {
-    const html = await Native.fetchLastFmProfileHtml(settings.store.username!);
+    const html = await Native.fetchLastFmRecentTracksHtml(settings.store.username!);
 
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -45,7 +45,13 @@ async function scrapeTrackData() {
         const parsed = new URL(imageURL);
         const filename = parsed.pathname.split("/").at(-1);
         if (filename) {
-            parsed.pathname = `/i/u/${filename}`;
+            // Last.fm uses these sizes. You can also pass no size for full res, or larger sizes,
+            // but then it may take a long time to load and Discord may time out and consider it failed
+            // - small: 34s
+            // - medium: 64s
+            // - large: 174s
+            // - extralarge: 300x300
+            parsed.pathname = `/i/u/174s/${filename}`;
             imageURL = parsed.toString();
         }
     } catch { }

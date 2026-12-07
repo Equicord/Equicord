@@ -9,7 +9,6 @@ import "./ui/styles.css";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
-import { User } from "@vencord/discord-types";
 import { UserStore } from "@webpack/common";
 
 import { CDN_URL, RAW_SKU_ID, setBaseUrl, SKU_ID } from "./lib/constants";
@@ -17,8 +16,8 @@ import { useAuthorizationStore } from "./lib/stores/AuthorizationStore";
 import { useCurrentUserDecorationsStore } from "./lib/stores/CurrentUserDecorationsStore";
 import { useUserDecorAvatarDecoration, useUsersDecorationsStore } from "./lib/stores/UsersDecorationsStore";
 import { settings } from "./settings";
-import { setAvatarDecorationModalPreview, setDecorationGridDecoration, setDecorationGridItem } from "./ui/components";
-import DecorSection, { DecorSectionProps } from "./ui/components/DecorSection";
+import { setAvatarDecorationModalPreview, setDecorationGridDecoration, setDecorationGridItem, setDecorationTilePreview, setProfileEditorSection } from "./ui/components";
+import DecorSection, { DecorProfileEditorSection } from "./ui/components/DecorSection";
 
 export interface AvatarDecoration {
     asset: string;
@@ -47,6 +46,36 @@ export default definePlugin({
                 match: /(?<=#{intl::USER_SETTINGS_AVATAR_DECORATION}\)},"decoration"\),)/,
                 replace: "$self.DecorSection(),"
             }
+        },
+        // Profile editor: add a Decor section after Avatar & Decoration
+        {
+            find: "UserProfileModalV2EditingPanel",
+            replacement: [
+                // Get the section wrapper
+                {
+                    match: /function (\i)\(\i\){let{heading:\i,description:\i,children:\i,/,
+                    replace: "$self.ProfileEditorSection=$1;$&"
+                },
+                {
+                    match: /(?<=avatarDecorationErrorMessage:\i\}\),)/,
+                    replace: "$self.DecorProfileEditorSection(),"
+                }
+            ]
+        },
+        {
+            find: "isPreviewingMainProfileFallback:",
+            replacement: [
+                // Get the decoration tile preview
+                {
+                    match: /function (\i)\(\i\){let{user:\i,guildId:\i,isEmpty:/,
+                    replace: "$self.DecorationTilePreview=$1;$&"
+                },
+                // Always preview what the tile has, so Decor decorations never leak into it
+                {
+                    match: /(avatarDecorationOverride:\i\?\i:)\i\?(\i):void 0/,
+                    replace: "$1$2"
+                }
+            ]
         },
         // Decoration modal module
         {
@@ -79,7 +108,7 @@ export default definePlugin({
                 // Use added hook
                 {
                     match: /(?<={avatarDecoration:).{1,20}?(?=,)(?<=avatarDecorationOverride:(\i).+?)/,
-                    replace: "$1??vcDecorAvatarDecoration??($&)"
+                    replace: "$1===void 0?vcDecorAvatarDecoration??($&):$1"
                 },
                 // Make memo depend on added hook
                 {
@@ -118,23 +147,6 @@ export default definePlugin({
                     replace: "$self.AvatarDecorationModalPreview=$&"
                 }
             ]
-        },
-        // 2026-03-wysiwyg-user-profile-editing
-        {
-            find: "UserProfileModalV2EditingPanel",
-            replacement: [
-                {
-                    match: /disabled:(\i\|\|\i),avatarErrorMessage:\i,avatarDecorationErrorMessage:\i\}\),/,
-                    replace: "$&$self.ExperimentDecorSection({disabled:$1}),"
-                }
-            ]
-        },
-        {
-            find: "isPreviewingMainProfileFallback:",
-            replacement: {
-                match: /(?<=avatarDecorationSrc:(\i),.{0,150}userId:(\i)\.id,.{0,100}avatarDecorationOverride:(\i\?\i:\i\?\i:void 0),animateOnHover:!\i\}\))/,
-                replace: ",vcDecorTileDecoration=($1=$self.useDiscordTileDecorationSrc($2,$1,$3))"
-            }
         }
     ],
     settings,
@@ -158,6 +170,14 @@ export default definePlugin({
         setDecorationGridDecoration(e);
     },
 
+    set ProfileEditorSection(e: any) {
+        setProfileEditorSection(e);
+    },
+
+    set DecorationTilePreview(e: any) {
+        setDecorationTilePreview(e);
+    },
+
     set AvatarDecorationModalPreview(e: any) {
         setAvatarDecorationModalPreview(e);
     },
@@ -166,11 +186,6 @@ export default definePlugin({
     RAW_SKU_ID,
 
     useUserDecorAvatarDecoration,
-
-    useDiscordTileDecorationSrc(user: User, src: string | null, override: unknown) {
-        const hasDecorDecoration = useUsersDecorationsStore(state => state.getAsset(user.id) != null);
-        return override === undefined && hasDecorDecoration ? null : src;
-    },
 
     async start() {
         await setBaseUrl(settings.store.baseUrl);
@@ -189,9 +204,6 @@ export default definePlugin({
         }
     },
 
-    DecorSection: ErrorBoundary.wrap(DecorSection, { noop: true }),
-    ExperimentDecorSection: ErrorBoundary.wrap(
-        (props: DecorSectionProps) => <DecorSection {...props} useNewSection />,
-        { noop: true }
-    ),
+    DecorProfileEditorSection: ErrorBoundary.wrap(DecorProfileEditorSection, { noop: true }),
+    DecorSection: ErrorBoundary.wrap(DecorSection, { noop: true })
 });
