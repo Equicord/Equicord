@@ -4,43 +4,26 @@
 [![Tests](https://github.com/Equicord/Equicord/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Equicord/Equicord/actions/workflows/test.yml)
 [![Discord](https://img.shields.io/discord/1173279886065029291.svg?color=768AD4&label=Discord&logo=discord&logoColor=white)](https://equicord.org/discord)
 
-Equicord is a fork of [Vencord](https://github.com/Vendicated/Vencord), with over 300+ plugins.
+Equicord is a fork of [Vencord](https://github.com/Vendicated/Vencord), with over 300 plugins. You can see the full list at [equicord.org/plugins](https://equicord.org/plugins).
 
-You can join our [Discord server](https://equicord.org/discord) for commits, changes, chatting, or even support.
+Join our [Discord server](https://equicord.org/discord) for commits, changes, chat, or support.
 
 > [!NOTE]
 > We do not own discord.gg/equicord. The only official way to join is [equicord.org/discord](https://equicord.org/discord), which redirects to our invite.
 
-### Included Plugins
-
-Our included plugins can be found [here](https://equicord.org/plugins).
-
 ## Installing / Uninstalling
 
-Windows
-
-| | X64 | ARM64 |
+| | GUI | CLI |
 | --- | --- | --- |
-| GUI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl.exe) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64.exe) |
-| CLI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli.exe) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-arm64.exe) |
+| Windows | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl.exe) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64.exe) | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli.exe) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-arm64.exe) |
+| macOS | [Universal](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl.dmg) · [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x64.dmg) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64.dmg) | [Universal](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-universal) · [x64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-x64) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-arm64) |
+| Linux | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64) | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-linux) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-linux-arm64) |
+| Linux X11 | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x11) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x11-arm64) | |
+| Linux Wayland | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-wayland) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-wayland-arm64) | |
 
-MacOS
+The macOS CLI builds are plain binaries, so run `chmod +x <file>` after downloading.
 
-| | Universal | X64 | ARM64 |
-| --- | --- | --- | --- |
-| GUI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl.dmg) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x64.dmg) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64.dmg) |
-| CLI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-universal) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-x64) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-arm64) |
-
-The CLI builds are plain binaries, so run `chmod +x <file>` after downloading.
-
-Linux
-
-| | X64 | ARM64 |
-| --- | --- | --- |
-| Combined GUI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64) |
-| X11 GUI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x11) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x11-arm64) |
-| Wayland GUI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-wayland) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-wayland-arm64) |
-| CLI | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-linux) | [Download](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-linux-arm64) |
+On Linux you can also use the install script:
 
 ```shell
 bash -c "$(curl -sS https://raw.githubusercontent.com/Equicord/Equilotl/refs/heads/main/install.sh)"
@@ -48,58 +31,25 @@ bash -c "$(curl -sS https://raw.githubusercontent.com/Equicord/Equilotl/refs/hea
 
 ## Installing Equicord Devbuild
 
-### Dependencies
+Requires [Git](https://git-scm.com/download), [Node.js LTS](https://nodejs.org/) and pnpm. Install pnpm with `npm i -g pnpm`, which may need admin/root and a terminal restart before pnpm is in your PATH.
 
-[Git](https://git-scm.com/download) and [Node.JS LTS](https://nodejs.dev/en/) are required.
-
-Install `pnpm`:
-
-> :exclamation: This next command may need to be run as admin/root depending on your system, and you may need to close and reopen your terminal for pnpm to be in your PATH.
-
-```shell
-npm i -g pnpm
-```
-
-> :exclamation: **IMPORTANT** Make sure you aren't using an admin/root terminal from here onwards. It **will** mess up your Discord/Equicord instance and you **will** most likely have to reinstall.
-
-Clone Equicord:
+> [!WARNING]
+> Don't run the commands below in an admin/root terminal. It **will** mess up your Discord/Equicord instance and you **will** most likely have to reinstall.
 
 ```shell
 git clone https://github.com/Equicord/Equicord
 cd Equicord
-```
-
-Install dependencies:
-
-```shell
 pnpm install --frozen-lockfile
-```
-
-Build Equicord:
-
-```shell
 pnpm build
-```
-
-Inject Equicord into your desktop client:
-
-```shell
 pnpm inject
 ```
 
-Build Equicord for web:
-
-```shell
-pnpm buildWeb
-```
-
-After building Equicord's web extension, locate the appropriate ZIP file in the `dist` directory and follow your browser’s guide for installing custom extensions, if supported.
-
-Note: Firefox extension zip requires Firefox for developers
+For the web extension, run `pnpm buildWeb`, then install the ZIP from `dist` using your browser's guide for custom extensions, if supported. The Firefox zip requires Firefox Developer Edition.
 
 ## Credits
 
-Thank you to [Vendicated](https://github.com/Vendicated) for creating [Vencord](https://github.com/Vendicated/Vencord) & [Suncord](https://github.com/verticalsync/Suncord) by [verticalsync](https://github.com/verticalsync) for helping when needed.
+- [Vencord](https://github.com/Vendicated/Vencord) by [Vendicated](https://github.com/Vendicated)
+- [Suncord](https://github.com/verticalsync/Suncord) by [verticalsync](https://github.com/verticalsync), now merged into Equicord
 
 ## Star History
 
@@ -115,16 +65,14 @@ Thank you to [Vendicated](https://github.com/Vendicated) for creating [Vencord](
 
 Discord is a trademark of Discord Inc. and is mentioned solely for descriptive purposes. Mention of Discord does not imply any affiliation with or endorsement by Discord Inc.
 
-Equicord is an independently maintained fork of Vencord with its own donation links. Existing Vencord donor perks are still displayed in Equicord and managed by Vencord's owner, Vendicated.
-
-Donations made to Vendicated support Vencord, not Equicord, and donations made to Equicord support Equicord, not Vencord. The two projects maintain separate donation channels.
+Equicord is an independently maintained fork of Vencord. Donations to Vendicated support Vencord and donations to Equicord support Equicord. Existing Vencord donor perks still show in Equicord and are managed by Vendicated.
 
 <details>
 <summary>Using Equicord violates Discord's terms of service</summary>
 
-Client modifications are against Discord’s Terms of Service.
+Client modifications are against Discord's Terms of Service.
 
-However, Discord is pretty indifferent about them and there are no known cases of users getting banned for using client mods! So you should generally be fine if you don’t use plugins that implement abusive behaviour. But no worries, all inbuilt plugins are safe to use!
+However, Discord is pretty indifferent about them and there are no known cases of users getting banned for using client mods! So you should generally be fine if you don't use plugins that implement abusive behaviour. But no worries, all built-in plugins are safe to use!
 
 Regardless, if your account is essential to you and getting disabled would be a disaster for you, you should probably not use any client mods (not exclusive to Equicord), just to be safe.
 
