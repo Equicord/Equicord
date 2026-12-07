@@ -104,8 +104,8 @@ export function ProfilePopoutComponent({ id, isSideBar = false }: { id: string, 
                                                 />
                                                 {showCount && (
                                                     <div className={ProfileCardContainerClasses.displayCountText}>
-                                                        <Span className={ProfileCardContainerClasses.displayCountTextColor} size={isSideBar ? "sm" : "xs"} weight="medium">
-                                                            +{repos.length - 4}
+                                                        <Span className={ProfileCardContainerClasses.displayCountTextColor} size="xs" weight="medium" defaultColor={false}>
+                                                            +{repos.length - 3}
                                                         </Span>
                                                     </div>
                                                 )}

@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { Span } from "@components/Span";
 import { Text } from "@components/Text";
 import { Native } from "@equicordplugins/songSpotlight.desktop/service";
 import {
-    ContainerClasses,
     OverlayClasses,
     ProfileCardClasses,
+    ProfileCardContainerClasses,
     Spinner,
 } from "@equicordplugins/songSpotlight.desktop/ui/common";
 import { RenderSongInfo } from "@song-spotlight/api/handlers";
@@ -27,8 +28,6 @@ import {
     useState,
 } from "@webpack/common";
 
-const shownSongs = 4;
-
 interface CollapsedProfileSongsProps {
     data?: UserData;
     user: User;
@@ -37,7 +36,7 @@ interface CollapsedProfileSongsProps {
 
 export default function CollapsedProfileSongs({ data, user, isSideBar }: CollapsedProfileSongsProps) {
     const [renders, setRenders] = useState(new Map<string, RenderSongInfo>());
-    const previews = useMemo(() => data?.slice(0, shownSongs), [data]);
+    const previews = useMemo(() => data?.slice(0, 4), [data]);
     const userId = user?.id;
 
     useEffect(() => {
@@ -59,7 +58,7 @@ export default function CollapsedProfileSongs({ data, user, isSideBar }: Collaps
             <ul className={ProfileCardClasses.cardsList} tabIndex={-1}>
                 <li className={ProfileCardClasses.firstCardContainer}>
                     <div
-                        className={ContainerClasses.breadcrumb}
+                        className={ProfileCardContainerClasses.breadcrumb}
                         aria-label="Song Spotlight"
                         role="button"
                         tabIndex={0}
@@ -80,26 +79,28 @@ export default function CollapsedProfileSongs({ data, user, isSideBar }: Collaps
                             });
                         }}
                     >
-                        <div className={classes(OverlayClasses.overlay, ContainerClasses.innerContainer, ProfileCardClasses.card)}>
+                        <div className={classes(OverlayClasses.overlay, ProfileCardContainerClasses.innerContainer, ProfileCardClasses.card)}>
                             <Text size={isSideBar ? "sm" : "xs"} weight="medium">Song Spotlight</Text>
-                            <div className={ContainerClasses.icons}>
+                            <div className={ProfileCardContainerClasses.icons}>
                                 {previews && data
                                     ? previews.map((song, i) => {
                                         const render = renders.get(sid(song));
-                                        const extra = i === shownSongs - 1 && data.length > shownSongs;
+                                        const showCount = i === 3 && data.length > 4;
 
                                         return (
-                                            <div className={ContainerClasses.icon} key={i}>
+                                            <div className={ProfileCardContainerClasses.icon} key={i}>
                                                 {render?.thumbnailUrl && (
                                                     <img
                                                         src={render.thumbnailUrl}
                                                         alt={render.label}
-                                                        className={classes(extra && ContainerClasses.displayCount)}
+                                                        className={classes(showCount && ProfileCardContainerClasses.displayCount)}
                                                     />
                                                 )}
-                                                {extra && (
-                                                    <div className={ContainerClasses.displayCountText}>
-                                                        <Text size={isSideBar ? "sm" : "xs"} weight="medium">+{data.length - shownSongs}</Text>
+                                                {showCount && (
+                                                    <div className={ProfileCardContainerClasses.displayCountText}>
+                                                        <Span className={ProfileCardContainerClasses.displayCountTextColor} size="xs" weight="medium" defaultColor={false}>
+                                                            +{data.length - 3}
+                                                        </Span>
                                                     </div>
                                                 )}
                                             </div>
