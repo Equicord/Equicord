@@ -22,6 +22,7 @@ export const HiddenServersStore = proxyLazyWebpack(() => {
             const data = await DataStore.get(DB_KEY);
             if (data && data instanceof Set) {
                 this._hiddenGuilds = data;
+                this.emitChange();
             }
         }
 
@@ -34,25 +35,27 @@ export const HiddenServersStore = proxyLazyWebpack(() => {
         }
 
         public addHiddenGuild(id: string) {
-            this._hiddenGuilds.add(id);
+            this._hiddenGuilds = new Set(this._hiddenGuilds).add(id);
             this.save();
             this.emitChange();
         }
 
         public removeHiddenGuild(id: string) {
+            this._hiddenGuilds = new Set(this._hiddenGuilds);
             this._hiddenGuilds.delete(id);
             this.save();
             this.emitChange();
         }
 
         public addHiddenFolder(id: string, guildIds: string[]) {
-            this._hiddenGuilds.add(`folder-${id}`);
+            this._hiddenGuilds = new Set(this._hiddenGuilds).add(`folder-${id}`);
             guildIds.forEach(gid => this._hiddenGuilds.add(gid));
             this.save();
             this.emitChange();
         }
 
         public removeHiddenFolder(id: string, guildIds: string[]) {
+            this._hiddenGuilds = new Set(this._hiddenGuilds);
             this._hiddenGuilds.delete(`folder-${id}`);
             guildIds.forEach(gid => this._hiddenGuilds.delete(gid));
             this.save();
@@ -60,7 +63,7 @@ export const HiddenServersStore = proxyLazyWebpack(() => {
         }
 
         public clearHidden() {
-            this._hiddenGuilds.clear();
+            this._hiddenGuilds = new Set();
             DataStore.del(DB_KEY);
             this.emitChange();
         }
