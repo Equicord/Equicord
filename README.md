@@ -4,32 +4,26 @@
 [![Tests](https://github.com/Equicord/Equicord/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Equicord/Equicord/actions/workflows/test.yml)
 [![Discord](https://img.shields.io/discord/1173279886065029291.svg?color=768AD4&label=Discord&logo=discord&logoColor=white)](https://equicord.org/discord)
 
-Equicord is a fork of [Vencord](https://github.com/Vendicated/Vencord), with over 300 plugins. You can see the full list at [equicord.org/plugins](https://equicord.org/plugins).
+Equicord is a fork of [Vencord](https://github.com/Vendicated/Vencord).
 
-Join our [Discord server](https://equicord.org/discord) for commits, changes, chat, or support.
+![Equicord settings](https://equicord.org/assets/home/settings.webp)
 
-> [!NOTE]
-> We do not own discord.gg/equicord. The only official way to join is [equicord.org/discord](https://equicord.org/discord), which redirects to our invite.
+## Features
+
+- [300+ built-in plugins](https://equicord.org/plugins), 200+ of them exclusive to Equicord
+- Easy to install with the [Equilotl](https://github.com/Equicord/Equilotl) installer, or use our desktop app [Equibop](https://github.com/Equicord/Equibop)
+- In-app changelog that shows newly added plugins
+- Browser support through an extension or userscript
+- Custom CSS and themes
+- Blocks Discord analytics out of the box
+- Optional settings sync between devices
 
 ## Installing / Uninstalling
 
-| | GUI | CLI |
-| --- | --- | --- |
-| Windows | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl.exe) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64.exe) | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli.exe) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-arm64.exe) |
-| macOS | [Universal](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl.dmg) · [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x64.dmg) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64.dmg) | [Universal](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-universal) · [x64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-x64) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-arm64) |
-| Linux | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-arm64) | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-linux) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/EquilotlCli-linux-arm64) |
-| Linux X11 | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x11) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-x11-arm64) | |
-| Linux Wayland | [x64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-wayland) · [ARM64](https://github.com/Equicord/Equilotl/releases/latest/download/Equilotl-wayland-arm64) | |
+Visit [equicord.org/download](https://equicord.org/download)
 
-The macOS CLI builds are plain binaries, so run `chmod +x <file>` after downloading.
-
-On Linux you can also use the install script:
-
-```shell
-bash -c "$(curl -sS https://raw.githubusercontent.com/Equicord/Equilotl/refs/heads/main/install.sh)"
-```
-
-## Installing Equicord Devbuild
+<details>
+<summary>Installing Equicord Devbuild</summary>
 
 Requires [Git](https://git-scm.com/download), [Node.js LTS](https://nodejs.org/) and pnpm. Install pnpm with `npm i -g pnpm`, which may need admin/root and a terminal restart before pnpm is in your PATH.
 
@@ -45,6 +39,15 @@ pnpm inject
 ```
 
 For the web extension, run `pnpm buildWeb`, then install the ZIP from `dist` using your browser's guide for custom extensions, if supported. The Firefox zip requires Firefox Developer Edition.
+
+</details>
+
+## Join our Support/Community Server
+
+[equicord.org/discord](https://equicord.org/discord)
+
+> [!NOTE]
+> We do not own discord.gg/equicord. The only official way to join is [equicord.org/discord](https://equicord.org/discord), which redirects to our invite.
 
 ## Credits
 
