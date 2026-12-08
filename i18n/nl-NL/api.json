@@ -3,7 +3,7 @@
         "errorExecuting": "Er is een fout opgetreden tijdens het uitvoeren van de opdracht \"{name}\""
     },
     "memberListDecorators": {
-        "fallback": "Kan {key} Ledenlijst-decorateur niet weergeven"
+        "fallback": "Kan {key} ledenlijst-decorateur niet weergeven"
     },
     "messageAccessories": {
         "fallback": "Kan {key} berichtaccessoire niet weergeven"
@@ -18,7 +18,7 @@
         "dismissNotification": "Melding afwijzen",
         "logs": {
             "body_one": "Hiermee wordt de melding {count} definitief verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
-            "body_other": "Hiermee worden {count}-meldingen permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
+            "body_other": "Hiermee worden {count} meldingen permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
             "body_zero": "Geen melding geselecteerd.",
             "cancel": "Laat maar",
             "clearNotificationLog": "Meldingslogboek wissen",
@@ -28,10 +28,10 @@
         "missedNotifications": {
             "body_one": "{count} melding ontvangen",
             "body_other": "{count} meldingen ontvangen",
-            "title": "Terwijl jij weg was"
+            "title": "Terwijl je weg was"
         },
         "noNotifications": "Nog geen meldingen",
         "notificationLog": "Meldingslogboek",
-        "notificationSettings": "Meldinginstellingen"
+        "notificationSettings": "Meldingsinstellingen"
     }
 }
