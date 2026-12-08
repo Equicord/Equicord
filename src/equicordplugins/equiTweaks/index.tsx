@@ -259,7 +259,7 @@ export default definePlugin({
         },
         // Remove Activity Section above Member List
         {
-            find: ".GLOBAL_FEED});",
+            find: ".getDebugImpressionCappingDisabled();",
             predicate: () => settings.store.removeActivitySection,
             replacement: {
                 match: /null==\i\|\|0.{0,100}VIEW_CHANNEL\)&&/,
