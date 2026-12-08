@@ -31,7 +31,7 @@ function UnofficialGuildModal(props: RenderModalProps) {
         <ConfirmModal
             {...props}
             title="Unofficial Equicord Server"
-            subtitle="You are in a server that uses the discord.gg/equicord link. We do not own that link or the server behind it. Our official server is discord.gg/wKgT9j2xfN."
+            subtitle="The discord.gg/equicord invite and the server behind it do not belong to us. To avoid impersonators, please join our only official server at discord.gg/wKgT9j2xfN."
             confirmText="Leave Server"
             cancelText="Dismiss"
             checkboxProps={{
