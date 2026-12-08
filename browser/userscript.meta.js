@@ -5,7 +5,7 @@
 // @author          Equicord (https://github.com/Equicord)
 // @namespace       https://github.com/Equicord/Equicord
 // @supportURL      https://github.com/Equicord/Equicord
-// @icon            https://raw.githubusercontent.com/Equicord/Equicord/refs/heads/main/browser/icon.png
+// @icon            https://raw.githubusercontent.com/Equicord/Equicord/refs/heads/main/browser/icons/icon-256.png
 // @license         GPL-3.0
 // @match           *://*.discord.com/*
 // @grant           GM_xmlhttpRequest
