@@ -7,6 +7,7 @@
 import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
@@ -260,6 +261,6 @@ export default definePlugin({
 
     renderVisualizer(player: PlayerInstance) {
         if (player.props.type !== "AUDIO") return null;
-        return <Visualizer mediaRef={player.mediaRef} playing={player.state.playing} />;
+        return <ErrorBoundary noop><Visualizer mediaRef={player.mediaRef} playing={player.state.playing} /></ErrorBoundary>;
     },
 });

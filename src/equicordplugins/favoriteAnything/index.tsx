@@ -5,6 +5,7 @@
  */
 
 import { definePluginSettings, migratePluginSettings } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
@@ -122,7 +123,7 @@ export default definePlugin({
     ],
     renderTabs(Tab: ComponentType<ExpressionPickerTabProps>, activeView: ExpressionPickerView) {
         return (
-            <>
+            <ErrorBoundary noop>
                 <Tab
                     id="gif-picker-tab"
                     key="gif-picker-tab"
@@ -143,24 +144,24 @@ export default definePlugin({
                 >
                     {getIntlMessage("QUICKSEARCH_FILES")}
                 </Tab>
-            </>
+            </ErrorBoundary>
         );
     },
     renderFilePicker(activeView: ExpressionPickerView, onSelectGIF: (item: { url: string; }) => void) {
-        return activeView === ExpressionPickerView.FILES ? <FilePicker onSelectItem={onSelectGIF} /> : null;
+        return activeView === ExpressionPickerView.FILES ? <ErrorBoundary noop><FilePicker onSelectItem={onSelectGIF} /></ErrorBoundary> : null;
     },
     renderAttachment(children: ReactNode, { item }: { item: AttachmentContextProviderProps["attachment"]; }) {
-        return <AttachmentContextProvider attachment={item}>{children}</AttachmentContextProvider>;
+        return <ErrorBoundary noop><AttachmentContextProvider attachment={item}>{children}</AttachmentContextProvider></ErrorBoundary>;
     },
     renderCV2File(children: ReactNode, key: React.Key, component: AttachmentContextProviderProps["component"]) {
-        return <AttachmentContextProvider component={component} key={key}>{children}</AttachmentContextProvider>;
+        return <ErrorBoundary noop key={key}><AttachmentContextProvider component={component}>{children}</AttachmentContextProvider></ErrorBoundary>;
     },
     renderEmbed(comp: EmbedComponent) {
         return <EmbedContext.Provider value={comp.props.embed}>{comp.__render()}</EmbedContext.Provider>;
     },
     EmbedMosaicContext,
-    renderAttachmentAccessory: () => <AttachmentAccessory />,
-    renderEmbedAccessory: () => <EmbedAccessory />,
+    renderAttachmentAccessory: () => <ErrorBoundary noop><AttachmentAccessory /></ErrorBoundary>,
+    renderEmbedAccessory: () => <ErrorBoundary noop><EmbedAccessory /></ErrorBoundary>,
     filterGifs: (item: FavoriteItem) => item.format !== FavoriteItemFormat.NONE,
     fixFavItem: async (item: FullFavoriteItem | string) => {
         if (typeof item === "string") {

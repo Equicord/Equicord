@@ -80,7 +80,7 @@ export default definePlugin({
             find: "#{intl::USER_PROFILE_MUTUAL_GUILD_GO_TO_SERVER_A11Y_LABEL}",
             replacement: {
                 match: /(?<=\{delay:(?:\i\.\i|300),children:\i\}\)\}\))(?=\]\}\))/,
-                replace: ",$self.MemberDetails(arguments[0])"
+                replace: ",$self.renderMemberDetails(arguments[0])"
             }
         }
     ],
@@ -91,5 +91,5 @@ export default definePlugin({
         }
     },
 
-    MemberDetails: ErrorBoundary.wrap(MemberDetails, { noop: true })
+    renderMemberDetails: ErrorBoundary.wrap(MemberDetails, { noop: true })
 });

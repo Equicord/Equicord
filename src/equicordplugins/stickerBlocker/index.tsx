@@ -138,7 +138,7 @@ export default definePlugin({
             find: ".STICKERS_CONSTANTS_STICKER_DIMENSION)",
             replacement: {
                 match: /}\),\(\i\?\?(\i)\)\.name\]\}\);/,
-                replace: "$& if($self.isBlocked($1.id)) return($self.blockedComponent($1));"
+                replace: "$& if($self.isBlocked($1.id)) return($self.renderBlockedComponent($1));"
             }
         }
     ],
@@ -156,6 +156,6 @@ export default definePlugin({
 
         return false;
     },
-    blockedComponent: ErrorBoundary.wrap(blockedComponentRender, { fallback: () => <p style={{ color: "red" }}>Failed to render :(</p> }),
+    renderBlockedComponent: ErrorBoundary.wrap(blockedComponentRender, { fallback: () => <p style={{ color: "red" }}>Failed to render :(</p> }),
     settings,
 });

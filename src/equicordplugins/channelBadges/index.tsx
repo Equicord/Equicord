@@ -6,6 +6,7 @@
 
 import "./style.css";
 
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Channel } from "@vencord/discord-types";
@@ -42,7 +43,7 @@ export default definePlugin({
             find: "UNREAD_IMPORTANT:",
             replacement: {
                 match: /\.Children\.count.+?:null(?<=,channel:(\i).+?)/,
-                replace: "$&,$self.renderChannelBadges($1)"
+                replace: "$&,$self.renderChannelBadges({channel:$1})"
             }
         },
         // Threads
@@ -50,11 +51,11 @@ export default definePlugin({
             find: "18V16H9v2H6Zm3",
             replacement: {
                 match: /mentionsCount:\i.+?null(?<=channel:(\i).+?)/,
-                replace: "$&,$self.renderChannelBadges($1)"
+                replace: "$&,$self.renderChannelBadges({channel:$1})"
             }
         }
     ],
-    renderChannelBadges(channel: Channel) {
+    renderChannelBadges: ErrorBoundary.wrap(({ channel }: { channel: Channel; }) => {
         if (!channel || !isEnabled(channel.type)) return null;
 
         const { type, nsfw, threadMetadata } = channel;
@@ -88,5 +89,5 @@ export default definePlugin({
         }
 
         return <div className="badge-container">{badges}</div>;
-    }
+    }, { noop: true })
 });

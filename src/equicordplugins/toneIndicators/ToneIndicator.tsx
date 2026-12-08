@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Tooltip } from "@webpack/common";
 import type { ReactElement } from "react";
 
@@ -13,7 +14,7 @@ export interface ToneIndicatorProps {
     desc: string;
 }
 
-export default function ToneIndicator({
+export default ErrorBoundary.wrap(function ToneIndicator({
     prefix,
     indicator,
     desc,
@@ -33,4 +34,4 @@ export default function ToneIndicator({
             )}
         </Tooltip>
     );
-}
+}, { noop: true });

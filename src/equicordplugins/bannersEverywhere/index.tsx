@@ -53,7 +53,7 @@ export default definePlugin({
                 {
                     // We add the banner as a property while we can still access the user id
                     match: /user:(\i).{0,150}nameplate:(\i).*?name:null.*?(?=avatar:)/,
-                    replace: "$&banner:$self.memberListBannerHook($1, $2),",
+                    replace: "$&banner:$self.renderBanner($1, $2),",
                 },
                 {
                     match: /(?<=\),nameplate:)(\i)/,
@@ -86,7 +86,7 @@ export default definePlugin({
         if (settings.store.preferNameplate) return nameplate;
     },
 
-    memberListBannerHook(user: User, nameplate: Nameplate | undefined) {
+    renderBanner(user: User, nameplate: Nameplate | undefined) {
         let url = this.getBanner(user.id);
         if (!url) return;
         if (settings.store.preferNameplate && nameplate) return;

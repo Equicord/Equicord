@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 
@@ -26,6 +27,6 @@ export default definePlugin({
     ],
 
     get FriendCodesPanel() {
-        return <FriendCodesPanel />;
+        return <ErrorBoundary noop><FriendCodesPanel /></ErrorBoundary>;
     }
 });

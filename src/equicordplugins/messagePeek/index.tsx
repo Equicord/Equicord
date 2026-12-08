@@ -9,6 +9,7 @@ import "./style.css";
 import { DecoratorProps } from "@api/MemberListDecorators";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { AttachmentIcon, GifIcon, ImageIcon, Microphone, StickerIcon, VideoIcon } from "@components/Icons";
 import betterActivities from "@equicordplugins/betterActivities";
 import showMeYourName from "@plugins/showMeYourName";
@@ -88,7 +89,7 @@ function getActivityIcons(activities: Activity[] | null, user: User): React.Reac
 
     if (!isPluginEnabled(betterActivities.name)) return null;
 
-    return betterActivities.patchActivityList({
+    return betterActivities.renderActivityList({
         activities,
         user,
         hideTooltip: false
@@ -247,7 +248,7 @@ export default definePlugin({
             find: "PrivateChannel.renderAvatar",
             replacement: {
                 match: /,subText:\i\.isSystemDM\(\).{0,700}:null,(?=name:)/,
-                replace: ",subText:$self.getSubText(arguments[0]),"
+                replace: ",subText:$self.renderSubText(arguments[0]),"
             }
         }
     ],
@@ -281,19 +282,21 @@ export default definePlugin({
         return <Timestamp channel={channel} />;
     },
 
-    getSubText(props: PrivateChannelProps) {
+    renderSubText(props: PrivateChannelProps) {
         const { channel, user, activities, status, applicationStream, voiceChannel } = props;
 
         if (settings.store.hideMuted && UserGuildSettingsStore.isChannelMuted(null!, channel.id)) {
             const hasActivity = hasRelevantActivity({ activities, status, applicationStream, voiceChannel });
             if (hasActivity) {
                 return (
-                    <ActivityText
-                        user={user}
-                        activities={activities}
-                        voiceChannel={voiceChannel}
-                        applicationStream={applicationStream}
-                    />
+                    <ErrorBoundary noop>
+                        <ActivityText
+                            user={user}
+                            activities={activities}
+                            voiceChannel={voiceChannel}
+                            applicationStream={applicationStream}
+                        />
+                    </ErrorBoundary>
                 );
             }
             return null;
@@ -304,15 +307,17 @@ export default definePlugin({
         const showActivity = shouldShowActivity(lastMessage, hasActivity);
 
         return (
-            <SubText
-                channel={channel}
-                user={user}
-                activities={activities}
-                status={status}
-                applicationStream={applicationStream}
-                voiceChannel={voiceChannel}
-                showActivity={showActivity}
-            />
+            <ErrorBoundary noop>
+                <SubText
+                    channel={channel}
+                    user={user}
+                    activities={activities}
+                    status={status}
+                    applicationStream={applicationStream}
+                    voiceChannel={voiceChannel}
+                    showActivity={showActivity}
+                />
+            </ErrorBoundary>
         );
     }
 });

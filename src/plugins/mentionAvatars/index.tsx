@@ -73,7 +73,7 @@ export default definePlugin({
             find: '"text":"locked"',
             replacement: {
                 match: /(?<=null==\i\?`<@\$\{(\i)\}>`:)`@\$\{(\i)\}`/,
-                replace: "$self.renderInputMention($2,$1)"
+                replace: "$self.renderInputMention({username:$2,userId:$1})"
             }
         }
     ],
@@ -105,7 +105,7 @@ export default definePlugin({
         );
     }, { noop: true }),
 
-    renderInputMention(username: string, userId: string) {
+    renderInputMention: ErrorBoundary.wrap(({ username, userId }: { username: string; userId: string; }) => {
         const user = UserStore.getUser(userId);
         if (!user) return getUsernameString(username);
         return (
@@ -118,7 +118,7 @@ export default definePlugin({
                 {getUsernameString(username)}
             </>
         );
-    },
+    }, { noop: true }),
 
     renderRoleIcon: ErrorBoundary.wrap(({ roleId, guildId }: { roleId: string, guildId: string; }) => {
         // Discord uses Role Mentions for uncached users because .... idk

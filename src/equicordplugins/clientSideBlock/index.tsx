@@ -5,6 +5,7 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Paragraph } from "@components/Paragraph";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
@@ -95,14 +96,16 @@ function isRoleAllBlockedMembers(roleId, guildId) {
     return membersWithRole.every(member => shouldHideUser(member.userId) && !(UserStore.getUser(member.userId).desktop || UserStore.getUser(member.userId).mobile));
 }
 
-function hiddenReplyComponent() {
+function renderHiddenReply() {
     switch (settings.store.blockedReplyDisplay) {
         case "displayText":
-            return <Paragraph style={{ marginTop: "0px", marginBottom: "0px" }}>
-                <i>
-                    ↓ Replying to blocked message
-                </i>
-            </Paragraph>;
+            return <ErrorBoundary noop>
+                <Paragraph style={{ marginTop: "0px", marginBottom: "0px" }}>
+                    <i>
+                        ↓ Replying to blocked message
+                    </i>
+                </Paragraph>
+            </ErrorBoundary>;
         case "hideReply":
             return null;
     }
@@ -148,7 +151,7 @@ export default definePlugin({
     settings,
     activeNowView,
     shouldHideUser,
-    hiddenReplyComponent,
+    renderHiddenReply,
     isRoleAllBlockedMembers,
     patches: [
         // message
@@ -198,7 +201,7 @@ export default definePlugin({
             replacement: [
                 {
                     match: /(?=let \i,\{repliedAuthor:)/,
-                    replace: "if(arguments[0]?.referencedMessage?.message && $self.shouldHideUser(arguments[0].referencedMessage.message.author.id, arguments[0].baseMessage.messageReference.channel_id)) { return $self.hiddenReplyComponent(); }"
+                    replace: "if(arguments[0]?.referencedMessage?.message && $self.shouldHideUser(arguments[0].referencedMessage.message.author.id, arguments[0].baseMessage.messageReference.channel_id)) { return $self.renderHiddenReply(); }"
                 }
             ]
         },

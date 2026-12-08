@@ -354,7 +354,7 @@ export default definePlugin({
     ToggleActivityButton(props: { id: string; name: string; }) {
         return (
             <ErrorBoundary noop>
-                {ToggleActivityComponent({ id: props.id, name: props.name, type: ActivitiesTypes.Embedded })}
+                <ToggleActivityComponent id={props.id} name={props.name} type={ActivitiesTypes.Embedded} />
             </ErrorBoundary>
         );
     }

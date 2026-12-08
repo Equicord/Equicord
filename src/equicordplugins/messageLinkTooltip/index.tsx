@@ -96,21 +96,21 @@ export default definePlugin({
         },
     ],
 
-    MentionTooltip({ Component, vcProps, ...props }) {
+    MentionTooltip: ErrorBoundary.wrap(({ Component, vcProps, ...props }) => {
         return withTooltip(Component, props, vcProps?.messageId, vcProps?.channelId);
-    },
+    }, { noop: true }),
 
-    ReplyTooltip({ Component, vcProps, ...props }) {
+    ReplyTooltip: ErrorBoundary.wrap(({ Component, vcProps, ...props }) => {
         const messageReference = vcProps?.baseMessage?.messageReference;
         if (!messageReference) return <Component {...props} />;
         return withTooltip(Component, props, messageReference?.message_id, messageReference?.channel_id);
-    },
+    }, { noop: true }),
 
-    ForwardTooltip({ Component, vcProps, ...props }) {
+    ForwardTooltip: ErrorBoundary.wrap(({ Component, vcProps, ...props }) => {
         const messageReference = vcProps?.message?.messageReference;
         if (!messageReference) return <Component {...props} />;
         return withTooltip(Component, props, messageReference?.message_id, messageReference?.channel_id);
-    },
+    }, { noop: true }),
 });
 
 function withTooltip(Component, props, messageId, channelId) {

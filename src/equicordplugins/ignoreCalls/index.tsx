@@ -100,7 +100,7 @@ export default definePlugin({
             find: "#{intl::INCOMING_CALL_ELLIPSIS}",
             replacement: {
                 match: /(?<=onCallJoined:\(\).{0,150})\(\i\)\}\),className:\i\.\i\}\)/,
-                replace: "$&,$self.renderIgnore(arguments[0].channel)"
+                replace: "$&,$self.renderIgnore({channel:arguments[0].channel})"
             }
         }
     ],
@@ -116,7 +116,7 @@ export default definePlugin({
             args.region = region;
         }
     },
-    renderIgnore(channel) {
+    renderIgnore: ErrorBoundary.wrap(({ channel }) => {
         const currentUserId = UserStore.getCurrentUser().id;
         const permanentlyIgnoredUsers = settings.store.permanentlyIgnoredUsers.split(",").map(s => s.trim()).filter(Boolean);
         if (ignoredChannelIds.has(channel.id) || permanentlyIgnoredUsers.includes(channel.id)) {
@@ -157,5 +157,5 @@ export default definePlugin({
                 </Tooltip>
             </ErrorBoundary>
         );
-    }
+    }, { noop: true })
 });

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
 import { EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
@@ -37,11 +38,13 @@ export default definePlugin({
             : "voice-user-buttons-left";
 
         return (
-            <Flex flexDirection="row" className={`voice-user-buttons ${positionClass}`}>
-                {settings.store.showChatButton && <UserChatButton user={user} />}
-                {settings.store.showMuteButton && <UserMuteButton user={user} />}
-                {settings.store.showDeafenButton && <UserDeafenButton user={user} />}
-            </Flex>
+            <ErrorBoundary noop>
+                <Flex flexDirection="row" className={`voice-user-buttons ${positionClass}`}>
+                    {settings.store.showChatButton && <UserChatButton user={user} />}
+                    {settings.store.showMuteButton && <UserMuteButton user={user} />}
+                    {settings.store.showDeafenButton && <UserDeafenButton user={user} />}
+                </Flex>
+            </ErrorBoundary>
         );
     }
 });

@@ -166,7 +166,7 @@ export default definePlugin({
         },
     ],
 
-    RoleGroup({ Original, ...props }: { Original: React.ComponentType<{ id: string; guildId: string; }>; id: string; guildId: string; }) {
+    RoleGroup: ErrorBoundary.wrap(({ Original, ...props }: { Original: React.ComponentType<{ id: string; guildId: string; }>; id: string; guildId: string; }) => {
         const result = <Original {...props} />;
         if (!GuildRoleStore.getRole(props.guildId, props.id)) return result;
         return (
@@ -174,7 +174,7 @@ export default definePlugin({
                 {result}
             </WrappedClickableRole>
         );
-    },
+    }, { noop: true }),
 
     wrapRolePill(props: { role: Role; guildId: string; }, renderOriginal: () => React.ReactNode) {
         return (
