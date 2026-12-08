@@ -1,11 +1,11 @@
 {
     "absRPC": {
         "about": {
-            "automaticAuth": "De plug-in verifieert en haalt automatisch uw luistervoortgang op.",
-            "description": "Voer uw AudioBookShelf-server URL, gebruikersnaam en wachtwoord in om uw momenteel afgespeelde audioboeken weer te geven als Discord Rich Presence.",
-            "title": "Verbinding maken met AudioBookShelf"
+            "automaticAuth": "De plugin verifieert en haalt automatisch je luistervoortgang op.",
+            "description": "Voer je AudioBookShelf-server URL, gebruikersnaam en wachtwoord in om de luisterboeken waar je op dit moment naar luistert weer te geven als Discord Rich Presence.",
+            "title": "Hoe verbinding te maken met AudioBookShelf"
         },
-        "description": "Rich presence voor de AudioBookShelf media server",
+        "description": "Rich presence voor de AudioBookShelf mediaserver",
         "settings": {
             "password": "AudioBookShelf-wachtwoord",
             "serverUrl": "AudioBookShelf-server URL (bijvoorbeeld https://abs.example.com)",
@@ -16,7 +16,7 @@
         }
     },
     "altKrispSwitch": {
-        "description": "Zorgt ervoor dat de Pop-out voor ruisonderdrukking schakelt tussen Geen en Krisp in plaats van Krisp en Standaard"
+        "description": "Zorgt ervoor dat de pop-out voor ruisonderdrukking schakelt tussen Geen en Krisp in plaats van Krisp en Standaard"
     },
     "alwaysExpandProfiles": {
         "description": "Breidt profielpop-outs altijd uit naar het volledige modale formaat"
@@ -33,7 +33,7 @@
         }
     },
     "animalese": {
-        "description": "Speelt Animal Crossing Animalese voor elk verzonden bericht (ze keffen veel)",
+        "description": "Speelt Animal Crossing Animalese af bij elk verzonden bericht (ze kletsen veel)",
         "quality": {
             "high": "Hoog",
             "low": "Laag",
@@ -46,7 +46,7 @@
             "processOwnMessages": "Schakel in om ook uw eigen berichten te yappen",
             "soundQuality": "Kwaliteit van geluid om te gebruiken",
             "speed": "Snelheid van het dierlijke geluid",
-            "volume": "Volume van het dierlijke geluid"
+            "volume": "Volume van het Animalese-geluid"
         }
     },
     "atSomeone": {
@@ -85,8 +85,8 @@
             "copyDecoded": "Kopieer gedecodeerde inhoud",
             "decodedContent": "Gedecodeerde inhoud",
             "modalTitle": "Gedecodeerde Base64-inhoud",
-            "tooltipLeft": "Gedecodeerd kopiëren (klik met de linkermuisknop) / Base64 decoderen (klik met de rechtermuisknop)",
-            "tooltipRight": "Decodeer Base64 (klik met de linkermuisknop) / Kopieer gedecodeerd (klik met de rechtermuisknop)"
+            "tooltipLeft": "Gedecodeerd kopiëren (linkermuisknop) / Base64 decoderen (rechtermuisknop)",
+            "tooltipRight": "Decodeer Base64 (linkermuisknop) / Kopieer gedecodeerd (rechtermuisknop)"
         }
     },
     "betterActivities": {
@@ -107,15 +107,15 @@
         }
     },
     "betterAudioPlayer": {
-        "description": "Voegt een spectrograaf en oscilloscoop-visualizer toe aan spelers met audiobijlagen",
+        "description": "Voegt spectrograaf- en oscilloscoopvisualisatie toe aan spelers met audiobijlagen",
         "settings": {
             "forceMoveBelow": "Forceer de visualisator onder de audiospeler",
-            "oscilloscope": "Schakel de oscilloscoop-visualizer in",
+            "oscilloscope": "Oscilloscoop-visualisatie inschakelen",
             "oscilloscopeColor": "Kleur voor oscilloscoop",
-            "oscilloscopeSolidColor": "Gebruik effen kleuren voor oscilloscoop",
-            "spectrograph": "Spectrograaf-visualizer inschakelen",
-            "spectrographColor": "cv",
-            "spectrographSolidColor": "Gebruik effen kleuren voor spectrograaf"
+            "oscilloscopeSolidColor": "Gebruik effen kleur voor oscilloscoop",
+            "spectrograph": "Spectrografische visualisatie inschakelen",
+            "spectrographColor": "Kleur voor spectrograaf (R, G, B of #hex)",
+            "spectrographSolidColor": "Gebruik effen kleur voor spectrograaf"
         },
         "toasts": {
             "invalidColor": "Ongeldig kleurformaat voor {settingKey}, zorg ervoor dat het de indeling 'R, G, B' of '#RRGGBB' heeft"
@@ -125,16 +125,16 @@
         "description": "Creëer aangepaste redenen om te gebruiken in de Discord ban-modal, en/of toon standaard een tekstinvoer in plaats van de opties.",
         "settings": {
             "isTextInputDefault": "Toont standaard een tekstinvoer in plaats van een selectiemenu. (Gelijkwaardig aan het klikken op de optie 'Anders')",
-            "reasons": "Uw aangepaste redenen"
+            "reasons": "Jouw aangepaste redenen"
         },
         "ui": {
-            "addAnotherReason": "Een andere reden",
+            "addAnotherReason": "Voeg nog een reden toe",
             "reasonPlaceholder": "Reden",
             "reasons": "Redenen"
         }
     },
     "betterBlockedUsers": {
-        "description": "Hiermee kunt u zoeken in de lijst met geblokkeerde gebruikers en kunt u namen selecteren in de instellingen.",
+        "description": "Hiermee kun je de lijst met geblokkeerde gebruikers doorzoeken en namen in de instellingen selecteerbaar maken.",
         "ui": {
             "searchPlaceholder": "Gebruikers zoeken..."
         }
@@ -156,7 +156,7 @@
         }
     },
     "betterInvites": {
-        "description": "Bekijk de vervaldatum van uitnodigingen, bekijk het profiel van de uitnodiging en bekijk een voorbeeld van de servers voordat u lid wordt door op de naam te klikken",
+        "description": "Bekijk de vervaldatum van uitnodigingen, het profiel van de uitnodiger en een voorproefje van de servers voordat je deelneemt door op de naam te klikken.",
         "ui": {
             "expireTooltip": "Deze uitnodiging zal {expiry}",
             "expireWill": "verlopen",
@@ -195,21 +195,21 @@
     },
     "bypassStatus": {
         "contextMenu": {
-            "addStatusBypass": "Statusbypass toevoegen",
-            "removeStatusBypass": "Statusbypass verwijderen"
+            "addStatusBypass": "Status bypass toevoegen",
+            "removeStatusBypass": "Status bypass verwijderen"
         },
-        "description": "Ontvang nog steeds meldingen van specifieke bronnen in de modus Niet storen. Klik met de rechtermuisknop op gebruikers/kanalen/gilden om de modus Niet storen te omzeilen.",
+        "description": "Ontvang nog steeds meldingen van specifieke bronnen in de niet storen-modus. Klik met de rechtermuisknop op gebruikers/kanalen/servers om de niet storen-modus te omzeilen.",
         "placeholder": {
             "separateWithCommas": "Scheid met komma's"
         },
         "settings": {
-            "allowOutsideOfDms": "Sta geselecteerde gebruikers toe om de status ook buiten DM's te omzeilen (werkt als een kanaal-/gilde-bypass, maar dit geldt voor alle berichten die door de geselecteerde gebruikers worden verzonden)",
-            "channels": "Kanalen die moeten worden overgeslagen (melding bij pingen in dat kanaal)",
-            "guilds": "Gilden die je moet laten omzeilen (melding wanneer ergens in de gilde wordt gepingd)",
+            "allowOutsideOfDms": "Sta geselecteerde gebruikers toe om de status ook buiten DM's te omzeilen (werkt als een kanaal-/server-bypass, maar dit geldt voor alle berichten die door de geselecteerde gebruikers worden verzonden)",
+            "channels": "Kanalen die worden overgeslagen (melding bij ping in dat kanaal)",
+            "guilds": "Servers die kunnen omzeilen (melding bij ping in de server)",
             "notificationSound": "Of het meldingsgeluid moet worden afgespeeld",
             "respectSilentPings": "Respecteer stille pings (@stil / onderdruk meldingen)",
-            "statusToUse": "Status die moet worden gebruikt voor witte lijst",
-            "users": "Gebruikers die dit moeten laten omzeilen (melding voor alle berichten verzonden in DM's)"
+            "statusToUse": "Status te gebruiken voor whitelist",
+            "users": "Gebruikers die dit omzeilen (melding voor alle berichten verzonden in DM's)"
         },
         "statusOptions": {
             "dnd": "Niet storen",
