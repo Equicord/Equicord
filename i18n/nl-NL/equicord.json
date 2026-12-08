@@ -33,7 +33,7 @@
         }
     },
     "animalese": {
-        "description": "Speelt Animal Crossing Animalese af bij elk verzonden bericht (ze kletsen veel)",
+        "description": "Speelt animal crossing animalese af bij elk verzonden bericht (ze kletsen veel)",
         "quality": {
             "high": "Hoog",
             "low": "Laag",
@@ -43,10 +43,10 @@
         "settings": {
             "messageLengthLimit": "Maximale lengte van het te verwerken bericht",
             "pitch": "Pitch-vermenigvuldiger",
-            "processOwnMessages": "Schakel in om ook uw eigen berichten te yappen",
+            "processOwnMessages": "Schakel in om ook je eigen berichten te yappen",
             "soundQuality": "Kwaliteit van geluid om te gebruiken",
-            "speed": "Snelheid van het dierlijke geluid",
-            "volume": "Volume van het Animalese-geluid"
+            "speed": "Snelheid van het animalese-geluid",
+            "volume": "Volume van het animalese-geluid"
         }
     },
     "atSomeone": {
@@ -179,10 +179,10 @@
         }
     },
     "blockKeywords": {
-        "description": "Blokkeert berichten die specifieke, door de gebruiker gedefinieerde trefwoorden bevatten, alsof de gebruiker die ze heeft verzonden, is geblokkeerd.",
+        "description": "Blokkeert berichten die specifieke, door de gebruiker gedefinieerde trefwoorden bevatten, alsof de gebruiker die ze heeft verzonden is geblokkeerd.",
         "settings": {
             "blockedWords": "Door komma's gescheiden lijst met te blokkeren woorden",
-            "caseSensitive": "Of u wel of niet hoofdlettergevoelig wilt zoeken",
+            "caseSensitive": "Of je wel of niet hoofdlettergevoelig wilt zoeken",
             "ignoreBlockedMessages": "Negeert de (recente) nieuwe berichtenbalk volledig",
             "useRegex": "Gebruik elke waarde als reguliere expressie bij het controleren van de berichtinhoud (geavanceerd)"
         }
@@ -191,7 +191,7 @@
         "description": "Voorkom dat Krisp wordt geladen"
     },
     "bypassPinPrompt": {
-        "description": "Omzeil de pin-prompt bij gebruik van de pin-functies"
+        "description": "Omzeil de pinprompt bij gebruik van de pinfuncties"
     },
     "bypassStatus": {
         "contextMenu": {
@@ -221,52 +221,52 @@
     "channelBadges": {
         "description": "Voegt badges toe aan kanalen op basis van hun type",
         "settings": {
-            "announcementBadgeColor": "Kleur aankondigingsbadge",
-            "announcementBadgeLabel": "Aankondiging badgelabel",
-            "announcementThreadBadgeColor": "Kleur aankondigingsdraad",
-            "announcementThreadBadgeLabel": "Aankondiging Thread-badgelabel",
-            "categoryBadgeColor": "Kleur van categoriebadge",
-            "categoryBadgeLabel": "Categoriebadgelabel",
-            "directoryBadgeColor": "Kleur mapbadge",
+            "announcementBadgeColor": "Aankondigingsbadge kleur",
+            "announcementBadgeLabel": "Aankondigings-badgelabel",
+            "announcementThreadBadgeColor": "Aankondigingsthread-badge kleur",
+            "announcementThreadBadgeLabel": "Aankondigingsthread-badgelabel",
+            "categoryBadgeColor": "Categorie-badge kleur",
+            "categoryBadgeLabel": "Categorie-badgelabel",
+            "directoryBadgeColor": "Directory-badge kleur",
             "directoryBadgeLabel": "Directory-badgelabel",
-            "forumBadgeColor": "Kleur forumbadge",
-            "forumBadgeLabel": "Forumbadgelabel",
-            "lockedBadgeColor": "Vergrendelde badgekleur",
-            "lockedBadgeLabel": "Vergrendeld badgelabel",
-            "mediaBadgeColor": "Kleur mediabadge",
-            "mediaBadgeLabel": "Mediabadgelabel",
-            "nsfwBadgeColor": "NSFW-badgekleur",
+            "forumBadgeColor": "Forum-badge kleur",
+            "forumBadgeLabel": "Forum-badgelabel",
+            "lockedBadgeColor": "Vergrendelde badge kleur",
+            "lockedBadgeLabel": "Vergrendeld-badgelabel",
+            "mediaBadgeColor": "Media-badge kleur",
+            "mediaBadgeLabel": "Media-badgelabel",
+            "nsfwBadgeColor": "NSFW-badge kleur",
             "nsfwBadgeLabel": "NSFW-badgelabel",
             "oneBadgePerChannel": "Toon slechts één badge per kanaal",
-            "privateThreadBadgeColor": "Kleur van de Private Thread-badge",
-            "privateThreadBadgeLabel": "Private Thread-badgelabel",
+            "privateThreadBadgeColor": "Privéthread-badge kleur",
+            "privateThreadBadgeLabel": "Privéthread-badgelabel",
             "publicThreadBadgeColor": "Badgekleur voor openbare threads",
             "publicThreadBadgeLabel": "Badgelabel voor openbare discussies",
-            "rulesBadgeColor": "Regels badge kleur",
-            "rulesBadgeLabel": "Regels badge-label",
+            "rulesBadgeColor": "Regels-badge kleur",
+            "rulesBadgeLabel": "Regels-badgelabel",
             "showAnnouncementBadge": "Aankondigingsbadge tonen",
             "showAnnouncementThreadBadge": "Badge voor aankondigingsthread weergeven",
-            "showCategoryBadge": "Categorie-badge tonen",
-            "showDirectoryBadge": "Directory-badge tonen",
-            "showForumBadge": "Forum-badge tonen",
+            "showCategoryBadge": "Toon Categorie-badge",
+            "showDirectoryBadge": "Toon Directory-badge",
+            "showForumBadge": "Toon Forum-badge",
             "showLockedBadge": "Toon vergrendelde badge",
-            "showMediaBadge": "Mediabadge tonen",
+            "showMediaBadge": "Toon Media-badge",
             "showNSFWBadge": "Toon NSFW-badge",
-            "showPrivateThreadBadge": "Toon privéthread-badge",
+            "showPrivateThreadBadge": "Toon Privéthread-badge",
             "showPublicThreadBadge": "Badge voor openbare discussie tonen",
             "showRulesBadge": "Toon Regels-badge",
-            "showStageBadge": "Tonen Stage-badge",
+            "showStageBadge": "Toon Stage-badge",
             "showTextBadge": "Toon tekstbadge",
             "showUnknownBadge": "Toon onbekende badge",
             "showVoiceBadge": "Toon Voice-badge",
-            "stageBadgeColor": "Kleur podiumbadge",
-            "stageBadgeLabel": "Etiket voor podiumbadge",
-            "textBadgeColor": "Kleur van de tekstbadge",
-            "textBadgeLabel": "Tekstbadgelabel",
-            "unknownBadgeColor": "Onbekende badgekleur",
+            "stageBadgeColor": "Stage-badge kleur",
+            "stageBadgeLabel": "Stage-badgelabel",
+            "textBadgeColor": "Tekstbadge kleur",
+            "textBadgeLabel": "Tekst badgelabel",
+            "unknownBadgeColor": "Onbekende badge kleur",
             "unknownBadgeLabel": "Onbekend badgelabel",
-            "voiceBadgeColor": "Kleur stembadge",
-            "voiceBadgeLabel": "Label met stembadge"
+            "voiceBadgeColor": "Voice-badge kleur",
+            "voiceBadgeLabel": "Voice-badgelabel"
         },
         "tooltips": {
             "lockedChannel": "Dit kanaal is vergrendeld.",
@@ -278,16 +278,16 @@
         "contextMenu": {
             "openInNewTab": "Openen op nieuw tabblad"
         },
-        "description": "Group uw vaak bezochte kanalen in tabbladen, zoals een browser"
+        "description": "Groepeer je vaak bezochte kanalen in tabbladen, zoals een browser"
     },
     "characterCounter": {
-        "description": "Voegt een karakterteller toe  in de tekstveld",
+        "description": "Voegt een karakterteller toe aan het tekstinvoerveld",
         "settings": {
-            "colorEffects": "Schakel kleureffecten in of uit om dicht bij de tekenlimiet te komen"
+            "colorEffects": "Schakel kleureffecten in of uit voor wanneer het karakterlimiet bijna is bereikt"
         }
     },
     "cleanChannelName": {
-        "description": "verwijder alle emoji en decorshit uit kanaalnamen"
+        "description": "verwijder alle emoji- en decoratiezooi uit kanaalnamen"
     },
     "cleanerChannelGroups": {
         "description": "Verbergt alle kanalen in samengevouwen categorieën, zelfs als ze ongelezen berichten hebben."
@@ -299,7 +299,7 @@
         "noMembers": "Geen leden gevonden."
     },
     "clientSideBlock": {
-        "description": "Hiermee kunt u bijna alle inhoud lokaal verbergen voor elke gebruiker",
+        "description": "Hiermee kun je bijna alle inhoud lokaal verbergen van elke gebruiker",
         "reply": {
             "replyingToBlocked": "Beantwoorden van geblokkeerd bericht"
         },
@@ -309,10 +309,10 @@
                 "displayText": "Tekst weergeven waarin staat dat er op een verborgen bericht is gereageerd",
                 "hideReply": "Letterlijk niets"
             },
-            "guildBlackList": "Gilde-ID's om functionaliteit uit te schakelen",
-            "guildWhiteList": "Gilde-ID's om functionaliteit in te schakelen",
-            "hideBlockedMessages": "Moeten berichten van geblokkeerde gebruikers volledig worden verborgen (hetzelfde als de oude noblockedmessages-plug-in)",
-            "hideBlockedUsers": "Mochten geblokkeerde gebruikers ook overal verborgen moeten zijn",
+            "guildBlackList": "Server-ID's om functionaliteit uit te schakelen in",
+            "guildWhiteList": "Server-ID's om functionaliteit in te schakelen",
+            "hideBlockedMessages": "Moeten berichten van geblokkeerde gebruikers volledig worden verborgen (hetzelfde als de oude noblockedmessages-plugin)",
+            "hideBlockedUsers": "Moeten geblokkeerde gebruikers ook overal verborgen worden",
             "hideEmptyRoles": "Moeten rolheaders worden verborgen als al hun leden zijn geblokkeerd?",
             "hideVc": "Verberg spraakkanalen met geblokkeerde gebruikers.",
             "usersToBlock": "Gebruikers-ID's gescheiden door een komma en een spatie"
@@ -323,10 +323,10 @@
         "settings": {
             "clipsLink": "Wijzig de FPS- en duuropties in de Clips-instellingen!",
             "enableAdvancedSignals": "Geavanceerde clipsignalen inschakelen (automatische cliptriggers)",
-            "enableScreenshotKeybind": "Schakel de screenshot-keybind-functie in",
+            "enableScreenshotKeybind": "Schakel de sneltoetsfunctie voor schermafbeeldingen in",
             "enableSpeakingIndicators": "Spraakindicatoren inschakelen",
-            "enableVoiceOnlyClips": "Schakel alleen-spraakfragmenten in (audio zonder video)",
-            "ignorePlatformRestriction": "Platformbeperkt knippen toestaan (kan opslagfouten veroorzaken)",
+            "enableVoiceOnlyClips": "Schakel clips met alleen spraak (audio zonder video) in",
+            "ignorePlatformRestriction": "Sta platformgebonden knippen toe (kan opslagfouten veroorzaken)",
             "richPresenceTagging": "Wanneer moeten clips worden getagd met de huidige Rich Presence?",
             "richPresenceTaggingOptions": {
                 "always": "Altijd",
@@ -358,12 +358,12 @@
         }
     },
     "components": {
-        "description": "Hulpprogramma-plug-in waarmee ontwikkelaars Discord-componenten kunnen testen en bekijken"
+        "description": "Hulpprogramma-plugin waarmee ontwikkelaars Discord-componenten kunnen testen en bekijken"
     },
     "contentWarning": {
-        "description": "Hiermee kunt u bepaalde triggerwoorden opgeven die standaard onscherp worden gemaakt. Door op de wazige inhoud te zweven/klikken, wordt deze zichtbaar.",
+        "description": "Hiermee kun je bepaalde triggerwoorden opgeven die standaard vervaagd worden weergegeven. Beweeg de muis over de vervaagde inhoud of klik erop om deze zichtbaar te maken.",
         "settings": {
-            "onClick": "Toon triggerinhoud alleen bij klikken in plaats van zweven"
+            "onClick": "Toon triggerinhoud alleen bij klikken in plaats van wanneer je met de muis erover beweegt"
         },
         "ui": {
             "flaggedWords": "Gemarkeerde woorden",
@@ -374,7 +374,7 @@
         "contextMenu": {
             "copyProfileColors": "Kopieer profielkleuren"
         },
-        "description": "Een plug-in om de verloopkleuren van het profiel van mensen naar het klembord te kopiëren.",
+        "description": "Een plugin om de verloopkleuren van het profiel van mensen naar het klembord te kopiëren.",
         "toast": {
             "copied": "Profielkleuren gekopieerd naar klembord!",
             "error": "Fout bij kopiëren van profielkleuren!",
@@ -384,7 +384,7 @@
     "copyStatusUrls": {
         "description": "Kopieer de gebruikersstatus-URL wanneer u er met de rechtermuisknop op klikt",
         "toast": {
-            "copied": "Gekopieerd URL",
+            "copied": "Gekopieerde URL",
             "error": "Fout bij kopiëren van URL. Controleer de console voor meer informatie"
         }
     },
@@ -392,27 +392,27 @@
         "contextMenu": {
             "copyUserMention": "Kopieer gebruikersvermelding"
         },
-        "description": "Voegt een knop toe aan het gebruikers-contextmenu om de vermelding van de gebruiker te kopiëren, werkt het beste met ValidUser"
+        "description": "Voegt een knop toe aan het gebruikerscontextmenu om de vermelding van de gebruiker te kopiëren, werkt het beste met ValidUser"
     },
     "cursorBuddy": {
-        "description": "Voegt een sprite toe die uw cursor volgt.",
+        "description": "Voegt een sprite toe die je cursor volgt.",
         "settings": {
             "buddy": "Kies een cursormaatje",
             "buddyOptions": {
-                "fathorse": "Fatas paard",
+                "fathorse": "Dik paard",
                 "oneko": "Oneko"
             },
             "fade": "Als het paard zou vervagen als de cursor dichtbij is",
             "fps": "Framerate van je maatje",
             "freeroam": "Als het paard vrij moet rondlopen als hij stilstaat",
-            "furColor": "Bont hex kleur voor Oneko",
-            "outlineColor": "Hexuitdraaikleur voor Oneko",
+            "furColor": "Vacht hexkleur voor Oneko",
+            "outlineColor": "Hexkleur voor de omtrek van Oneko",
             "shake": "Als het paard tijdens het lopen aan het raam moet schudden",
             "size": "Grootte van het dikke paard",
             "speed": "Snelheid van je maatje"
         },
         "ui": {
-            "furColor": "Bont kleur",
+            "furColor": "Vachtkleur",
             "outlineColor": "Omtrekkleur"
         }
     },
@@ -432,7 +432,7 @@
         "toast": {
             "exportSuccess": "Geëxporteerde {count}-instellingen (audiobestanden niet inbegrepen)",
             "importError": "Fout bij het importeren van instellingen. Controleer de console voor details.",
-            "importSuccess": "Instellingen geïmporteerd!",
+            "importSuccess": "Instellingen succesvol geïmporteerd!",
             "loadError": "Fout bij het laden van aangepast geluidsbestand",
             "resetSuccess": "Alle overschrijvingen zijn succesvol gereset!"
         }
@@ -441,7 +441,7 @@
         "about": {
             "additional": "Ook te gebruiken in je invoer:",
             "calendar": "maakt dynamische datumnotatie mogelijk, zoals \"Vandaag\" of \"Gisteren\".",
-            "relative": "geeft u tijden zoals \"4 uur geleden\".",
+            "relative": "geeft je tijden zoals \"4 uur geleden\".",
             "title": "Hoe te gebruiken:"
         },
         "description": "Aangepaste tijdstempels op berichten en tooltips",
@@ -455,7 +455,7 @@
         "contextMenu": {
             "setColor": "Kleur instellen"
         },
-        "description": "Hiermee kunt u voor elke gebruiker, waar dan ook, een aangepaste kleur toevoegen! Sterk aanbevolen om te gebruiken met typingTweaks en roleColorEverywhere",
+        "description": "Hiermee kun je voor elke gebruiker, waar dan ook, een aangepaste kleur toevoegen! Sterk aanbevolen om te gebruiken met typingTweaks en roleColorEverywhere",
         "settings": {
             "colorInServers": "Als de naamkleuren binnen servers moeten worden gewijzigd",
             "dmList": "Gebruikers met gedefinieerde aangepaste kleuren krijgen een gekleurde naam in de dm-lijst"
@@ -471,10 +471,10 @@
         },
         "settings": {
             "alwaysShowUsername": "Toon altijd gebruikersnaam in plaats van status.",
-            "removeAudioMenus": "Verwijder menu's naast de knoppen voor dempen en doven.",
+            "removeAudioMenus": "Verwijder menu's naast de knoppen voor dempen en onhoorbaar maken.",
             "removeAvatarDecoration": "Verwijder avatarversiering.",
             "removeBillingSettings": "Factureringsinstellingen verwijderen.",
-            "removeButtonTooltips": "Knopinfo verwijderen.",
+            "removeButtonTooltips": "Verwijder tooltips van knoppen.",
             "removeClanTag": "Verwijder clantags.",
             "removeGiftButton": "Cadeauknop verwijderen.",
             "removeNameplate": "Verwijder de stijl van het naamplaatje.",
@@ -497,7 +497,7 @@
     "dragify": {
         "description": "Zet gebruikers, kanalen of servers neer in de chat om vermeldingen of uitnodigingen in te voegen.",
         "settings": {
-            "allowChatBodyDrop": "Sta toe dat u naar de hoofdtekst van de chat gaat om tekst in te voegen.",
+            "allowChatBodyDrop": "Sta toe dat tekst in het hoofdgedeelte van de chat wordt geplaatst door deze erin te slepen.",
             "channelOutput": "Kanaaldaling-uitvoer.",
             "channelOutputOptions": {
                 "link": "Kanaallink",
@@ -513,17 +513,17 @@
                 "7days": "7 dagen",
                 "never": "Nooit"
             },
-            "inviteMaxUses": "Nodig maximaal gebruik uit.",
+            "inviteMaxUses": "Uitnodiging maximaal aantal keer te gebruiken",
             "inviteMaxUsesOptions": {
-                "100uses": "100 toepassingen",
-                "10uses": "10 toepassingen",
-                "1use": "1 gebruik",
-                "25uses": "25 toepassingen",
-                "50uses": "50 toepassingen",
-                "5uses": "5 toepassingen",
+                "100uses": "100 keer",
+                "10uses": "10 keer",
+                "1use": "Eenmalig",
+                "25uses": "25 keer",
+                "50uses": "50 keer",
+                "5uses": "5 keer",
                 "noLimit": "Geen limiet"
             },
-            "inviteTemporaryMembership": "Tijdelijk lidmaatschap toekennen.",
+            "inviteTemporaryMembership": "Verleen tijdelijk lidmaatschap.",
             "reuseExistingInvites": "Hergebruik een bestaande uitnodiging in plaats van een nieuwe te maken.",
             "userOutput": "Uitvoer door gebruiker verwijderd.",
             "userOutputOptions": {
@@ -566,21 +566,21 @@
         "alerts": {
             "equicordSupport": "Equicord Ondersteuning",
             "okayContinue": "Oké, ga verder",
-            "supportWarningBody": "Voordat u om hulp vraagt. Controleer updates en of dit probleem daadwerkelijk wordt veroorzaakt door Equicord!",
+            "supportWarningBody": "Voordat je om hulp vraagt. Controleer updates en of dit probleem daadwerkelijk wordt veroorzaakt door Equicord!",
             "supportWarningTitle": "Vencord Ondersteuning kanaalwaarschuwing"
         },
         "commands": {
-            "refreshCommands": "Vernieuw Slash-opdrachten",
+            "refreshCommands": "Vernieuw slashcommando's",
             "refreshFailed": "Kan opdrachten niet vernieuwen. Controleer de console voor details.",
-            "refreshSuccess": "Slash-opdrachten zijn succesvol vernieuwd."
+            "refreshSuccess": "Slashcommando's zijn succesvol vernieuwd."
         },
-        "description": "Wordt gebruikt om ondersteuning te bieden, door onenigheid veroorzaakte crashes op te lossen en andere overige functies.",
+        "description": "Wordt gebruikt om ondersteuning te bieden, door Discord veroorzaakte crashes op te lossen en andere functies.",
         "settings": {
             "accountStandingButton": "Toon een accountstatusknop in de kopbalk",
             "forceRoleIcon": "Forceert dat rolpictogrammen naast berichten worden weergegeven in de compacte modus",
             "noDefaultHangStatus": "Schakel de standaard vastloopstatus uit wanneer u verbinding maakt met spraakkanalen",
-            "noMirroredCamera": "Voorkomt dat de camera op uw scherm wordt gespiegeld",
-            "refreshSlashCommands": "Vernieuwt Slash-opdrachten om nieuw toegevoegde opdrachten weer te geven zonder uw client opnieuw op te starten.",
+            "noMirroredCamera": "Voorkomt dat de camera op je scherm wordt gespiegeld",
+            "refreshSlashCommands": "Vernieuwt Slash-opdrachten om nieuw toegevoegde opdrachten weer te geven zonder je client opnieuw op te starten.",
             "removeActivitySection": "Verwijdert het activiteitengedeelte boven de ledenlijst",
             "restoreFileDownloadButton": "Voegt de knop Downloaden weer toe in de rechterbovenhoek van bestanden",
             "showYourOwnActivityButtons": "Discord verbergt om de een of andere reden je eigen activiteitsknoppen"
@@ -596,7 +596,7 @@
     "equicordToolbox": {
         "description": "Voegt een knop toe naast de inbox-knop in de kanaalkoptekst met daarin de snelle acties van Equicord",
         "settings": {
-            "showPluginMenu": "Toon het plug-insmenu in de gereedschapskist"
+            "showPluginMenu": "Toon het menu met plugins in de gereedschapskist"
         },
         "ui": {
             "editQuickCss": "Bewerk QuickCSS",
@@ -604,7 +604,7 @@
             "manageThemes": "Beheer thema's",
             "openNotificationLog": "Open het meldingenlogboek",
             "openSettings": "Instellingen openen",
-            "plugins": "Plug-ins",
+            "plugins": "Plugins",
             "restartToApply": "Start opnieuw om de wijziging toe te passen",
             "themes": "Thema's",
             "tooltip": "Equicord Gereedschapskist"
@@ -621,10 +621,10 @@
         }
     },
     "exitSounds": {
-        "description": "Speel klankbordgeluiden wanneer u de verbinding met uw stem verbreekt.",
+        "description": "Speel soundboard-geluiden af wanneer je de spraakverbinding verbreekt.",
         "settings": {
             "soundGuildId": "Selecteer de server die het geluid bevat.",
-            "soundId": "Voer de ID in van het geluid dat u wilt afspelen."
+            "soundId": "Voer de ID in van het geluid dat je wilt afspelen."
         },
         "toasts": {
             "somethingWentWrong": "Oeps! Er is iets misgegaan."
@@ -636,7 +636,7 @@
         }
     },
     "exportMessages": {
-        "description": "Hiermee kunt u elk bericht naar een bestand exporteren",
+        "description": "Hiermee kun je elk bericht naar een bestand exporteren",
         "notifications": {
             "exportFailed": "Kan bericht niet exporteren",
             "exportSuccess": "Bericht succesvol geëxporteerd als {filename}",
@@ -647,7 +647,7 @@
             "openFileAfterExport": "Open het geëxporteerde bestand na het exporteren in de standaard bestandshandler"
         },
         "ui": {
-            "contactListUndefined": "Contactlijst is niet gedefinieerd. Klik op het tabblad \"Alles\" voordat u exporteert.",
+            "contactListUndefined": "Contactlijst is niet gedefinieerd. Klik op het tabblad \"Alles\" voordat je exporteert.",
             "contactsCopied": "Contacten gekopieerd naar klembord.",
             "export": "Exporteren",
             "exportMessage": "Bericht exporteren"
@@ -657,9 +657,9 @@
         "description": "Voegt een prullenbakpictogram toe om kanalen te verwijderen",
         "settings": {
             "keyBind": "De toets om de prullenbak in of uit te schakelen wanneer erop wordt gedrukt.",
-            "reqAlt": "Vereisen dat alt wordt vastgehouden.",
+            "reqAlt": "Vereis dat de Alt-toets ingedrukt wordt gehouden.",
             "reqCtrl": "Vereist dat de controle wordt vastgehouden.",
-            "reqShift": "Vereisen dat de dienst wordt vastgehouden."
+            "reqShift": "Vereis dat de Shift-toets ingedrukt wordt gehouden."
         }
     },
     "favouriteAnything": {
@@ -672,7 +672,7 @@
         }
     },
     "findReply": {
-        "description": "Springt naar het eerste antwoord op een bericht in een kanaal (hiermee kunt u eerdere gesprekken gemakkelijker volgen).",
+        "description": "Springt naar het eerste antwoord op een bericht in een kanaal (hiermee kun je eerdere gesprekken gemakkelijker volgen).",
         "settings": {
             "hideButtonIfNoReply": "Verbergt de knop als er geen antwoorden op het bericht zijn",
             "includeAuthor": "Zal ook zoeken naar berichten die in het algemeen op de auteur reageren, en niet alleen op dat exacte bericht",
@@ -691,18 +691,18 @@
         "description": "Corrigeert bestandsextensies door ze, indien mogelijk, te hernoemen naar een compatibel ondersteund formaat"
     },
     "followVoiceUser": {
-        "description": "Volg een vriend in voicechat.",
-        "info": "Deze plug-in wordt gebruikt om een vriend/vrienden te volgen in voicechat(s).",
+        "description": "Volg een vriend in spraakkanalen.",
+        "info": "Deze plugin wordt gebruikt om een vriend/vrienden te volgen in spraakkanalen.",
         "settings": {
-            "leaveWhenUserLeaves": "Verlaat het spraakkanaal wanneer de gebruiker vertrekt. (Dat kan ervoor zorgen dat je soms in een oneindige leave/join-lus terechtkomt)",
-            "onlyWhenInVoice": "Volg de gebruiker alleen als u zich in een spraakkanaal bevindt"
+            "leaveWhenUserLeaves": "Verlaat het spraakkanaal wanneer de gebruiker vertrekt. (Dit kan ervoor zorgen dat je soms in een oneindige leave/join-loop terechtkomt)",
+            "onlyWhenInVoice": "Volg de gebruiker alleen als je je in een spraakkanaal bevindt"
         },
         "ui": {
             "followUser": "Volg gebruiker"
         }
     },
     "fontLoader": {
-        "description": "Laadt elk lettertype van Google Fonts",
+        "description": "Laad elk lettertype van Google Fonts",
         "settings": {
             "applyOnCodeBlocks": "Pas het lettertype toe op codeblokken"
         },
@@ -714,7 +714,7 @@
         }
     },
     "forwardAnywhere": {
-        "description": "Als een forward mislukt, verzendt u deze als een normaal bericht en staat ook nsfw forwards toe",
+        "description": "Als doorsturen mislukt, verzendt u deze als een normaal bericht en staat ook nsfw doorsturen toe",
         "options": {
             "greaterThan": ">",
             "hash": "-#"
@@ -724,12 +724,12 @@
         }
     },
     "frequentQuickSwitcher": {
-        "description": "Herschrijft en filtert de resultaten van de snelle switcher zodat deze uw meest frequente kanalen zijn"
+        "description": "Herschrijft en filtert de resultaten van de snelle switcher zodat deze je meest frequente kanalen zijn"
     },
     "friendCloud": {
         "commands": {
             "count": "Aantal weer te geven gebruikers",
-            "friendcloud": "Geef de gebruiker met wie u het meest communiceert weer in een cloud"
+            "friendcloud": "Geef de gebruiker met wie je het meest communiceert weer in een cloud"
         },
         "description": "Voegt een /friendcloud commando toe om de gebruikers met wie je de meeste interactie hebt te visualiseren",
         "errors": {
@@ -1381,12 +1381,12 @@
         }
     },
     "messageLinkTooltip": {
-        "description": "Toon berichtvoorbeelden wanneer u over berichtlinks, antwoorden en doorgestuurde berichten beweegt",
+        "description": "Toon berichtvoorbeelden wanneer je over berichtlinks, antwoorden en doorgestuurde berichten beweegt",
         "settings": {
             "display": "Weergavestijl voor berichtvoorbeeld",
-            "onForward": "Toon tooltip wanneer u over doorgestuurde berichten zweeft",
-            "onLink": "Knopinfo weergeven wanneer u over berichtlinks beweegt",
-            "onReply": "Toon tooltip wanneer u met de muis over berichtantwoorden beweegt"
+            "onForward": "Toon tooltip wanneer je over doorgestuurde berichten beweegt",
+            "onLink": "Knopinfo weergeven wanneer je over berichtlinks beweegt",
+            "onReply": "Toon tooltip wanneer je met de muis over berichtantwoorden beweegt"
         }
     },
     "messageLoggerEnhanced": {
@@ -1414,7 +1414,7 @@
             "fromGroupDm": "Van {name} Group DM",
             "ghostPinged": "Geest gepingd",
             "importLogs": "Logboeken importeren",
-            "importLogsTooltip": "ML Enhanced slaat nu logboeken op in indexeddb. U moet uw oude logbestanden uit de logmap importeren. Importeren overschrijft bestaande logs niet",
+            "importLogsTooltip": "ML Enhanced slaat nu logboeken op in indexeddb. Je moet de oude logbestanden uit de logmap importeren. Importeren overschrijft bestaande logs niet",
             "jumpToMessage": "Ga naar bericht",
             "loadMore": "Meer laden",
             "maybeTry": "Probeer misschien {nextTab} of {lastTab}",
@@ -1428,17 +1428,17 @@
             "alwaysLogDirectMessages": "Log altijd DM's in",
             "attachmentFileExtensions": "Door komma's gescheiden lijst met bestandsextensies die moeten worden opgeslagen. Bijlagen met bestandsextensies die niet in deze lijst staan, worden niet opgeslagen. Laat leeg om alle bijlagen op te slaan.",
             "attachmentSizeLimitInMegabytes": "Maximale grootte van een bijlage in megabytes om op te slaan. Bijlagen die groter zijn dan dit formaat worden niet opgeslagen.",
-            "blacklistedIds": "Server-, kanaal- of gebruikers-ID's op de zwarte lijst gezet.",
+            "blacklistedIds": "ID's van servers, kanalen of gebruikers die op de zwarte lijst staan.",
             "cacheLimit": "Maximaal aantal berichten dat in de cache kan worden opgeslagen. Oudere berichten worden verwijderd wanneer de limiet is bereikt. Dit helpt het geheugengebruik te verminderen en de prestaties te verbeteren. 0 betekent dat er geen limiet is",
             "cacheMessagesFromServers": "Normaal gesproken logt de berichtenlogger alleen van op de witte lijst geplaatste ID's en dm's. Als u dit inschakelt, zou dit betekenen dat ook berichten van alle servers worden geregistreerd. Houd er rekening mee dat dit ertoe kan leiden dat de cache de limiet overschrijdt, waardoor sommige berichten worden gemist. Als u zich op veel servers bevindt, kan dit de kans aanzienlijk vergroten dat berichten worden geregistreerd, wat kan resulteren in een groot berichtenrecord en de opname van irrelevante berichten.",
             "exportLogsFromIndexedDB": "Logboeken exporteren vanuit IndexedDB",
-            "hideMessageFromMessageLoggers": "Indien ingeschakeld, wordt er een contextmenuknop aan berichten toegevoegd, zodat u berichten kunt verwijderen zonder dat deze door andere loggers worden geregistreerd. Mogelijk niet veilig, gebruik op eigen risico.",
+            "hideMessageFromMessageLoggers": "Indien ingeschakeld, wordt er een contextmenuknop aan berichten toegevoegd, zodat je berichten kunt verwijderen zonder dat deze door andere loggers worden geregistreerd. Mogelijk niet veilig, gebruik op eigen risico.",
             "hideMessageFromMessageLoggersDeletedMessage": "De berichtinhoud waarmee het bericht moet worden vervangen bij gebruik van de functie Bericht verbergen in berichtenloggers.",
             "ignoreBots": "Of berichten van bots moeten worden genegeerd",
-            "ignoreMutedCategories": "Berichten in kanalen die tot gedempte categorieën behoren, worden niet geregistreerd. Op de witte lijst geplaatste gebruikers/kanalen in gedempte gilden worden nog steeds geregistreerd.",
-            "ignoreMutedChannels": "Berichten in gedempte kanalen worden niet geregistreerd. Op de witte lijst geplaatste gebruikers/kanalen in gedempte gilden worden nog steeds geregistreerd.",
-            "ignoreMutedGuilds": "Berichten in gedempte gilden worden niet geregistreerd. Op de witte lijst geplaatste gebruikers/kanalen in gedempte gilden worden nog steeds geregistreerd.",
-            "ignoreSelf": "Of u berichten zelf moet negeren",
+            "ignoreMutedCategories": "Berichten in kanalen die tot gedempte categorieën behoren, worden niet geregistreerd. Op de whitelist geplaatste gebruikers/kanalen in gedempte servers worden nog steeds geregistreerd.",
+            "ignoreMutedChannels": "Berichten in gedempte kanalen worden niet geregistreerd. Op de whitelist eplaatste gebruikers/kanalen in gedempte servers worden nog steeds geregistreerd.",
+            "ignoreMutedGuilds": "Berichten in gedempte servers worden niet geregistreerd. Op de whitelist geplaatste gebruikers/kanalen in gedempte servers worden nog steeds geregistreerd.",
+            "ignoreSelf": "Of berichten van jezelf moeten worden genegeerd",
             "ignoreWebhooks": "Of berichten via webhooks moeten worden genegeerd",
             "importLogsFromFile": "Logboeken importeren uit bestand",
             "messageLimit": "Maximaal aantal berichten om op te slaan. Oudere berichten worden verwijderd wanneer de limiet is bereikt. 0 betekent dat er geen limiet is",
@@ -1455,7 +1455,7 @@
             "showWhereMessageIsFrom": "Toon berichtkanaal/auteurnaam en servernaam",
             "sortNewest": "Sorteer logboeken op nieuwste.",
             "timeBasedCleanupMinutes": "Verwijder automatisch berichten van servers die ouder zijn dan dit aantal minuten. Stel in op 0 om op tijd gebaseerd opschonen uit te schakelen.",
-            "whitelistedIds": "Server-, kanaal- of gebruikers-ID's op de witte lijst gezet."
+            "whitelistedIds": "ID's van servers, kanalen of gebruikers die op de whitelist staan."
         }
     },
     "messageNotifier": {
@@ -1468,14 +1468,14 @@
         "description": "Kijk naar het laatste bericht in DM-kanalen zonder ze te openen"
     },
     "messageTranslate": {
-        "description": "Vertaal berichten automatisch naar de taal van uw voorkeur",
+        "description": "Vertaal berichten automatisch naar de taal van je voorkeur",
         "settings": {
-            "confidenceRequirement": "Minimumbetrouwbaarheidsniveau voor vertaling (0-1)",
+            "confidenceRequirement": "Minimaal betrouwbaarheidsniveau voor vertaling (0-1)",
             "targetLanguage": "Doeltaal voor vertaling (bijvoorbeeld en, es, fr)"
         }
     },
     "micLoopbackTester": {
-        "description": "Test uw microfoon met een loopback-knop in het gebruikersgedeelte"
+        "description": "Test je microfoon met een loopback-knop in het gebruikersgedeelte"
     },
     "middleClickTweaks": {
         "description": "Diverse middenklik-tweaks, zoals plakken en openen van links.",
@@ -1492,15 +1492,15 @@
         }
     },
     "moreCommands": {
-        "description": "Eztra slash-commandos,waaronder systeeminformatie, dobbelsteenworpen, kop of munt en meer",
+        "description": "Aanvullende slash-commando's, waaronder systeeminformatie, dobbelsteenworpen, kop of munt en meer",
         "settings": {
             "addFreakyEnding": "Voeg 👅 of ❤️ aan het einde van een freaky command",
-            "uwuEveryMessage": "Maak elk bericht uniek",
-            "uwuEverything": "Maakt alle tekst onzuiver - echt een slecht idee"
+            "uwuEveryMessage": "Maak elk bericht ge-uwuified",
+            "uwuEverything": "Maakt alle tekst ge-uwuified - echt een slecht idee"
         }
     },
     "moreKaomoji": {
-        "description": "Meer kaomoji-slash-opdrachten voor het uiten van emoties"
+        "description": "Meer kaomoji-slashcommando's voor het uiten van emoties"
     },
     "moreStickers": {
         "description": "Voeg meer stickers van externe bronnen",
@@ -1544,10 +1544,10 @@
             "TranslateTo": "Vertaal songteksten naar",
             "YoutubeMusicApiUrl": "Aangepaste YouTube-muziek API URL",
             "hoverControls": "Toon bedieningselementen alleen bij zweven",
-            "previousButtonRestartsTrack": "Start het nummer opnieuw wanneer u op de vorige knop drukt",
+            "previousButtonRestartsTrack": "Start het nummer opnieuw wanneer je op de vorige knop drukt",
             "showSpotifyControls": "Toon Spotify-bedieningselementen",
             "showSpotifyLyrics": "Toon Spotify-teksten",
-            "showTidalControls": "Toon getijdencontroles",
+            "showTidalControls": "Toon Tidal bediening",
             "showTidalLyrics": "Toon Tidal-teksten",
             "showYoutubeMusicControls": "Toon YouTube Music-bedieningselementen",
             "useSpotifyUris": "Open Spotify-URI's in plaats van URL's"
@@ -1558,7 +1558,7 @@
         "warning": "Dit kan het gebruik van bronnen en data vergroten"
     },
     "newPluginsManager": {
-        "description": "Beheer en ontdek nieuwe plug-ins met de plug-inmanager"
+        "description": "Beheer en ontdek nieuwe plugins met de pluginmanager"
     },
     "noAppsAllowed": {
         "description": "Blokkeert dat apps/categorieën worden weergegeven in het app-opstartprogramma"
@@ -1570,7 +1570,7 @@
         "description": "Schakel modale animaties uit voor snellere UI-interacties"
     },
     "noNitroUpsell": {
-        "description": "Verwijdert Nitro-upsells door uw premiumtype te overschrijven"
+        "description": "Verwijdert Nitro-upsells door je premiumtype te overschrijven"
     },
     "noPushToTalk": {
         "description": "Omzeilt de push-to-talk-vereiste voor spraakactiviteit in kanalen die dit afdwingen."
