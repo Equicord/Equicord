@@ -934,7 +934,7 @@ export default definePlugin({
                     replace: "$1if($self.getChannelOpenScrollMode(this)!==\"default\")$2=null;"
                 },
                 {
-                    match: /this\.props\.hasUnreads(?=&&this\.props\.channel\.type)/,
+                    match: /this\.props\.hasUnreads(?=&&(?:!\(this\.restoreSavedScroll&&null!=\i\)&&)?this\.props\.channel\.type)/,
                     replace: "$self.getChannelOpenScrollMode(this)===\"default\"&&$&"
                 },
                 {
