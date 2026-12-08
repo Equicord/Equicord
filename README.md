@@ -6,6 +6,9 @@
 
 Equicord is a fork of [Vencord](https://github.com/Vendicated/Vencord).
 
+> [!NOTE]
+> Equicord is being rewritten for Discord Phoenix and will replace this codebase. Updates are posted first in our [Discord](https://discord.com/channels/1173279886065029291/1173361092198662164), then on [equicord.org/news](https://equicord.org/news).
+
 ![Equicord settings](https://equicord.org/assets/home/settings.webp)
 
 ## Features
