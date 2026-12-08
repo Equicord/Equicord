@@ -1,3 +1,3 @@
 # UnitConverter
 
-Converts metric units to Imperal units and vice versa
+Converts metric units to Imperial units and vice versa

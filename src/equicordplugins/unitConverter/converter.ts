@@ -91,7 +91,7 @@ const regexes: regexes = {
             },
         }
     },
-    // matches metric untis, converts them into imperial
+    // matches metric units, converts them into imperial
     metric: {
         // i dont think people ever write metric units as 1m3cm or something like that
         celcius: {
@@ -113,13 +113,15 @@ const regexes: regexes = {
         meters: {
             regex: /(\d+(?:\.\d+)?) ?(m|meters?)(?!\w)/gi,
             convert(...groups) {
-                const m = parseFloat((parseFloat(groups[1]) * 3.821).toFixed(2));
-                if (Number.isInteger(m))
-                    return `${m}ft`;
-                return `${m.toFixed(0)}ft${((m % 1) * 12).toFixed(2)}in`;
+                const totalFeet = parseFloat(groups[1]) * 3.28084;
+                const feet = Math.floor(totalFeet);
+                const inches = parseFloat(((totalFeet - feet) * 12).toFixed(2));
+                if (inches >= 12) return `${feet + 1}ft`;
+                if (inches === 0) return `${feet}ft`;
+                return `${feet}ft${inches.toFixed(2)}in`;
             },
         },
-        // covnert to miles
+        // convert to miles
         kilometers: {
             regex: /(\d+(?:\.\d+)?) ?(km|kilometers?|kms?)(?!\w)/gi,
             convert(...groups) {
