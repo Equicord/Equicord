@@ -201,7 +201,7 @@ export default definePlugin({
             // Avatar decoration
             find: "isAvatarDecorationAnimating:",
             replacement: {
-                match: /(?<=\{avatarDecoration:.{0,40}?)(void 0!==\i\?\i:)\i(?=\)?,canAnimate:)/,
+                match: /(?<=\{avatarDecoration:.{0,40}?)(void 0!==\i\?\i:)\i/,
                 replace: "$1null",
             },
             predicate: () => settings.store.removeAvatarDecoration && !isPluginEnabled(decor.name),
@@ -446,7 +446,7 @@ export default definePlugin({
         },
         {
             // Gift button
-            find: '"sticker")',
+            find: '"sticker"))',
             replacement: {
                 match: /&&\i\.push\(\([^&]*?,"gift"\)\)/,
                 replace: "",
