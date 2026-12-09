@@ -193,7 +193,7 @@ export default definePlugin({
             find: "skuId,layers:null!=",
             replacement: {
                 match: /(?=0!==\i.length&&\i\?\(0,)/,
-                replace: "null&&",
+                replace: "/^\\/shop(?:\\/|$)/.test(window.location.pathname)&&",
             },
             predicate: () => settings.store.removeProfileFrame,
         },
