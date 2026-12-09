@@ -301,13 +301,19 @@ function buildViewSegments(diffParts: DiffPart[], view: "original" | "updated"):
     return segments;
 }
 
+const DIFF_BREAKING_MARKDOWN_RE = /`|~~|\|\||\*|_|\[[^\]]*\]\([^)]*\)|^\s*(?:#{1,3} |-# |>>> |> |[-*] |\d+\. )/m;
+
+function diffWouldBreakMarkdown(previous: string, current: string): boolean {
+    return DIFF_BREAKING_MARKDOWN_RE.test(previous) || DIFF_BREAKING_MARKDOWN_RE.test(current);
+}
+
 export function parseEditContent(content: string, message: Message, previousContent?: string) {
     const perMessageDiffEnabled = !disabledDiffMessages.has(message.id);
     const aggregatedState = (message as any).__messageloggerAggregated as undefined | {
         key: string;
         aggregatedNodes: React.ReactNode;
     };
-    if (previousContent && content !== previousContent && settings.store.showEditDiffs && perMessageDiffEnabled) {
+    if (previousContent && content !== previousContent && settings.store.showEditDiffs && perMessageDiffEnabled && !diffWouldBreakMarkdown(previousContent, content)) {
         const diffParts = createMessageDiff(content, previousContent);
         const originalSegments = buildViewSegments(diffParts, "original");
         const updatedSegments = buildViewSegments(diffParts, "updated");
@@ -525,7 +531,8 @@ export default definePlugin({
 
             const { showEditDiffs, inlineEdits, separatedDiffs } = settings.use(["showEditDiffs", "inlineEdits", "separatedDiffs"]);
             const history = message.editHistory ?? [];
-            const useAggregatedDiff = inlineEdits && showEditDiffs && separatedDiffs && history.length > 0;
+            const useAggregatedDiff = inlineEdits && showEditDiffs && separatedDiffs && history.length > 0
+                && !diffWouldBreakMarkdown(history[0].content, message.content);
 
             if (useAggregatedDiff) {
                 const original = history[0];
