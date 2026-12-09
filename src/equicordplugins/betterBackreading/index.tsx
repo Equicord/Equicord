@@ -40,7 +40,7 @@ interface ScrollManager {
     isJumping(): boolean;
     isLoading(): boolean;
     isScrolledToBottom(): boolean;
-    setScrollToBottom(): void;
+    setScrollToBottom(animate?: boolean): void;
     getScrollerState(): { scrollTop: number; scrollHeight: number; offsetHeight: number; };
     getAnchorData(id: string, scrollTop: number): ScrollAnchor | null;
 }
@@ -651,6 +651,10 @@ export default definePlugin({
         };
     },
 
+    getOpeningJumpCallback(channelId: string, onJumpComplete?: () => void) {
+        return openingPositions.get(channelId)?.onJumpComplete === onJumpComplete ? onJumpComplete : undefined;
+    },
+
     cancelOpeningJump(channelId: string, onJumpComplete?: () => void) {
         const position = openingPositions.get(channelId);
 
@@ -779,7 +783,13 @@ export default definePlugin({
         const { showJumpToPresentSooner } = settings.use(["showJumpToPresentSooner"]);
         const show = useStateFromStores([DimensionStore], () => this.shouldShowJumpToPresent(manager), [manager, showJumpToPresentSooner]);
 
-        return { show, jump: () => manager.setScrollToBottom() };
+        return {
+            show,
+            jump: () => {
+                this.cancelOpeningJump(manager.props.messages.channelId);
+                manager.setScrollToBottom(true);
+            }
+        };
     },
 
     getAutomaticAnchorScrollTop(manager: ScrollManager, anchor: ScrollAnchor, fallback: number) {
@@ -941,6 +951,12 @@ export default definePlugin({
                     // Restore the saved message's viewport offset during the native jump.
                     match: /this\.getOffsetOrientationFromNode\(\i,"middle",(?:this\.props\.hasUnreads|\i)\?this\.newMessageBarBuffer\(\):16\)/g,
                     replace: "$self.getOpeningScrollTop(this,$&)"
+                },
+                {
+                    // Pass the callback that clears the pending jump after scrolling to the thread starter.
+                    // Otherwise, Jump To Present can restore the starter again.
+                    match: /(\i)===this\.props\.channel\.id\)return void this\.scrollTo\(0(?=\))/,
+                    replace: "$&,!1,$self.getOpeningJumpCallback($1,arguments[0].onJumpComplete)"
                 },
                 {
                     match: /updateStoreDimensions\(\i\)\{/,
