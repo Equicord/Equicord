@@ -19,10 +19,10 @@
 
 // @ts-check
 
+import { zipSync } from "fflate";
 import { readFileSync } from "fs";
 import { appendFile, mkdir, readdir, readFile, rm, writeFile } from "fs/promises";
 import { join, relative } from "path";
-import Zip from "zip-local";
 
 import { BUILD_TIMESTAMP, buildOrWatchAll, commonOpts, commonRendererPlugins, globPlugins, IS_ANTI_CRASH_TEST, IS_COMPANION_TEST, IS_DEV, IS_REPORTER, IS_STANDALONE, stringifyValues, VERSION } from "./common.mjs";
 
@@ -120,6 +120,23 @@ async function loadDir(dir, outDir) {
     return Object.fromEntries(await Promise.all(files.map(async f => [join(outDir, relative(dir, f)), await readFile(f)])));
 }
 
+/** @type {(dir: string, outPath: string, label: string) => Promise<void>} */
+async function zipDir(dir, outPath, label) {
+    const files = await globDir(dir);
+    const entries = Object.fromEntries(
+        await Promise.all(
+            files.map(
+                async file => [
+                    relative(dir, file).replaceAll("\\", "/"),
+                    await readFile(file)
+                ]
+            )
+        )
+    );
+    await writeFile(outPath, zipSync(entries));
+    console.info(`Packed ${label} Extension written to ${outPath}`);
+}
+
 /**
   * @type {(target: string, files: string[]) => Promise<void>}
  */
@@ -167,14 +184,10 @@ if (!process.argv.includes("--skip-extension")) {
         buildExtension("firefox-unpacked", ["background.js", "content.js", "manifestv2.json", "icons/icon-256.png", "icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-128.png"]),
     ]);
 
-    Zip.zip("dist/browser/chromium-unpacked", (_err, zip) => {
-        zip.compress().save("dist/extension-chrome.zip");
-        console.info("Packed Chromium Extension written to dist/extension-chrome.zip");
-    });
-    Zip.zip("dist/browser/firefox-unpacked", (_err, zip) => {
-        zip.compress().save("dist/extension-firefox.zip");
-        console.info("Packed Firefox Extension written to dist/extension-firefox.zip");
-    });
+    await Promise.all([
+        zipDir("dist/browser/chromium-unpacked", "dist/extension-chrome.zip", "Chromium"),
+        zipDir("dist/browser/firefox-unpacked", "dist/extension-firefox.zip", "Firefox")
+    ]);
 } else {
     await appendCssRuntime;
 }

@@ -1,0 +1,11 @@
+diff --git a/from.js b/from.js
+--- a/from.js
++++ b/from.js
+@@ -1,6 +1,6 @@
+ import { statSync, createReadStream, promises as fs } from 'node:fs'
+ import { basename } from 'node:path'
+-import DOMException from 'node-domexception'
++const { DOMException } = globalThis
+ 
+ import File from './file.js'
+ import Blob from './index.js'

@@ -88,11 +88,10 @@
         "tsx": "catalog:",
         "type-fest": "catalog:",
         "typescript": "catalog:",
-        "typescript-transform-paths": "catalog:",
-        "zip-local": "catalog:"
+        "typescript-transform-paths": "catalog:"
     },
     "engines": {
         "node": ">=22"
     },
-    "packageManager": "pnpm@12.18.0"
+    "packageManager": "pnpm@12.28.0"
 }
