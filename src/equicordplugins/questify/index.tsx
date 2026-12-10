@@ -393,7 +393,7 @@ export default definePlugin({
                 },
                 {
                     // Share the temporary checkbox with the All Quests list.
-                    match: /(?<=\{ref:\i,GridComponent:\i\?\i:\i)(?=\}\),!\i&&)/,
+                    match: /(?=,GridComponent:\i\?)/,
                     replace: ",questifyVisibility"
                 },
                 {
