@@ -404,7 +404,7 @@ function togglePin(channel: Channel, msg: Message) {
     }
 }
 
-function quoteMessage(channel: Channel, msg: Message) {
+function quoteMessage(channel: Channel, msg: Message, isShiftPress: boolean) {
     if (!canReply(msg)) {
         showWarning("Cannot quote this message type");
         return;
@@ -428,8 +428,12 @@ function quoteMessage(channel: Channel, msg: Message) {
             type: "CREATE_PENDING_REPLY",
             channel,
             message: msg,
-            shouldMention: false,
-            showMentionToggle: !channel.isPrivate?.()
+            shouldMention: isPluginEnabled(NoReplyMentionPlugin.name)
+                ? NoReplyMentionPlugin.shouldMention(msg, isShiftPress)
+                : false,
+            showMentionToggle: isPluginEnabled(NoReplyMentionPlugin.name)
+                ? NoReplyMentionPlugin.showMentionToggle(!channel.isPrivate?.(), channel, msg)
+                : !channel.isPrivate?.()
         });
     }
 }
@@ -514,7 +518,9 @@ async function executeAction(
                 channel,
                 message: msg,
                 shouldMention,
-                showMentionToggle: channel.guild_id !== null
+                showMentionToggle: isPluginEnabled(NoReplyMentionPlugin.name)
+                    ? NoReplyMentionPlugin.showMentionToggle(channel.guild_id !== null, channel, msg)
+                    : channel.guild_id !== null
             });
             event.preventDefault();
             break;
@@ -536,14 +542,16 @@ async function executeAction(
                     channel,
                     message: msg,
                     shouldMention: shouldMentionReply,
-                    showMentionToggle: channel.guild_id !== null
+                    showMentionToggle: isPluginEnabled(NoReplyMentionPlugin.name)
+                        ? NoReplyMentionPlugin.showMentionToggle(channel.guild_id !== null, channel, msg)
+                        : channel.guild_id !== null
                 });
             }
             event.preventDefault();
             break;
 
         case "QUOTE":
-            quoteMessage(channel, msg);
+            quoteMessage(channel, msg, event.shiftKey && triggerModifier !== "SHIFT");
             event.preventDefault();
             break;
 
