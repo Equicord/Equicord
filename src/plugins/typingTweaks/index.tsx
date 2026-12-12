@@ -74,7 +74,7 @@ function useTypingUsers(channel: Channel | undefined): User[] {
                     if (!id || RelationshipStore.isBlockedOrIgnored(id)) return false;
                     if (id === myId) return settings.store.amITyping;
                     return true;
-                })
+                });
         },
         [channel?.id],
         areArraysTheSame
@@ -127,7 +127,7 @@ function getDisplayName(user: User, guildId: string | undefined) {
     return nickname || UsernameUtils.getName(user);
 }
 
-function typingUserColor(guildId?: string, userId: string): string | undefined {
+function typingUserColor(guildId: string | undefined, userId: string): string | undefined {
     if (!settings.store.showRoleColors) return;
 
     if (Settings.plugins.CustomUserColors.enabled) {
@@ -158,7 +158,7 @@ const TypingUser = ErrorBoundary.wrap(function TypingUser({ user, guildId }: Typ
                     src={avatarUrl} />
             )}
             {getDisplayName(user, guildId)}
-        </strong >
+        </strong>
     );
 }, { noop: true });
 
@@ -200,6 +200,7 @@ const TypingUsers = ErrorBoundary.wrap(function TypingUsers({ channel, typingUse
     });
 }, { noop: true });
 
+migratePluginToSettings(true, "TypingTweaks", "AmITyping", "amITyping");
 export default definePlugin({
     name: "TypingTweaks",
     description: "Show avatars and role colours in the typing indicator",
