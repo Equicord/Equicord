@@ -18,19 +18,24 @@
 
 import { getUniqueUsername, openUserProfile } from "@utils/discord";
 import { ChannelType, RelationshipType } from "@vencord/discord-types/enums";
-import { GuildAvailabilityStore, UserUtils } from "@webpack/common";
+import { GuildAvailabilityStore, UserUtils, UserStore, GuildRoleStore } from "@webpack/common";
 
 import settings from "./settings";
-import { ChannelDelete, GuildDelete, RelationshipRemove } from "./types";
-import { deleteGroup, deleteGuild, getGroup, getGuild, notify } from "./utils";
+import { ChannelDelete, GuildDelete, RelationshipRemove, GuildMemberUpdate } from "./types";
+import { deleteGroup, deleteGuild, getGroup, getGuild, notify, setGuildRoles } from "./utils";
 
 let manuallyRemovedFriend: string | undefined;
 let manuallyRemovedGuild: string | undefined;
 let manuallyRemovedGroup: string | undefined;
+const manuallyRemovedRoles = new Set<string>();
 
 export const removeFriend = (id: string) => manuallyRemovedFriend = id;
 export const removeGuild = (id: string) => manuallyRemovedGuild = id;
 export const removeGroup = (id: string) => manuallyRemovedGroup = id;
+export const removeRole = (guildId: string, userId: string, roleIds: string[]) => {
+    if (userId !== UserStore.getCurrentUser().id) return;
+    roleIds.forEach(roleId => manuallyRemovedRoles.add(`${guildId}:${roleId}`));
+};
 
 export async function onRelationshipRemove({ relationship: { type, id } }: RelationshipRemove) {
     if (manuallyRemovedFriend === id) {
@@ -94,4 +99,26 @@ export function onChannelDelete({ channel: { id, type } }: ChannelDelete) {
         deleteGroup(id);
         notify(`You were removed from the group ${group.name}.`, group.iconURL);
     }
+}
+
+export function onGuildMemberUpdate({ guildId, user: { id }, roles }: GuildMemberUpdate) {
+    if (!settings.store.roles) return;
+    if (id !== UserStore.getCurrentUser().id) return;
+
+    const guild = getGuild(guildId);
+    if (!guild) return;
+    if (guild.roles == undefined) {
+        setGuildRoles(guildId, roles);
+        return;
+    }
+
+    let removed = guild.roles.filter(roleId => !roles.includes(roleId));
+    setGuildRoles(guildId, roles);
+    if (removed.length === 0) return;
+    removed = removed.filter(roleId => !manuallyRemovedRoles.delete(`${guildId}:${roleId}`));
+    if (removed.length === 0) return;
+
+    const names = removed.map(roleId => `"${GuildRoleStore.getRole(guildId, roleId)?.name ?? roleId}"`);
+
+    notify(`You lost the role(s) ${names.join(", ")} in ${guild.name}`, guild.iconURL);
 }

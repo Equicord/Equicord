@@ -49,5 +49,10 @@ export default definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Notify when removed from a group chat",
         default: true
+    },
+    roles: {
+        type: OptionType.BOOLEAN,
+        description: "Notify when a role is removed from you",
+        default: true
     }
 });

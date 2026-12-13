@@ -134,7 +134,8 @@ export async function syncGuilds() {
             guilds.set(id, {
                 id,
                 name,
-                iconURL: icon && `https://cdn.discordapp.com/icons/${id}/${icon}.png`
+                iconURL: icon && `https://cdn.discordapp.com/icons/${id}/${icon}.png`,
+                roles: GuildMemberStore.getMember(id, me)?.roles?.slice()
             });
     }
     await DataStore.set(guildsKey(), guilds);
@@ -181,4 +182,13 @@ export async function syncFriends() {
     }
 
     await DataStore.set(friendsKey(), friends);
+}
+
+export function setGuildRoles(guildId: string, roles: string[]) {
+    const guild = getGuild(guildId);
+    if (!guild) return;
+
+    guild.roles = roles.slice();
+
+    DataStore.set(guildsKey(), guilds);
 }
