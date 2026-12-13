@@ -19,7 +19,7 @@
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 
-import { onChannelDelete, onGuildDelete, onRelationshipRemove, removeFriend, removeGroup, removeGuild, onGuildMemberUpdate, removeRole } from "./functions";
+import { onChannelDelete, onGuildDelete, onGuildMemberUpdate, onRelationshipRemove, removeFriend, removeGroup, removeGuild, removeRole } from "./functions";
 import settings from "./settings";
 import { syncAndRunChecks, syncFriends, syncGroups, syncGuilds } from "./utils";
 

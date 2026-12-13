@@ -18,10 +18,10 @@
 
 import { getUniqueUsername, openUserProfile } from "@utils/discord";
 import { ChannelType, RelationshipType } from "@vencord/discord-types/enums";
-import { GuildAvailabilityStore, UserUtils, UserStore, GuildRoleStore } from "@webpack/common";
+import { GuildAvailabilityStore, GuildRoleStore, UserStore, UserUtils } from "@webpack/common";
 
 import settings from "./settings";
-import { ChannelDelete, GuildDelete, RelationshipRemove, GuildMemberUpdate } from "./types";
+import { ChannelDelete, GuildDelete, GuildMemberUpdate, RelationshipRemove } from "./types";
 import { deleteGroup, deleteGuild, getGroup, getGuild, notify, setGuildRoles } from "./utils";
 
 let manuallyRemovedFriend: string | undefined;
@@ -107,7 +107,7 @@ export function onGuildMemberUpdate({ guildId, user: { id }, roles }: GuildMembe
 
     const guild = getGuild(guildId);
     if (!guild) return;
-    if (guild.roles == undefined) {
+    if (guild.roles === undefined) {
         setGuildRoles(guildId, roles);
         return;
     }
