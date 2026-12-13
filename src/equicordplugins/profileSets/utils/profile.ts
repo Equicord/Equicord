@@ -133,7 +133,7 @@ const UPLOAD_LIMIT = 10 * 1024 * 1024;
 
 async function fetchUnderLimit(baseUrl: string, size: number): Promise<string | null> {
     let smallest: string | null = null;
-    for (const url of [baseUrl, `${baseUrl}?size=${size}`, `${baseUrl}?size=${size / 2}`]) {
+    for (const url of [`${baseUrl}?size=${size}`, `${baseUrl}?size=${size / 2}`, baseUrl]) {
         const result = await imageUrlToBase64(url);
         if (!result) continue;
         if ((result.length - result.indexOf(",") - 1) * 3 / 4 <= UPLOAD_LIMIT) return result;
