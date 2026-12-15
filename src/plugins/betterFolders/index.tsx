@@ -406,7 +406,7 @@ export default definePlugin({
 
         if (betterFoldersSidebar != null) {
             // @ts-expect-error Readonly, but browser doesn't care
-            event.screenX += sidebar.offsetWidth;
+            event.screenX += betterFoldersSidebar.offsetWidth;
         }
 
         return event;
