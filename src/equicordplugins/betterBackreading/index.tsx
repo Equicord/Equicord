@@ -14,7 +14,7 @@ import { openPluginModal } from "@components/settings";
 import { EquicordDevs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { ChannelMessages } from "@vencord/discord-types";
-import { findStoreLazy } from "@webpack";
+import { findByPropsLazy, findStoreLazy } from "@webpack";
 import { ChannelStore, ContextMenuApi, Menu, MessageStore, ReadStateStore, SnowflakeUtils, UserStore, useStateFromStores } from "@webpack/common";
 
 import { historyStorage, SavedPosition } from "./history";
@@ -59,6 +59,7 @@ interface ChannelOpenOptions {
 
 const scrollManagers = new Set<ScrollManager>();
 const DimensionStore = findStoreLazy("DimensionStore");
+const MessageManager = findByPropsLazy("fetchMessages", "loadSelectedChannelIfNecessary");
 const openingPositions = new Map<string, OpeningPosition>();
 const pausedChannels = new Set<string>();
 const progressChannels = new Set<string>();
@@ -444,7 +445,7 @@ export default definePlugin({
 
     deleteChannelHistory,
 
-    deferChannelOpen(options: ChannelOpenOptions, fetch: (options: ChannelOpenOptions) => void) {
+    deferChannelOpen(options: ChannelOpenOptions) {
         this.ensureHistory();
 
         if (replayedOpens.delete(options) || !accountId || !options.channelId || options.isPreload || historyStorage.isReady(accountId)) {
@@ -463,7 +464,7 @@ export default definePlugin({
 
             deferredOpens.delete(channelId);
             replayedOpens.add(options);
-            fetch(options);
+            MessageManager.fetchMessages(options);
         });
 
         return true;
@@ -1028,8 +1029,8 @@ export default definePlugin({
                 },
                 {
                     // Select an opening message before Discord chooses its cached or network fetch path.
-                    match: /function (\i)\((\i)\)\{(?=let\{guildId:\i,channelId:\i,messageId:\i,forceFetch:)/,
-                    replace: "$&if($self.deferChannelOpen($2,$1)||!($2=$self.prepareChannelOpen($2)))return;"
+                    match: /function \i\((\i)\)\{(?=let\{guildId:\i,channelId:\i,messageId:\i,forceFetch:)/,
+                    replace: "$&if($self.deferChannelOpen($1)||!($1=$self.prepareChannelOpen($1)))return;"
                 },
                 {
                     match: /(?<=jumpToMessage\(\{channelId:(\i),messageId:(\i),)flash:!0/,
