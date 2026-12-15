@@ -1,0 +1,43 @@
+name: Update Nixpkgs
+on:
+    push:
+        tags:
+            - "v[0-9]+.[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+    contents: read
+
+jobs:
+    Update:
+        name: Update equicord in nixpkgs
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: cachix/install-nix-action@v32
+
+            - name: Update package
+              id: update
+              run: |
+                  git clone --depth 1 https://github.com/NixOS/nixpkgs.git
+                  cd nixpkgs
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  nix run nixpkgs#nix-update -- equicord --version "${GITHUB_REF_NAME#v}" --build --commit
+                  echo "title=$(git log -1 --format=%s)" >> "$GITHUB_OUTPUT"
+
+            - name: Open pull request
+              if: vars.ACT == 'false'
+              working-directory: nixpkgs
+              env:
+                  GH_TOKEN: ${{ secrets.NIXPKGS_TOKEN }}
+                  TITLE: ${{ steps.update.outputs.title }}
+              run: |
+                  owner=$(gh api user -q .login)
+                  gh repo sync "$owner/nixpkgs" -b master
+                  git push -f "https://x-access-token:$GH_TOKEN@github.com/$owner/nixpkgs.git" HEAD:equicord-update
+                  pr=$(gh pr list -R NixOS/nixpkgs --head equicord-update --author "$owner" --json number -q '.[0].number')
+                  if [ -n "$pr" ]; then
+                    gh pr edit -R NixOS/nixpkgs "$pr" --title "$TITLE"
+                  else
+                    gh pr create -R NixOS/nixpkgs --base master --head "$owner:equicord-update" --title "$TITLE" --body "Automated update from ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                  fi
