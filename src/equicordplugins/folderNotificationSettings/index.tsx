@@ -170,6 +170,6 @@ export default definePlugin({
     authors: [Devs.rusk],
 
     contextMenus: {
-        "guild-context": contextMenuOptions,
+        "guild-context": notificationSettingsContext,
     }
 });
