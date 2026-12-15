@@ -20,10 +20,10 @@ const muteFolder = (muteValue: boolean, folder: GuildFolder) => {
         if (UserGuildSettingsStore.isMuted(guildId) !== muteValue) {
             updateGuildNotificationSettings(guildId, { muted: muteValue });
             guildsMuted += 1;
-        };
+        }
     });
     showToast({
-        text: `${muteValue ? 'Muted' : 'Unmuted'} ${guildsMuted} servers in ${folder.folderName ?? "1 folder"}`,
+        text: `${muteValue ? "Muted" : "Unmuted"} ${guildsMuted} servers in ${folder.folderName ?? "1 folder"}`,
         variant: guildsMuted > 0 ? "success" : "default"
     });
 };
@@ -34,7 +34,7 @@ const notificationLabels = {
     [UserNotificationSetting.NO_MESSAGES]: "Nothing"
 };
 
-const contextMenuOptions: NavContextMenuPatchCallback = (children, { folderId }: { folderId?: number; }) => {
+const notificationSettingsContext: NavContextMenuPatchCallback = (children, { folderId }: { folderId?: number; }) => {
     if (folderId) {
         const folder: GuildFolder = SortedGuildStore.getGuildFolderById(folderId);
 
@@ -49,7 +49,7 @@ const contextMenuOptions: NavContextMenuPatchCallback = (children, { folderId }:
                     action={() => { muteFolder(true, folder); }}
                 />
             );
-        };
+        }
         if (folder.guildIds.find(guildId => UserGuildSettingsStore.isMuted(guildId))) {
             children.push(
                 <Menu.MenuItem
