@@ -119,7 +119,6 @@ const notificationSettingsContext: NavContextMenuPatchCallback = (children, { fo
             });
         };
 
-
         children.push(
             <Menu.MenuItem
                 id="vc-folderNotifications-notificationSettings"
@@ -162,7 +161,6 @@ const notificationSettingsContext: NavContextMenuPatchCallback = (children, { fo
         );
     }
 };
-
 
 export default definePlugin({
     name: "FolderNotificationSettings",
