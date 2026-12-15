@@ -99,10 +99,22 @@ export default definePlugin({
         // gif-picker context menu doesnt get full context so give it
         {
             find: "renderEmptyFavorite",
-            replacement: {
-                match: /(?<=handleContextMenu.{0,400})(?=gif:(\i)\})/,
-                replace: "...$1,"
-            }
+            replacement: [
+                {
+                    match: /(?<=handleContextMenu.{0,400})gif:(\i)\}/,
+                    replace: "gif:$1, ...$1}"
+                }
+            ]
+        },
+        // then use the passed full context in the context menu
+        {
+            find: '"gif-picker"',
+            replacement: [
+                {
+                    match: /link:\i\.url\}\)/g,
+                    replace: "...arguments[0].gif,$&"
+                },
+            ]
         },
         {
             find: 'id:"quiet-mode"',
