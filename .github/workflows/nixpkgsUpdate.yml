@@ -39,5 +39,7 @@ jobs:
                   if [ -n "$pr" ]; then
                     gh pr edit -R NixOS/nixpkgs "$pr" --title "$TITLE"
                   else
-                    gh pr create -R NixOS/nixpkgs --base master --head "$owner:equicord-update" --title "$TITLE" --body "Automated update from ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    gh pr create -R NixOS/nixpkgs --base master --head "$owner:equicord-update" --title "$TITLE" --body "Automated update from ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+                  cc @NotAShelf"
                   fi
