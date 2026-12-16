@@ -10,7 +10,10 @@ import { Devs, EquicordDevs } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
 import { Activity } from "@vencord/discord-types";
-import { PresenceStore, SettingsRouter, UserStore } from "@webpack/common";
+import { findStoreLazy } from "@webpack";
+import { PresenceStore, RTCConnectionStore, SettingsRouter, UserStore, VoiceStateStore } from "@webpack/common";
+
+const ClipsStore = findStoreLazy("ClipsStore");
 
 const extraTimeslots = [3, 4, 5, 6, 7, 10, 15, 20, 25, 30];
 const extraResolutions = [240, 360, 2160, 4320];
@@ -25,6 +28,47 @@ const settings = definePluginSettings({
             { label: "Only when beginning or end of activity name matches", value: "whenMatched", default: true },
             { label: "Never", value: "never" },
         ]
+    },
+    forceAutoClips: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable automatic clips.",
+        default: true,
+        restartNeeded: true
+    },
+    forceAutoMontage: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable automatic clip montages.",
+        default: false,
+        restartNeeded: true
+    },
+    forceDistributedClips: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable linking POV clips from other voice channel members.",
+        default: false,
+        restartNeeded: true
+    },
+    forceMediaComments: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable timestamped comments on clips.",
+        default: false,
+        restartNeeded: true
+    },
+    recordAllUsers: {
+        type: OptionType.BOOLEAN,
+        description: "Include every voice channel member in your clips, even those who disabled being recorded.",
+        default: false,
+        onChange() {
+            const connection = RTCConnectionStore.getRTCConnection();
+            if (!connection) return;
+            const me = UserStore.getCurrentUser().id;
+            for (const id of Object.keys(VoiceStateStore.getVoiceStatesForChannel(connection.channelId)))
+                if (id !== me) connection.setClipRecordUser(id, "audio", ClipsStore.isVoiceRecordingAllowedForUser(id));
+        }
+    },
+    removeWatermark: {
+        type: OptionType.BOOLEAN,
+        description: "Remove the Discord watermark from exported and shared clips.",
+        default: true
     },
     clipsLink: {
         type: OptionType.COMPONENT,
@@ -45,12 +89,23 @@ const settings = definePluginSettings({
     },
 });
 
+function forceExperiment(name: string, setting: keyof typeof settings.store, config: string) {
+    return {
+        find: `-${name}",defaultConfig:`,
+        predicate: () => settings.store[setting] === true,
+        replacement: {
+            match: new RegExp(`(name:"\\d{4}-\\d{2}-${name}",defaultConfig:\\{[^}]*)\\}`),
+            replace: `$1,${config}}`
+        }
+    };
+}
+
 migratePluginSettings("ClipsEnhancements", "TimelessClips");
 export default definePlugin({
     name: "ClipsEnhancements",
     description: "Add more Clip FPS and duration options, custom clip length, RPC tagging and more",
     tags: ["Activity", "Media", "Utility"],
-    authors: [Devs.niko, Devs.Joona, EquicordDevs.keircn],
+    authors: [Devs.niko, Devs.Joona, EquicordDevs.keircn, EquicordDevs.Miguelki],
     settings,
     patches: [
         {
@@ -77,6 +132,24 @@ export default definePlugin({
                 }
             ]
         },
+        {
+            find: 'static displayName="ClipsStore"',
+            replacement: {
+                match: /(isVoiceRecordingAllowedForUser\(\i\)\{return )([^}]+)/,
+                replace: "$1$self.settings.store.recordAllUsers||($2)"
+            }
+        },
+        {
+            find: "Failed to load the clip share watermark",
+            replacement: {
+                match: /if\((\i&&!\i&&\i\.type===\i\.\i\.CLIP\)try\{)/,
+                replace: "if(!$self.settings.store.removeWatermark&&$1"
+            }
+        },
+        forceExperiment("autoclips", "forceAutoClips", "enabled:!0"),
+        forceExperiment("automontage", "forceAutoMontage", "enableAutomontage:!0"),
+        forceExperiment("distributed-clips", "forceDistributedClips", "enableDistributedClips:!0"),
+        forceExperiment("clips-media-comments", "forceMediaComments", "enableMediaComments:!0"),
     ],
 
     patchTimeslots(timeslots: { id: string; value: number; label: string; }[]) {
