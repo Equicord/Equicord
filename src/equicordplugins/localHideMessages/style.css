@@ -1,0 +1,364 @@
+.hm-hidden {
+    display: none !important;
+}
+
+.hm-peek {
+    opacity: 0.48 !important;
+    background: color-mix(in srgb, var(--status-danger, #da373c) 14%, transparent) !important;
+    box-shadow: inset 3px 0 0 var(--status-danger, #da373c) !important;
+}
+
+.hm-selectable {
+    position: relative !important;
+    cursor: pointer !important;
+    border-radius: 6px;
+    transition: background 0.1s ease;
+    user-select: none;
+}
+
+.hm-selectable:hover {
+    background: color-mix(in srgb, var(--brand-500, #5865f2) 12%, transparent) !important;
+}
+
+.hm-selectable::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    top: 10px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 2px solid var(--interactive-normal, #b5bac1);
+    background: var(--background-floating, #111214);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: transparent;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hm-selected {
+    background: color-mix(in srgb, var(--brand-500, #5865f2) 24%, transparent) !important;
+    box-shadow: inset 3px 0 0 var(--brand-500, #5865f2) !important;
+}
+
+.hm-selected::after {
+    content: "✓";
+    background: var(--brand-500, #5865f2);
+    border-color: var(--brand-400, #7983f5);
+    color: #ffffff;
+}
+
+.hm-float-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--background-floating, #1e1f22);
+    border: 1px solid var(--brand-500, #5865f2);
+    box-shadow: var(--elevation-high, 0 10px 30px rgba(0, 0, 0, 0.5));
+    color: var(--text-normal, #f2f3f5);
+    max-width: 92vw;
+    flex-wrap: wrap;
+}
+
+.hm-float-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hm-float-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--brand-500, #5865f2);
+    box-shadow: 0 0 8px var(--brand-500, #5865f2);
+}
+
+.hm-float-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--header-primary, #ffffff);
+}
+
+.hm-float-count {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--brand-500, #5865f2) 28%, transparent);
+    color: var(--header-primary, #f2f3f5);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hm-float-hint {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+}
+
+.hm-float-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hm-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.hm-modal-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hm-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--header-primary, #f2f3f5);
+}
+
+.hm-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 0 12px;
+    color: var(--text-normal, #dbdee1);
+}
+
+.hm-section {
+    background: var(--background-secondary, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hm-row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hm-tabs,
+.hm-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hm-tab {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.14));
+    background: var(--background-tertiary, rgba(255, 255, 255, 0.06));
+    color: var(--text-normal, #dbdee1);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hm-tab.active {
+    background: var(--brand-500, #5865f2);
+    border-color: var(--brand-500, #5865f2);
+    color: #ffffff;
+}
+
+.hm-search-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hm-search {
+    flex: 1;
+    padding: 7px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.14));
+    background: var(--input-background, rgba(0, 0, 0, 0.18));
+    color: var(--text-normal, #f2f3f5);
+    font-size: 13px;
+    outline: none;
+}
+
+.hm-search:focus {
+    border-color: var(--brand-500, #5865f2);
+}
+
+.hm-btn {
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.14));
+    background: var(--background-tertiary, rgba(255, 255, 255, 0.07));
+    color: var(--text-normal, #dbdee1);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background 0.12s ease,
+        opacity 0.12s ease;
+}
+
+.hm-btn:hover:not(:disabled) {
+    background: var(--background-modifier-hover, rgba(255, 255, 255, 0.15));
+    color: var(--header-primary, #ffffff);
+}
+
+.hm-btn.primary {
+    background: var(--brand-500, #5865f2);
+    border-color: var(--brand-500, #5865f2);
+    color: #ffffff;
+}
+
+.hm-btn.primary:hover:not(:disabled) {
+    background: var(--brand-560, #4752c4);
+}
+
+.hm-btn.warn {
+    background: var(--status-warning, #f0b232);
+    border-color: var(--status-warning, #f0b232);
+    color: #111214;
+}
+
+.hm-btn.danger {
+    background: var(--status-danger, #da373c);
+    border-color: var(--status-danger, #da373c);
+    color: #ffffff;
+}
+
+.hm-btn.danger:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.hm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.hm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 410px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--background-secondary, rgba(255, 255, 255, 0.035));
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+}
+
+.hm-item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.hm-item-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hm-author {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--header-primary, #f2f3f5);
+}
+
+.hm-time {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+}
+
+.hm-content {
+    font-size: 12px;
+    color: var(--text-muted, #b5bac1);
+    word-break: break-word;
+}
+
+.hm-badge {
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    background: var(--background-tertiary, rgba(255, 255, 255, 0.12));
+    color: var(--text-normal, #dbdee1);
+}
+
+.hm-badge.info {
+    background: color-mix(in srgb, var(--brand-500, #5865f2) 30%, transparent);
+    color: var(--header-primary, #dbe4ff);
+}
+
+.hm-badge.warn {
+    background: color-mix(in srgb, var(--status-warning, #f0b232) 28%, transparent);
+    color: var(--header-primary, #fde68a);
+}
+
+.hm-empty {
+    text-align: center;
+    padding: 28px 12px;
+    font-size: 13px;
+    color: var(--text-muted, #949ba4);
+}
+
+.hm-settings-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.hm-settings-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--background-secondary, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--background-modifier-accent, rgba(255, 255, 255, 0.08));
+}
+
+.hm-settings-title {
+    font-weight: 600;
+    color: var(--header-primary, #f2f3f5);
+    font-size: 14px;
+}
+
+.hm-settings-desc {
+    color: var(--text-muted, #b5bac1);
+    font-size: 12px;
+}
