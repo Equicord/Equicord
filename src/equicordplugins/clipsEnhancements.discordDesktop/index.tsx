@@ -10,10 +10,7 @@ import { Devs, EquicordDevs } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
 import { Activity } from "@vencord/discord-types";
-import { findStoreLazy } from "@webpack";
-import { PresenceStore, RTCConnectionStore, SettingsRouter, UserStore, VoiceStateStore } from "@webpack/common";
-
-const ClipsStore = findStoreLazy("ClipsStore");
+import { PresenceStore, SettingsRouter, UserStore } from "@webpack/common";
 
 const extraTimeslots = [3, 4, 5, 6, 7, 10, 15, 20, 25, 30];
 const extraResolutions = [240, 360, 2160, 4320];
@@ -52,18 +49,6 @@ const settings = definePluginSettings({
         description: "Force enable timestamped comments on clips.",
         default: false,
         restartNeeded: true
-    },
-    recordAllUsers: {
-        type: OptionType.BOOLEAN,
-        description: "Include every voice channel member in your clips, even those who disabled being recorded.",
-        default: false,
-        onChange() {
-            const connection = RTCConnectionStore.getRTCConnection();
-            if (!connection) return;
-            const me = UserStore.getCurrentUser().id;
-            for (const id of Object.keys(VoiceStateStore.getVoiceStatesForChannel(connection.channelId)))
-                if (id !== me) connection.setClipRecordUser(id, "audio", ClipsStore.isVoiceRecordingAllowedForUser(id));
-        }
     },
     removeWatermark: {
         type: OptionType.BOOLEAN,
@@ -131,13 +116,6 @@ export default definePlugin({
                     replace: " $self.patchFramerates($&)"
                 }
             ]
-        },
-        {
-            find: 'static displayName="ClipsStore"',
-            replacement: {
-                match: /(isVoiceRecordingAllowedForUser\(\i\)\{return )([^}]+)/,
-                replace: "$1$self.settings.store.recordAllUsers||($2)"
-            }
         },
         {
             find: "Failed to load the clip share watermark",
