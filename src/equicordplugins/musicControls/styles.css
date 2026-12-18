@@ -259,3 +259,7 @@
         transform: none;
     }
 }
+
+.vc-spotify-status-button-active {
+    color: var(--brand-500) !important;
+}

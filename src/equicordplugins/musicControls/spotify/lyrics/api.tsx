@@ -7,36 +7,46 @@
 import { DataStore } from "@api/index";
 import { Track } from "@equicordplugins/musicControls/spotify/SpotifyStore";
 
-import { getLyricsLyrica } from "./providers/lyricaAPI";
+import { getLyricsLrclib } from "./providers/lrclib";
+import { getLyricsSpicyLyrics } from "./providers/spicyLyrics";
 import { LyricsData, Provider, SyncedLyric } from "./providers/types";
 
-const LyricsCacheKey = "MusicControlsLyricsCache";
+const LyricsCacheKey = "MusicControlsLyricsCacheV2";
+const defaultProviders = [Provider.LRCLIB, Provider.SpicyLyrics] as const;
 
 const nullLyricCache = new Set<string>();
 
 export const lyricFetchers = {
-    [Provider.Lyrica]: getLyricsLyrica,
+    [Provider.LRCLIB]: getLyricsLrclib,
+    [Provider.SpicyLyrics]: getLyricsSpicyLyrics,
 };
 
 export const providers = Object.keys(lyricFetchers) as Provider[];
+
+function hasLyrics(lyrics: LyricsData | null | undefined): lyrics is LyricsData {
+    if (!lyrics) return false;
+    return Boolean(lyrics.lyricsVersions[lyrics.useLyric]?.length);
+}
 
 export async function getLyrics(track: Track | null): Promise<LyricsData | null> {
     if (!track || !track.id) return null;
 
     const cacheKey = track.id;
     const cached = await DataStore.get(LyricsCacheKey) as Record<string, LyricsData | null>;
+    const cachedLyrics = cached?.[cacheKey];
 
-    if (cached?.[cacheKey]) {
-        return cached[cacheKey];
+    if (hasLyrics(cachedLyrics)) {
+        return cachedLyrics;
     }
 
     if (nullLyricCache.has(cacheKey)) return null;
 
-    const lyricsInfo = await getLyricsLyrica(track);
-
-    if (lyricsInfo) {
-        await DataStore.set(LyricsCacheKey, { ...cached, [cacheKey]: lyricsInfo });
-        return lyricsInfo;
+    for (const provider of defaultProviders) {
+        const lyricsInfo = await lyricFetchers[provider](track);
+        if (lyricsInfo && hasLyrics(lyricsInfo)) {
+            await DataStore.set(LyricsCacheKey, { ...cached, [cacheKey]: lyricsInfo });
+            return lyricsInfo;
+        }
     }
 
     nullLyricCache.add(cacheKey);
@@ -76,8 +86,9 @@ export async function removeTranslations() {
     const newCache = {} as Record<string, LyricsData | null>;
 
     for (const [trackId, trackData] of Object.entries(cache)) {
-        const { Translated, ...lyricsVersions } = trackData?.lyricsVersions || {};
-        newCache[trackId] = { lyricsVersions, useLyric: Provider.Lyrica };
+        const { Translated, Romanized, ...lyricsVersions } = trackData?.lyricsVersions || {};
+        const useLyric = providers.find(provider => lyricsVersions[provider]?.length) ?? Provider.LRCLIB;
+        newCache[trackId] = { lyricsVersions, useLyric };
     }
 
     await DataStore.set(LyricsCacheKey, newCache);

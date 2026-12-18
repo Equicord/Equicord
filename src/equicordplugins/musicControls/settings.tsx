@@ -120,6 +120,15 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         default: false,
     },
+    syncLyricsToStatus: {
+        description: "Show the current Spotify lyric line as your Discord custom status (also toggled by the header bar button)",
+        type: OptionType.BOOLEAN,
+        default: false,
+        onChange: async value => {
+            const { setLyricStatusEnabled } = await import("./spotify/lyrics/status");
+            setLyricStatusEnabled(value);
+        },
+    },
     useSpotifyUris: {
         type: OptionType.BOOLEAN,
         description: "Open Spotify URIs instead of Spotify URLs. Will only work if you have Spotify installed and might not work on all platforms",

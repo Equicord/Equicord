@@ -10,6 +10,8 @@ export interface SyncedLyric {
 }
 
 export enum Provider {
+    LRCLIB = "LRCLIB",
+    SpicyLyrics = "Spicy Lyrics",
     Lyrica = "Lyrica",
     Translated = "Translated",
     Romanized = "Romanized",

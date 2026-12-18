@@ -25,6 +25,7 @@ import definePlugin from "@utils/types";
 
 import { settings, toggleHoverControls } from "./settings";
 import { SpotifyLyrics } from "./spotify/lyrics/components/lyrics";
+import { LyricsStatusButton, LyricsStatusIcon, setLyricStatusEnabled, stopLyricStatus } from "./spotify/lyrics/status";
 import { SpotifyPlayer } from "./spotify/PlayerComponent";
 import { TidalLyrics } from "./tidal/lyrics/components/lyrics";
 import { stopTidalLrcStore } from "./tidal/lyrics/providers/store";
@@ -36,17 +37,25 @@ export default definePlugin({
     description: "Music Controls and Lyrics for multiple services ",
     authors: [Devs.Ven, Devs.afn, Devs.KraXen72, Devs.Av32000, Devs.nin0dev, Devs.thororen, EquicordDevs.vmohammad, Devs.Joona],
     settings,
+    dependencies: ["UserSettingsAPI"],
     tags: ["Media", "Activity"],
     searchTerms: [
         // Spotify
         "Spotify",
         "SpotifyControls",
         "SpotifyLyrics",
+        "SpotifyLyricsStatus",
         // Tidal
         "Tidal",
         "TidalControls",
         "TidalLyrics",
     ],
+
+    headerBarButton: {
+        icon: LyricsStatusIcon,
+        render: LyricsStatusButton,
+        priority: 100,
+    },
 
     patches: [
         {
@@ -116,9 +125,13 @@ export default definePlugin({
     async start() {
         await DataStore.delMany(["SpotifyLyricsCache", "SpotifyLyricsCacheNew"]);
         toggleHoverControls(settings.store.hoverControls);
+        if (settings.store.syncLyricsToStatus) {
+            setLyricStatusEnabled(true);
+        }
     },
 
     stop() {
+        stopLyricStatus();
         stopTidalLrcStore();
         stopTidalStore();
     },
