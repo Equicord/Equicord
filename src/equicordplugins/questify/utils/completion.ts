@@ -394,8 +394,6 @@ function getQuestAutoCompleteKind(task: QuestTask): AutoCompleteQuestKind | null
         case QuestTaskType.WATCH_VIDEO_ON_MOBILE:
             return "watch";
         case QuestTaskType.PLAY_ON_DESKTOP:
-        case QuestTaskType.PLAY_ON_XBOX:
-        case QuestTaskType.PLAY_ON_PLAYSTATION:
         case QuestTaskType.PLAY_ACTIVITY:
             return "play";
         case QuestTaskType.ACHIEVEMENT_IN_ACTIVITY:

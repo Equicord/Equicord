@@ -76,8 +76,6 @@ const questCapabilities = {
     [QuestTaskType.PLAY_ON_DESKTOP]: { desktopOnly: true, autoComplete: true },
     // [QuestTaskType.PLAY_ON_DESKTOP_V2]: { desktopOnly: true, autoComplete: false },
     // [QuestTaskType.STREAM_ON_DESKTOP]: { desktopOnly: true, autoComplete: false },
-    [QuestTaskType.PLAY_ON_PLAYSTATION]: { desktopOnly: true, autoComplete: true },
-    [QuestTaskType.PLAY_ON_XBOX]: { desktopOnly: true, autoComplete: true },
 } as const satisfies Partial<Record<QuestTaskType, QuestCapability>>;
 
 type AutoCompleteQuestTaskType = {
