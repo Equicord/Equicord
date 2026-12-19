@@ -80,7 +80,7 @@ export default definePlugin({
                 match: /case \i\.\i\.WINDOWS:/,
                 replace: 'case "WEB":'
             },
-            predicate: () => Settings.nativeTitleBar,
+            predicate: () => !IS_VESKTOP && !IS_EQUIBOP && Settings.nativeTitleBar,
         },
         {
             find: '"refresh-title-bar-small"',
@@ -94,7 +94,7 @@ export default definePlugin({
                     replace: "true"
                 }
             ],
-            predicate: () => Settings.nativeTitleBar,
+            predicate: () => !IS_VESKTOP && !IS_EQUIBOP && Settings.nativeTitleBar,
         },
         // gif-picker context menu doesnt get full context so give it
         {
