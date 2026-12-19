@@ -119,6 +119,8 @@ export const CspPolicies: PolicyMap = {
     "file.coffee": ImageSrc,
     "backend.aliucord.com": ImageSrc,
     "sysspa.alyxia.dev": ImageSrc,
+    "*.line-scdn.net": ImageSrc,
+    "discord.com": ImageSrc,
 };
 
 const findHeader = (headers: PolicyMap, headerName: Lowercase<string>) => {

@@ -48,7 +48,7 @@ export default definePlugin({
         // Threads
         {
             // This is the thread "spine" that shows in the left
-            find: "M0 15H2c0 1.6569",
+            find: ".userLimit>0,",
             replacement: [
                 {
                     match: /mentionsCount:\i.{0,50}?null/,

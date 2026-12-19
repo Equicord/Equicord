@@ -10,27 +10,7 @@
 }
 
 .vc-more-stickers-picker-container {
-    background-color: var(--background-base-low);
-    overflow: hidden;
-    border-radius: 4px;
     width: 100%;
-}
-
-.vc-more-stickers-picker-container > div:first-child {
-    display: flex;
-    flex: 1 1 auto;
-    flex-flow: wrap;
-    padding: 1px 0 1px 1px;
-    overflow: hidden;
-}
-
-.vc-more-stickers-picker-search-box {
-    height: 30px;
-    line-height: 32px;
-    font-size: 16px;
-    flex: 1;
-    min-width: 48px;
-    margin: 1px;
 }
 
 .vc-more-stickers-picker-search-icon {
@@ -250,6 +230,8 @@
     -ms-flex-pack: center;
     justify-content: center;
     width: 100%;
+    border-radius: 4px;
+    object-fit: cover;
 }
 
 .vc-more-stickers-picker-content-header-header-label {

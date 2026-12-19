@@ -28,7 +28,7 @@ export default definePlugin({
         {
             find: ".MUTUAL_GUILDS})),",
             replacement: {
-                match: /(\i)\.push\(\{text.{0,50}\.WIDGETS\}\),\1\.push\(\{text.{0,50}\.ACTIVITY\}\),/,
+                match: /(\i)\.push\(\{text.{0,50}\.WIDGETS.{0,25}\}\),\1\.push\(\{text.{0,50}\.ACTIVITY\}\),/,
                 replace: '$&$1.push({text:"Song Spotlight",section:"SONG_SPOTLIGHT"}),',
             },
         },

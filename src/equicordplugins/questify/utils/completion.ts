@@ -96,7 +96,7 @@ const sendHeartbeat = findByCodeLazy(".QUESTS_HEARTBEAT(") as (options: {
     terminal?: boolean;
     executableFingerprint?: unknown;
 }) => Promise<void>;
-const getApplicationProxyTicket = findByCodeLazy(".expiresAt>", ".ticket;") as (applicationId: string, channelId?: string) => Promise<{ prefetched: boolean, ticket: string; }>;
+const getApplicationProxyTicket = findByCodeLazy(".DEMO)", "ticket:") as (applicationId: string, channelId?: string) => Promise<{ prefetched: boolean, ticket: string; }>;
 export const enrollInQuestNative = findByCodeLazy('type:"QUESTS_ENROLL_BEGIN",') as (questId: string, options: QuestEnrollmentMetadata) => Promise<QuestEnrollResult>;
 const sortQuestsNative = findByCodeLazy("sortMethod:", "isRenewableEndDateSortEnabled") as (quests: Quest[], options: { sortMethod: string; filters: unknown[]; }) => Quest[];
 const getQuestOrbQuantity = findByCodeLazy("premiumOrbQuantity??", "orbQuantity") as (
@@ -394,8 +394,6 @@ function getQuestAutoCompleteKind(task: QuestTask): AutoCompleteQuestKind | null
         case QuestTaskType.WATCH_VIDEO_ON_MOBILE:
             return "watch";
         case QuestTaskType.PLAY_ON_DESKTOP:
-        case QuestTaskType.PLAY_ON_XBOX:
-        case QuestTaskType.PLAY_ON_PLAYSTATION:
         case QuestTaskType.PLAY_ACTIVITY:
             return "play";
         case QuestTaskType.ACHIEVEMENT_IN_ACTIVITY:

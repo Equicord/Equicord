@@ -1206,10 +1206,6 @@ export const EquicordDevs = Object.freeze({
         name: "busyboxkitty",
         id: 1312185484159483948n
     },
-    BioTomateDE: {
-        name: "BioTomateDE",
-        id: 553499669226061844n
-    },
     korzi: {
         name: "korzi",
         id: 740966310875365416n
