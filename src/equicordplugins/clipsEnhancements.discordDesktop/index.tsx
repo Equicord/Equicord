@@ -120,9 +120,10 @@ export default definePlugin({
         },
         {
             find: "Failed to load the clip share watermark",
+            predicate: () => settings.store.removeWatermark,
             replacement: {
-                match: /if\((\i&&!\i&&\i\.type===\i\.\i\.CLIP\)try\{)/,
-                replace: "if(!$self.settings.store.removeWatermark&&$1"
+                match: /\i&&!\i&&\i\.type===\i\.\i\.CLIP\)(?=.{0,50}"Failed to load the clip share watermark; aborting export")/,
+                replace: "false&&$&"
             }
         },
     ],
