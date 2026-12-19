@@ -90,7 +90,7 @@ export default definePlugin({
         },
         // Threads
         {
-            find: "18V16H9v2H6Zm3",
+            find: ".userLimit>0,",
             replacement: {
                 match: /mentionsCount:\i.+?null(?<=channel:(\i).+?)/,
                 replace: "$&,$self.renderTrashIcon({channel:$1})"
