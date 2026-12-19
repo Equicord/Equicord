@@ -21,7 +21,7 @@ import { definePluginSettings } from "@api/Settings";
 import { ConfirmModal } from "@components/ConfirmModal";
 import { Paragraph } from "@components/Paragraph";
 import { ApngBlendOp, ApngDisposeOp, parseAPNG } from "@utils/apng";
-import { Devs } from "@utils/constants";
+import { Devs, EquicordDevs } from "@utils/constants";
 import { getCurrentGuild } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { parseUrl } from "@utils/misc";
@@ -135,6 +135,12 @@ const settings = definePluginSettings({
     },
     enableStreamQualityBypass: {
         description: "Allow streaming in nitro quality",
+        type: OptionType.BOOLEAN,
+        default: true,
+        restartNeeded: true
+    },
+    enableClipsBypass: {
+        description: "Allow using Clips without Nitro",
         type: OptionType.BOOLEAN,
         default: true,
         restartNeeded: true
@@ -305,10 +311,11 @@ function showCannotEmbedNotice() {
 
 export default definePlugin({
     name: "FakeNitro",
-    authors: [Devs.Arjix, Devs.D3SOX, Devs.Ven, Devs.fawn, Devs.captain, Devs.Nuckyz, Devs.AutumnVN, Devs.sadan],
+    authors: [Devs.Arjix, Devs.D3SOX, Devs.Ven, Devs.fawn, Devs.captain, Devs.Nuckyz, Devs.AutumnVN, Devs.sadan, EquicordDevs.Miguelki],
     description: "Allows you to send fake emojis/stickers, use nitro themes, and stream in nitro quality",
     tags: ["Emotes", "Appearance", "Customisation", "Chat"],
     dependencies: ["MessageEventsAPI"],
+    isModified: true,
 
     settings,
 
@@ -398,6 +405,15 @@ export default definePlugin({
             replacement: {
                 match: /\i\.available\?/,
                 replace: "true?"
+            }
+        },
+        // Remove the Nitro requirement to use Clips
+        {
+            find: '"clips_ignore_platform_requirement")}function',
+            predicate: () => settings.store.enableClipsBypass,
+            replacement: {
+                match: /(?<=function \i\(\i\)\{return )\i\.\i\.isPremiumAtLeast\(\i\?\.premiumType,\i\.PremiumTypes\.TIER_2\)/,
+                replace: "true"
             }
         },
         // Remove boost requirements to stream with high quality

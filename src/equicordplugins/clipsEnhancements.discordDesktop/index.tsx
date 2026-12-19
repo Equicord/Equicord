@@ -26,6 +26,35 @@ const settings = definePluginSettings({
             { label: "Never", value: "never" },
         ]
     },
+    forceAutoClips: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable automatic clips.",
+        default: true,
+        restartNeeded: true
+    },
+    forceAutoMontage: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable automatic clip montages.",
+        default: false,
+        restartNeeded: true
+    },
+    forceDistributedClips: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable linking POV clips from other voice channel members.",
+        default: false,
+        restartNeeded: true
+    },
+    forceMediaComments: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable timestamped comments on clips.",
+        default: false,
+        restartNeeded: true
+    },
+    removeWatermark: {
+        type: OptionType.BOOLEAN,
+        description: "Remove the Discord watermark from exported and shared clips.",
+        default: true
+    },
     clipsLink: {
         type: OptionType.COMPONENT,
         description: "",
@@ -45,12 +74,23 @@ const settings = definePluginSettings({
     },
 });
 
+function forceExperiment(name: string, setting: keyof typeof settings.store, config: string) {
+    return {
+        find: `-${name}",defaultConfig:`,
+        predicate: () => settings.store[setting] === true,
+        replacement: {
+            match: new RegExp(`(name:"\\d{4}-\\d{2}-${name}",defaultConfig:\\{[^}]*)\\}`),
+            replace: `$1,${config}}`
+        }
+    };
+}
+
 migratePluginSettings("ClipsEnhancements", "TimelessClips");
 export default definePlugin({
     name: "ClipsEnhancements",
     description: "Add more Clip FPS and duration options, custom clip length, RPC tagging and more",
     tags: ["Activity", "Media", "Utility"],
-    authors: [Devs.niko, Devs.Joona, EquicordDevs.keircn],
+    authors: [Devs.niko, Devs.Joona, EquicordDevs.keircn, EquicordDevs.Miguelki],
     settings,
     patches: [
         {
@@ -77,6 +117,17 @@ export default definePlugin({
                 }
             ]
         },
+        {
+            find: "Failed to load the clip share watermark",
+            replacement: {
+                match: /if\((\i&&!\i&&\i\.type===\i\.\i\.CLIP\)try\{)/,
+                replace: "if(!$self.settings.store.removeWatermark&&$1"
+            }
+        },
+        forceExperiment("autoclips", "forceAutoClips", "enabled:!0"),
+        forceExperiment("automontage", "forceAutoMontage", "enableAutomontage:!0"),
+        forceExperiment("distributed-clips", "forceDistributedClips", "enableDistributedClips:!0"),
+        forceExperiment("clips-media-comments", "forceMediaComments", "enableMediaComments:!0"),
     ],
 
     patchTimeslots(timeslots: { id: string; value: number; label: string; }[]) {
