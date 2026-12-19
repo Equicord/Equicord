@@ -19,6 +19,19 @@ import { getStickerPack, getStickerPackMetas } from "./stickers";
 import { StickerPack, StickerPackMeta } from "./types";
 import { cl, FFmpegStateContext, loadFFmpeg } from "./utils";
 
+interface PickerTabProps {
+    id?: string;
+    className?: string;
+    "aria-controls"?: string;
+    "aria-selected"?: boolean;
+    isActive?: boolean;
+    autoFocus?: boolean;
+    viewType?: string;
+    activeViewType?: string;
+    numTabsVisible?: number;
+    children?: React.ReactNode;
+}
+
 export const settings = definePluginSettings({
     promptToUpload: {
         type: OptionType.BOOLEAN,
@@ -66,8 +79,8 @@ export default definePlugin({
             find: "#{intl::EXPRESSION_PICKER_CATEGORIES_A11Y_LABEL}",
             replacement: [
                 {
-                    match: /(?<=(\i)\?(\(.{0,15}\))\((\i),\{.{0,150}(\i)===\i\.\i\.STICKER,.{0,150}children:(.{0,50}\.\i,children:.{0,50})\}\)\}\):null)/,
-                    replace: ',vcStickers=$1?$2($3,{id:"stickers+-picker-tab","aria-controls":"more-stickers-picker-tab-panel","aria-selected":$4==="stickers+",isActive:$4==="stickers+",autoFocus:true,viewType:"stickers+",children:$5+"+"})}):null'
+                    match: /(?<=(\i)=\i\?\(.{0,15}\)\(\i,\{.{0,150}(\i)===\i\.\i\.STICKER,.{0,200}?\}\):null)/g,
+                    replace: ",vcStickers=$self.makeStickersTab($1,$2)"
                 },
                 {
                     match: /children:\[\i,\i(?=.{0,150}\.SOUNDBOARD)/g,
@@ -80,6 +93,27 @@ export default definePlugin({
             ]
         },
     ],
+    makeStickersTab(originalTab: React.ReactElement<PickerTabProps> | null, activeTab: string) {
+        if (!originalTab) return null;
+
+        const { type: Tab, props: { children, ...restProps } } = originalTab;
+
+        return (
+            <Tab
+                {...restProps}
+                id="stickers+-picker-tab"
+                aria-controls="more-stickers-picker-tab-panel"
+                aria-selected={activeTab === "stickers+"}
+                isActive={activeTab === "stickers+"}
+                autoFocus={true}
+                viewType="stickers+"
+            >
+                <span style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>
+                    {children}+
+                </span>
+            </Tab>
+        );
+    },
     stickerButton: ErrorBoundary.wrap(({
         innerClassName,
         isActive,

@@ -8,12 +8,16 @@ import { PickerContent, PickerContentHeader, PickerContentRow, PickerContentRowG
 import { sendSticker } from "@equicordplugins/moreStickers.desktop/upload";
 import { clPicker, FFmpegStateContext } from "@equicordplugins/moreStickers.desktop/utils";
 import { debounce } from "@shared/debounce";
-import { Modal,openModal, React, TextInput } from "@webpack/common";
+import { findComponentByCodeLazy } from "@webpack";
+import { Modal, openModal, React } from "@webpack/common";
 import { JSX } from "react";
 
 import { CategoryImage, CategoryScroller, CategoryWrapper, StickerCategory } from "./categories";
-import { CancelIcon, CogIcon, IconContainer, RecentlyUsedIcon, SearchIcon } from "./icons";
+import { CogIcon, RecentlyUsedIcon } from "./icons";
 import { addRecentSticker, getRecentStickers, Header, Packs, RECENT_STICKERS_ID, RECENT_STICKERS_TITLE } from "./misc";
+
+const SearchBar = findComponentByCodeLazy('role:"searchbox"', "MagnifyingGlassIcon", "clearable:");
+const CategoryHeader = findComponentByCodeLazy("data-expression-section-heading-pinned", "ChevronSmallDownIcon");
 
 const debounceQueryChange = debounce((cb: Function, ...args: any) => cb(...args), 150);
 
@@ -161,20 +165,6 @@ function PickerContentRow({ rowIndex, grid1, grid2, grid3, channelId }: PickerCo
     );
 }
 
-function HeaderCollapseIcon({ isExpanded }: { isExpanded: boolean; }) {
-    return (
-        <svg
-            className={clPicker("content-header-collapse-icon")}
-            width={16} height={16} viewBox="0 0 24 24"
-            style={{
-                transform: `rotate(${isExpanded ? "0" : "-90deg"})`
-            }}
-        >
-            <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d="M16.59 8.59004L12 13.17L7.41 8.59004L6 10L12 16L18 10L16.59 8.59004Z"></path>
-        </svg>
-    );
-}
-
 export function PickerContentHeader({
     image,
     title,
@@ -183,65 +173,45 @@ export function PickerContentHeader({
     afterScroll = () => { },
     beforeScroll = () => { }
 }: PickerContentHeader) {
-
     const [isExpand, setIsExpand] = React.useState(true);
     const headerElem = React.useRef<HTMLDivElement>(null);
+
     React.useEffect(() => {
         if (isSelected && headerElem.current) {
             beforeScroll();
-
             headerElem.current.scrollIntoView({
                 behavior: "smooth",
                 block: "start",
             });
-
             afterScroll();
         }
     }, [isSelected]);
 
+    const icon = typeof image === "string" ? (
+        <img
+            alt={title}
+            src={image}
+            width={16}
+            height={16}
+            className={clPicker("content-header-guild-icon")}
+            loading="lazy"
+        />
+    ) : image;
+
     return (
-        <span>
-            <div className={clPicker("content-header-wrapper")}>
-                <div className={clPicker("content-header-header")} ref={headerElem}
-                    aria-expanded={isExpand}
-                    aria-label={`Category, ${title}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => {
-                        setIsExpand(e => !e);
-                    }}
-                >
-                    <div className={clPicker("content-header-header-icon")}>
-                        <div>
-                            {typeof image === "string" ? <svg
-                                className={clPicker("content-header-svg")}
-                                width={16} height={16} viewBox="0 0 16 16"
-                            >
-                                <foreignObject
-                                    x={0} y={0} width={16} height={16}
-                                    overflow="visible" mask="url(#svg-mask-squircle)"
-                                >
-                                    <img
-                                        alt={title}
-                                        src={image}
-                                        className={clPicker("content-header-guild-icon")}
-                                        loading="lazy"
-                                    ></img>
-                                </foreignObject>
-                            </svg>
-                                : image}
-                        </div>
-                    </div>
-                    <span
-                        className={clPicker("content-header-header-label")}
-                    >
-                        {title}
-                    </span>
-                    <HeaderCollapseIcon isExpanded={isExpand} />
-                </div>
-            </div>
+        <div ref={headerElem}>
+            <CategoryHeader
+                style={{ paddingLeft: 0 }}
+                aria-label={`Category, ${title}`}
+                icon={icon}
+                isCollapsed={!isExpand}
+                onClick={() => setIsExpand(e => !e)}
+            >
+                {title}
+            </CategoryHeader>
+
             {isExpand ? children : null}
-        </span>
+        </div>
     );
 }
 
@@ -427,7 +397,7 @@ export function PickerContent({ stickerPacks, selectedStickerPackId, setSelected
 }
 
 export const PickerHeader = ({ onQueryChange }: PickerHeaderProps) => {
-    const [query, setQuery] = React.useState<string | undefined>();
+    const [query, setQuery] = React.useState<string>("");
 
     const setQueryDebounced = (value: string, immediate = false) => {
         setQuery(value);
@@ -438,29 +408,15 @@ export const PickerHeader = ({ onQueryChange }: PickerHeaderProps) => {
     return (
         <Header>
             <div className={clPicker("container")}>
-                <div>
-                    <div className={clPicker("search-box")}>
-                        <TextInput
-                            style={{ height: "30px", border: "none" }}
-
-                            placeholder="Search stickers"
-                            autoFocus={true}
-                            value={query}
-
-                            onChange={(value: string) => setQueryDebounced(value)}
-                        />
-                    </div>
-                    <div className={clPicker("search-icon")}>
-                        <IconContainer>
-                            {
-                                (query && query.length > 0) ?
-                                    <CancelIcon className={clPicker("clear-icon")} width={20} height={20} onClick={() => setQueryDebounced("", true)} /> :
-                                    <SearchIcon width={20} height={20} color="var(--text-muted)" />
-                            }
-                        </IconContainer>
-                    </div>
-                </div>
+                <SearchBar
+                    autoFocus={true}
+                    query={query}
+                    placeholder="Find the perfect sticker"
+                    onChange={(value: string) => setQueryDebounced(value)}
+                    onClear={() => setQueryDebounced("", true)}
+                />
             </div>
         </Header>
+
     );
 };
