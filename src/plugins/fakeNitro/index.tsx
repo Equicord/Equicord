@@ -311,7 +311,7 @@ function showCannotEmbedNotice() {
 
 export default definePlugin({
     name: "FakeNitro",
-    authors: [Devs.Arjix, Devs.D3SOX, Devs.Ven, Devs.fawn, Devs.captain, Devs.Nuckyz, Devs.AutumnVN, Devs.sadan, EquicordDevs.Miguelki],
+    authors: [Devs.Arjix, Devs.D3SOX, Devs.Ven, Devs.fawn, Devs.captain, Devs.Nuckyz, Devs.AutumnVN, Devs.sadan],
     description: "Allows you to send fake emojis/stickers, use nitro themes, and stream in nitro quality",
     tags: ["Emotes", "Appearance", "Customisation", "Chat"],
     dependencies: ["MessageEventsAPI"],
@@ -409,10 +409,10 @@ export default definePlugin({
         },
         // Remove the Nitro requirement to use Clips
         {
-            find: '"clips_ignore_platform_requirement")}function',
+            find: '"clips_ignore_platform_requirement"));',
             predicate: () => settings.store.enableClipsBypass,
             replacement: {
-                match: /(?<=function \i\(\i\)\{return )\i\.\i\.isPremiumAtLeast\(\i\?\.premiumType,\i\.PremiumTypes\.TIER_2\)/,
+                match: /\i\.\i\.isPremiumAtLeast.{0,30}\.TIER_2\)/,
                 replace: "true"
             }
         },
