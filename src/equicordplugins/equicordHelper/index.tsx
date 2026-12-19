@@ -76,6 +76,7 @@ export default definePlugin({
         },
         {
             find: ".USE_OSX_NATIVE_TRAFFIC_LIGHTS",
+            noWarn: true,
             replacement: {
                 match: /case \i\.\i\.WINDOWS:/,
                 replace: 'case "WEB":'
@@ -84,6 +85,7 @@ export default definePlugin({
         },
         {
             find: '"refresh-title-bar-small"',
+            noWarn: true,
             replacement: [
                 {
                     match: /\i===\i\.\i\.WINDOWS/g,
