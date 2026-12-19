@@ -287,8 +287,10 @@ export default definePlugin({
         },
 
         // Windows Title Bar
+        // https://github.com/Equicord/Equicord/blob/978d331602cf39226a3598164afba46dcdda91bb/src/equicordplugins/equicordHelper/index.tsx#L78
         {
             find: ".USE_OSX_NATIVE_TRAFFIC_LIGHTS",
+            noWarn: true,
             predicate: () => hasExternalEquibopPatches && !isMac && !equibopSettings?.nativeTitleBar,
             replacement: [
                 {
@@ -298,8 +300,11 @@ export default definePlugin({
             ]
         },
         // Visual Refresh
+        // https://github.com/Equicord/Equicord/blob/978d331602cf39226a3598164afba46dcdda91bb/src/equicordplugins/equicordHelper/index.tsx#L86
+
         {
             find: '"refresh-title-bar-small"',
+            noWarn: true,
             predicate: () => hasExternalEquibopPatches && !isMac && !equibopSettings?.nativeTitleBar,
             replacement: [
                 {
@@ -333,7 +338,9 @@ export default definePlugin({
         },
         {
             // Video quality manager
+            // https://github.com/Equicord/Equicord/blob/978d331602cf39226a3598164afba46dcdda91bb/src/plugins/webScreenShare.browser/index.tsx#L336
             find: "getDefaultGoliveQuality(){",
+            noWarn: true,
             predicate: () => hasExternalEquibopPatches,
             replacement: {
                 // When viewers want a smaller resolution, Discord lowers the bitrate but keeps encoding at the full
@@ -354,7 +361,9 @@ export default definePlugin({
         },
         {
             // Stream context menu. The Stream Settings submenu is only shown in the native client
+            // https://github.com/Equicord/Equicord/blob/978d331602cf39226a3598164afba46dcdda91bb/src/plugins/webScreenShare.browser/index.tsx#L346
             find: '"stream-settings-audio-enable"',
+            noWarm: true,
             predicate: () => hasExternalEquibopPatches,
             replacement: {
                 match: /\i\.isPlatformEmbedded(?=\?\(0,\i\.jsx\)\(\i\.\i,\{id:"stream-settings")/,
