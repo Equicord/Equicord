@@ -21,7 +21,7 @@ import { definePluginSettings } from "@api/Settings";
 import { ConfirmModal } from "@components/ConfirmModal";
 import { Paragraph } from "@components/Paragraph";
 import { ApngBlendOp, ApngDisposeOp, parseAPNG } from "@utils/apng";
-import { Devs } from "@utils/constants";
+import { Devs, EquicordDevs } from "@utils/constants";
 import { getCurrentGuild } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { parseUrl } from "@utils/misc";
@@ -135,6 +135,12 @@ const settings = definePluginSettings({
     },
     enableStreamQualityBypass: {
         description: "Allow streaming in nitro quality",
+        type: OptionType.BOOLEAN,
+        default: true,
+        restartNeeded: true
+    },
+    enableClipsBypass: {
+        description: "Allow using Clips without Nitro",
         type: OptionType.BOOLEAN,
         default: true,
         restartNeeded: true
@@ -309,6 +315,7 @@ export default definePlugin({
     description: "Allows you to send fake emojis/stickers, use nitro themes, and stream in nitro quality",
     tags: ["Emotes", "Appearance", "Customisation", "Chat"],
     dependencies: ["MessageEventsAPI"],
+    isModified: true,
 
     settings,
 
@@ -398,6 +405,15 @@ export default definePlugin({
             replacement: {
                 match: /\i\.available\?/,
                 replace: "true?"
+            }
+        },
+        // Remove the Nitro requirement to use Clips
+        {
+            find: '"clips_ignore_platform_requirement"));',
+            predicate: () => settings.store.enableClipsBypass,
+            replacement: {
+                match: /\i\.\i\.isPremiumAtLeast.{0,30}\.TIER_2\)/,
+                replace: "true"
             }
         },
         // Remove boost requirements to stream with high quality

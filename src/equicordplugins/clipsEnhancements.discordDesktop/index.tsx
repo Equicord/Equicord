@@ -10,11 +10,19 @@ import { Devs, EquicordDevs } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
 import { Activity } from "@vencord/discord-types";
-import { PresenceStore, SettingsRouter, UserStore } from "@webpack/common";
+import { FluxDispatcher, PresenceStore, SettingsRouter, UserStore } from "@webpack/common";
 
 const extraTimeslots = [3, 4, 5, 6, 7, 10, 15, 20, 25, 30];
 const extraResolutions = [240, 360, 2160, 4320];
 const extraFramerates = [45, 90, 120, 144, 165, 240];
+
+function setExperimentOverride(experimentId: string, enabled: boolean) {
+    FluxDispatcher.dispatch({
+        type: "EXPERIMENT_OVERRIDE_BUCKET",
+        experimentId,
+        experimentBucket: enabled ? 1 : 0
+    });
+}
 
 const settings = definePluginSettings({
     richPresenceTagging: {
@@ -25,6 +33,39 @@ const settings = definePluginSettings({
             { label: "Only when beginning or end of activity name matches", value: "whenMatched", default: true },
             { label: "Never", value: "never" },
         ]
+    },
+    forceAutoClips: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable automatic clips.",
+        default: true,
+        restartNeeded: true,
+        onChange: value => setExperimentOverride("2026-09-autoclips", value)
+    },
+    forceAutoMontage: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable automatic clip montages.",
+        default: false,
+        restartNeeded: true,
+        onChange: value => setExperimentOverride("2026-08-automontage", value)
+    },
+    forceDistributedClips: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable linking POV clips from other voice channel members.",
+        default: false,
+        restartNeeded: true,
+        onChange: value => setExperimentOverride("2026-05-distributed-clips", value)
+    },
+    forceMediaComments: {
+        type: OptionType.BOOLEAN,
+        description: "Force enable timestamped comments on clips.",
+        default: false,
+        restartNeeded: true,
+        onChange: value => setExperimentOverride("2026-05-clips-media-comments", value)
+    },
+    removeWatermark: {
+        type: OptionType.BOOLEAN,
+        description: "Remove the Discord watermark from exported and shared clips.",
+        default: true
     },
     clipsLink: {
         type: OptionType.COMPONENT,
@@ -50,7 +91,7 @@ export default definePlugin({
     name: "ClipsEnhancements",
     description: "Add more Clip FPS and duration options, custom clip length, RPC tagging and more",
     tags: ["Activity", "Media", "Utility"],
-    authors: [Devs.niko, Devs.Joona, EquicordDevs.keircn],
+    authors: [Devs.niko, Devs.Joona, EquicordDevs.keircn, EquicordDevs.Miguelki],
     settings,
     patches: [
         {
@@ -77,7 +118,29 @@ export default definePlugin({
                 }
             ]
         },
+        {
+            find: "Failed to load the clip share watermark",
+            predicate: () => settings.store.removeWatermark,
+            replacement: {
+                match: /\i&&!\i&&\i\.type===\i\.\i\.CLIP\)(?=.{0,50}"Failed to load the clip share watermark; aborting export")/,
+                replace: "false&&$&"
+            }
+        },
     ],
+
+    start() {
+        setExperimentOverride("2026-09-autoclips", settings.store.forceAutoClips);
+        setExperimentOverride("2026-08-automontage", settings.store.forceAutoMontage);
+        setExperimentOverride("2026-05-distributed-clips", settings.store.forceDistributedClips);
+        setExperimentOverride("2026-05-clips-media-comments", settings.store.forceMediaComments);
+    },
+
+    stop() {
+        setExperimentOverride("2026-09-autoclips", false);
+        setExperimentOverride("2026-08-automontage", false);
+        setExperimentOverride("2026-05-distributed-clips", false);
+        setExperimentOverride("2026-05-clips-media-comments", false);
+    },
 
     patchTimeslots(timeslots: { id: string; value: number; label: string; }[]) {
         const newTimeslots = [...timeslots];
