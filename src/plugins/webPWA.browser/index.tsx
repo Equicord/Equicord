@@ -175,8 +175,7 @@ export default definePlugin({
             replacement: {
                 match: /\.isPlatformEmbedded(?=\?\i\.\i\.ALL)/g,
                 replace: "$&||true"
-            },
-            predicate: () => !IS_VESKTOP && !IS_EQUIBOP
+            }
         },
         // Vesktop/src/renderer/patches/keybindButton.tsx
         {

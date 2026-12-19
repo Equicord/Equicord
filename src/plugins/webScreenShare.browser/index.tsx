@@ -339,8 +339,7 @@ export default definePlugin({
                 // Lower the encode resolution too, like the native client does
                 match: /(getGoliveQuality\(\i,(\i)\)\{.+?return new \i\(\{encode:)this\.goliveMaxQuality\.encode/,
                 replace: "$1$self.scaleEncodeToSinkWants(this.goliveMaxQuality.encode,$2)"
-            },
-            predicate: () => !IS_VESKTOP && !IS_EQUIBOP
+            }
         },
         {
             // Discord shows the Stream Settings submenu only in the native client
@@ -348,8 +347,7 @@ export default definePlugin({
             replacement: {
                 match: /\i\.isPlatformEmbedded(?=\?\(0,\i\.jsx\)\(\i\.\i,\{id:"stream-settings")/,
                 replace: "true"
-            },
-            predicate: () => !IS_VESKTOP && !IS_EQUIBOP
+            }
         }
     ],
 
