@@ -464,7 +464,8 @@ export async function loadPresetAsPending(preset: ProfilePreset, guildId?: strin
                 text: preset.customStatus?.text ?? "",
                 expiresAtMs: expires > Date.now() ? String(expires) : "0",
                 emojiId: preset.customStatus?.emojiId ?? "0",
-                emojiName: preset.customStatus?.emojiName ?? ""
+                emojiName: preset.customStatus?.emojiName ?? "",
+                createdAtMs: String(Date.now())
             });
         }
     } catch (err) {
