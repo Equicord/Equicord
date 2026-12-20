@@ -21,7 +21,7 @@ import { definePluginSettings } from "@api/Settings";
 import { ConfirmModal } from "@components/ConfirmModal";
 import { Paragraph } from "@components/Paragraph";
 import { ApngBlendOp, ApngDisposeOp, parseAPNG } from "@utils/apng";
-import { Devs, EquicordDevs } from "@utils/constants";
+import { Devs } from "@utils/constants";
 import { getCurrentGuild } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import { parseUrl } from "@utils/misc";
