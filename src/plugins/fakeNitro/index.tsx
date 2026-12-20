@@ -539,7 +539,7 @@ export default definePlugin({
         },
         // Separate patch for allowing using custom app icons
         {
-            find: "getCurrentDesktopIcon(),",
+            find: ".canKeepDesktopIconWithoutPremium(",
             replacement: {
                 match: /\i\.\i\.isPremium\(\i\.\i\.getCurrentUser\(\)\)/,
                 replace: "true"

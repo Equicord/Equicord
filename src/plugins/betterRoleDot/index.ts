@@ -53,17 +53,6 @@ export default definePlugin({
             },
         },
         {
-            find: '"dot"===',
-            all: true,
-            noWarn: true,
-            predicate: () => settings.store.bothStyles,
-            replacement: {
-                match: /"(?:username|dot)"===\i(?!\.\i)/g,
-                replace: "true",
-            },
-        },
-
-        {
             find: "#{intl::ADD_ROLE_A11Y_LABEL}",
             all: true,
             predicate: () => settings.store.copyRoleColorInProfilePopout && !settings.store.bothStyles,
@@ -74,14 +63,22 @@ export default definePlugin({
             }
         },
         {
-            find: ".roleVerifiedIcon",
-            all: true,
+            find: '"Unexpected null width"',
             predicate: () => settings.store.copyRoleColorInProfilePopout && !settings.store.bothStyles,
-            noWarn: true,
             replacement: {
                 match: /"dot"===\i/,
                 replace: "true"
             }
+        },
+        {
+            find: '"dot"===',
+            all: true,
+            noWarn: true,
+            predicate: () => settings.store.bothStyles,
+            replacement: {
+                match: /"(?:username|dot)"===\i(?!\.\i)/g,
+                replace: "true",
+            },
         }
     ],
 

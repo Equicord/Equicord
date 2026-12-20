@@ -57,8 +57,8 @@ export default definePlugin({
                     replace: "$self.ProfileEditorSection=$1;$&"
                 },
                 {
-                    match: /(?<=avatarDecorationErrorMessage:\i\}\),)/,
-                    replace: "$self.DecorProfileEditorSection(),"
+                    match: /avatarDecorationErrorMessage:\i\}\),/,
+                    replace: "$&$self.DecorProfileEditorSection(),"
                 }
             ]
         },
