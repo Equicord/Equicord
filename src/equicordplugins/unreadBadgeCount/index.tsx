@@ -37,7 +37,7 @@ export default definePlugin({
     patches: [
         // Kanged from typingindicators
         {
-            find: "UNREAD_IMPORTANT:",
+            find: "CHANNEL(void 0===",
             replacement: [
                 {
                     match: /\.Children\.count.+?:null(?<=,channel:\i.+?)/,
@@ -48,7 +48,7 @@ export default definePlugin({
         // Threads
         {
             // This is the thread "spine" that shows in the left
-            find: ".userLimit>0,",
+            find: "collapsedMax:6,voiceStates:",
             replacement: [
                 {
                     match: /mentionsCount:\i.{0,50}?null/,

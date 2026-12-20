@@ -82,7 +82,7 @@ export default definePlugin({
         // TY TypingIndicator
         // Normal Channels
         {
-            find: "UNREAD_IMPORTANT:",
+            find: "CHANNEL(void 0===",
             replacement: {
                 match: /\.Children\.count.+?:null(?<=,channel:(\i).+?)/,
                 replace: "$&,$self.renderTrashIcon({channel:$1})"
@@ -90,7 +90,7 @@ export default definePlugin({
         },
         // Threads
         {
-            find: ".userLimit>0,",
+            find: "collapsedMax:6,voiceStates:",
             replacement: {
                 match: /mentionsCount:\i.+?null(?<=channel:(\i).+?)/,
                 replace: "$&,$self.renderTrashIcon({channel:$1})"
