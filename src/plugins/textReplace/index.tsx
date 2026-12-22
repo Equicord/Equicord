@@ -42,7 +42,7 @@ interface Rule {
     find: string;
     replace: string;
     onlyIfIncludes: string;
-    onlyIfNotIncludes: string;
+    onlyIfNotIncludes?: string;
     scope: string;
     id: string;
 }
@@ -217,12 +217,13 @@ function matchesRuleSearch(rule: Rule, query: string) {
     if (!query) return true;
 
     const normalizedQuery = query.trim().toLowerCase();
-    return [rule.name ?? "", rule.find, rule.replace, rule.onlyIfIncludes, rule.onlyIfNotIncludes]
+    return [rule.name ?? "", rule.find, rule.replace, rule.onlyIfIncludes, rule.onlyIfNotIncludes ?? ""]
         .some(value => value.toLowerCase().includes(normalizedQuery));
 }
 
 function normalizeRule(rule: Rule) {
     rule.name ??= "";
+    rule.onlyIfNotIncludes ??= "";
     rule.scope ??= "myMessages";
     rule.id ??= crypto.randomUUID();
 }
@@ -354,7 +355,7 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
                                         <TextRow
                                             label="Only if not includes"
                                             description="Optionally, only apply this rule if the message does not include this text."
-                                            value={rule.onlyIfNotIncludes}
+                                            value={rule.onlyIfNotIncludes ?? ""}
                                             onChange={e => onChange(e, index, "onlyIfNotIncludes")}
                                         />
                                     </div>
