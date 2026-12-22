@@ -259,8 +259,10 @@ function createDiffSegment(part: DiffPart, message: Message, key: React.Key, hig
         channelId: message.channel_id,
         messageId: message.id,
         allowLinks: true,
-        allowHeading: true,
-        allowList: true,
+        allowHeading: false,
+        allowList: false,
+        allowSubtext: false,
+        inQuote: true,
         allowEmojiLinks: true,
         viewingChannelId: SelectedChannelStore.getChannelId(),
     });
@@ -301,10 +303,14 @@ function buildViewSegments(diffParts: DiffPart[], view: "original" | "updated"):
     return segments;
 }
 
-const DIFF_BREAKING_MARKDOWN_RE = /`|~~|\|\||\*|_|\[[^\]]*\]\([^)]*\)|^\s*(?:#{1,3} |-# |>>> |> |[-*] |\d+\. )/m;
+const DIFF_BREAKING_NODES = new Set(["strong", "em", "u", "s", "spoiler", "inlineCode", "codeBlock", "blockQuote", "heading", "list", "subtext"]);
 
 function diffWouldBreakMarkdown(previous: string, current: string): boolean {
-    return DIFF_BREAKING_MARKDOWN_RE.test(previous) || DIFF_BREAKING_MARKDOWN_RE.test(current);
+    return [previous, current].some(content =>
+        Parser.parseToAST(content, true, { allowLinks: true, allowHeading: true, allowList: true }).some(node =>
+            DIFF_BREAKING_NODES.has(node.type) || node.type === "link" && node.content[0]?.content !== node.target
+        )
+    );
 }
 
 export function parseEditContent(content: string, message: Message, previousContent?: string) {
