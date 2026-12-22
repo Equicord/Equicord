@@ -113,34 +113,20 @@ async function globDir(dir) {
 }
 
 /**
- * @type {(dir: string, outDir: string) => Promise<Record<string, string>>}
+ * @type {(dir: string, outDir: string) => Promise<Record<string, Buffer>>}
  */
 async function loadDir(dir, outDir) {
     const files = await globDir(dir);
-    return Object.fromEntries(await Promise.all(files.map(async f => [join(outDir, relative(dir, f)), await readFile(f)])));
-}
-
-/** @type {(dir: string, outPath: string, label: string) => Promise<void>} */
-async function zipDir(dir, outPath, label) {
-    const files = await globDir(dir);
-    const entries = Object.fromEntries(
-        await Promise.all(
-            files.map(
-                async file => [
-                    relative(dir, file).replaceAll("\\", "/"),
-                    await readFile(file)
-                ]
-            )
-        )
-    );
-    await writeFile(outPath, zipSync(entries));
-    console.info(`Packed ${label} Extension written to ${outPath}`);
+    return Object.fromEntries(await Promise.all(files.map(async file => {
+        const path = join(outDir, relative(dir, file)).replaceAll("\\", "/");
+        return [path, await readFile(file)];
+    })));
 }
 
 /**
-  * @type {(target: string, files: string[]) => Promise<void>}
+ * @type {(target: string, archive: string, files: string[]) => Promise<void>}
  */
-async function buildExtension(target, files) {
+async function buildExtension(target, archive, files) {
     const entries = {
         "dist/Equicord.js": await readFile("dist/browser/extension.js"),
         "dist/Equicord.css": await readFile("dist/browser/extension.css"),
@@ -169,6 +155,9 @@ async function buildExtension(target, files) {
     }));
 
     console.info("Unpacked Extension written to dist/browser/" + target);
+
+    await writeFile(join("dist", archive), zipSync(entries));
+    console.info("Packed Extension written to dist/" + archive);
 }
 
 const appendCssRuntime = readFile("dist/Equicord.user.css", "utf-8").then(content => {
@@ -180,13 +169,8 @@ const appendCssRuntime = readFile("dist/Equicord.user.css", "utf-8").then(conten
 if (!process.argv.includes("--skip-extension")) {
     await Promise.all([
         appendCssRuntime,
-        buildExtension("chromium-unpacked", ["modifyResponseHeaders.json", "content.js", "manifest.json", "icons/icon-256.png", "icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-128.png", "service-worker.js"]),
-        buildExtension("firefox-unpacked", ["background.js", "content.js", "manifestv2.json", "icons/icon-256.png", "icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-128.png"]),
-    ]);
-
-    await Promise.all([
-        zipDir("dist/browser/chromium-unpacked", "dist/extension-chrome.zip", "Chromium"),
-        zipDir("dist/browser/firefox-unpacked", "dist/extension-firefox.zip", "Firefox")
+        buildExtension("chromium-unpacked", "extension-chrome.zip", ["modifyResponseHeaders.json", "content.js", "manifest.json", "icons/icon-256.png", "icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-128.png", "service-worker.js"]),
+        buildExtension("firefox-unpacked", "extension-firefox.zip", ["background.js", "content.js", "manifestv2.json", "icons/icon-256.png", "icons/icon-16.png", "icons/icon-32.png", "icons/icon-48.png", "icons/icon-128.png"]),
     ]);
 } else {
     await appendCssRuntime;
