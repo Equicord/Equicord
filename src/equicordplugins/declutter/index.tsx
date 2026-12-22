@@ -375,8 +375,8 @@ export default definePlugin({
             // ? Another button tooltips
             find: "#{intl::USER_SETTINGS_WITH_BUILD_OVERRIDE}",
             replacement: {
-                match: /tooltipText:\i,tooltipPositionKey/,
-                replace: "tooltipText:void 0,tooltipPositionKey",
+                match: /tooltipText:\i\?\i:\i(?=,tooltipShouldShow:)/,
+                replace: "tooltipText:void 0",
             },
             predicate: () => settings.store.removeButtonTooltips,
         },
