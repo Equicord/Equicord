@@ -6,10 +6,10 @@
 
 import { Flex } from "@components/Flex";
 import { Text } from "@components/Text";
+import { LANGUAGES } from "@equicordplugins/voiceMessageTranscriber.desktop/utils/languages";
 import { RenderModalProps } from "@vencord/discord-types";
 import { Modal, openModal, SearchableSelect, useState } from "@webpack/common";
 
-import { LANGUAGES } from "../utils/languages";
 import { TranscriptionModal } from "./TranscriptionModal";
 
 type RadioGroup = React.ComponentType<{ options: { name: string; value: string; }[]; value: string; onChange: (v: string) => void; }>;

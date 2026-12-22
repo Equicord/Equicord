@@ -14,9 +14,10 @@ import { getSettings, saveSettings } from "./settings";
 export * from "./export";
 export * from "./import";
 
-import { blockedExts } from "../list";
-import { LoggedAttachment } from "../types";
-import { DEFAULT_ATTACHMENT_FILE_EXTENSIONS } from "../utils/constants";
+import { blockedExts } from "@equicordplugins/messageLoggerEnhanced/list";
+import { LoggedAttachment } from "@equicordplugins/messageLoggerEnhanced/types";
+import { DEFAULT_ATTACHMENT_FILE_EXTENSIONS } from "@equicordplugins/messageLoggerEnhanced/utils/constants";
+
 import { ensureDirectoryExists, getAttachmentIdFromFilename, sleep } from "./utils";
 
 export { getSettings };

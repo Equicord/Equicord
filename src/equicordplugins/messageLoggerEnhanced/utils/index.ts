@@ -17,10 +17,10 @@
 */
 
 import { Settings } from "@api/Settings";
+import { settings } from "@equicordplugins/messageLoggerEnhanced/index";
+import { LoggedMessageJSON } from "@equicordplugins/messageLoggerEnhanced/types";
 import { ChannelStore, SelectedChannelStore, UserGuildSettingsStore, UserStore } from "@webpack/common";
 
-import { settings } from "../index";
-import { LoggedMessageJSON } from "../types";
 import { findLastIndex, getGuildIdByChannel } from "./misc";
 
 export * from "./cleanUp";

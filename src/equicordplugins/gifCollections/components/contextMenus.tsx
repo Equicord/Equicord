@@ -6,15 +6,15 @@
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { FolderIcon, InfoIcon, LinkIcon, PencilIcon, PlusIcon, RemixIcon, TrashIcon } from "@components/Icons";
+import { settings } from "@equicordplugins/gifCollections/settings";
+import { Gif } from "@equicordplugins/gifCollections/types";
+import { addToCollection, cache_collections, deleteCollection, getGifById, getItemCollectionNameFromId, removeFromCollection } from "@equicordplugins/gifCollections/utils/collectionManager";
+import { getGif } from "@equicordplugins/gifCollections/utils/getGif";
+import { stripPrefix } from "@equicordplugins/gifCollections/utils/misc";
+import { uuidv4 } from "@equicordplugins/gifCollections/utils/uuidv4";
 import { copyToClipboard } from "@utils/clipboard";
 import { Alerts, FluxDispatcher, Menu, showToast } from "@webpack/common";
 
-import { settings } from "../settings";
-import { Gif } from "../types";
-import { addToCollection, cache_collections, deleteCollection, getGifById, getItemCollectionNameFromId, removeFromCollection } from "../utils/collectionManager";
-import { getGif } from "../utils/getGif";
-import { stripPrefix } from "../utils/misc";
-import { uuidv4 } from "../utils/uuidv4";
 import { openCollectionInfoModal, openCreateCollectionModal, openGifInfoModal, openMoveToCollectionModal, openRenameCollectionModal } from "./modals";
 
 function dispatchRefresh(collectionName: string) {

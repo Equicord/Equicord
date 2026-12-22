@@ -4,15 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { getQuestifySettings, useQuestifySettings } from "@equicordplugins/questify/settings/access";
+import { resetDangerousSettings } from "@equicordplugins/questify/settings/dangerous";
+import { autoCompleteQuestTaskTypes, isAutoCompleteCompatible, type QuestCombinationKey } from "@equicordplugins/questify/settings/def";
+import { validateIgnoredQuests } from "@equicordplugins/questify/settings/ignoredQuests";
+import { flushPendingAutoCompleteStagger } from "@equicordplugins/questify/utils/completion";
+import { Alerts, q } from "@equicordplugins/questify/utils/ui";
 import { useCallback, useMemo } from "@webpack/common";
 import type { JSX } from "react";
 
-import { getQuestifySettings, useQuestifySettings } from "../settings/access";
-import { resetDangerousSettings } from "../settings/dangerous";
-import { autoCompleteQuestTaskTypes, isAutoCompleteCompatible, type QuestCombinationKey } from "../settings/def";
-import { validateIgnoredQuests } from "../settings/ignoredQuests";
-import { flushPendingAutoCompleteStagger } from "../utils/completion";
-import { Alerts, q } from "../utils/ui";
 import { useQuestCombinationSelectProps } from "./questCombinationSelect";
 import { ManaButton, type ManaSelectOption, SettingsCard, SettingsComboSelect, SettingsDescription, SettingsHeader, SettingsNotice, SettingsParagraph, SettingsSelect, SettingsSubheader, SettingsSubtleSwitch } from "./shared";
 

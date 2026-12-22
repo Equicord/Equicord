@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { deletePreset, movePreset, renamePreset, updatePresetFromCurrent } from "@equicordplugins/profileSets/utils/actions";
+import { PresetSection, type ProfilePresetEx } from "@equicordplugins/profileSets/utils/storage";
 import { classes } from "@utils/misc";
 import { ContextMenuApi, IconUtils, Menu, React, TextInput, UserStore } from "@webpack/common";
 
 import { cl } from "..";
-import { deletePreset, movePreset, renamePreset, updatePresetFromCurrent } from "../utils/actions";
-import { PresetSection, type ProfilePresetEx } from "../utils/storage";
 
 interface PresetListProps {
     presets: ProfilePresetEx[];

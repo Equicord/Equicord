@@ -7,14 +7,13 @@
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { Text } from "@components/Text";
+import { settings } from "@equicordplugins/voiceMessageTranscriber.desktop/settings";
+import { decodeAudio, fetchVoiceMessage } from "@equicordplugins/voiceMessageTranscriber.desktop/utils/audio";
+import { cl, formatTranscript } from "@equicordplugins/voiceMessageTranscriber.desktop/utils/misc";
+import { TranscriptionJob, TranscriptionResult } from "@equicordplugins/voiceMessageTranscriber.desktop/utils/worker";
 import { copyToClipboard } from "@utils/clipboard";
 import { RenderModalProps } from "@vencord/discord-types";
 import { Modal, useEffect, useRef, useState } from "@webpack/common";
-
-import { settings } from "../settings";
-import { decodeAudio, fetchVoiceMessage } from "../utils/audio";
-import { cl, formatTranscript } from "../utils/misc";
-import { TranscriptionJob, TranscriptionResult } from "../utils/worker";
 
 export function TranscriptionModal(props: { modalProps: RenderModalProps, src: string, options: { language: string, task: string; }; }) {
     const { modalProps, src, options } = props;

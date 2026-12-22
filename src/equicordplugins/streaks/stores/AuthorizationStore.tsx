@@ -5,11 +5,11 @@
  */
 
 import * as DataStore from "@api/DataStore";
+import { AUTHORIZE_URL, CLIENT_ID } from "@equicordplugins/streaks/constants";
 import { proxyLazy } from "@utils/lazy";
 import { Logger } from "@utils/Logger";
 import { OAuth2AuthorizeModal, openModal, RestAPI, showToast, UserStore, zustandCreate, zustandPersist } from "@webpack/common";
 
-import { AUTHORIZE_URL, CLIENT_ID } from "../constants";
 import { useStreaksStore } from "./StreaksStore";
 
 interface AuthorizationState {

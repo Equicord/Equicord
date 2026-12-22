@@ -5,9 +5,9 @@
  */
 
 import { HeaderBarButton } from "@api/HeaderBar";
+import { cl } from "@equicordplugins/voiceChannelLog/utils";
 import { ChannelStore, SelectedChannelStore, useStateFromStores } from "@webpack/common";
 
-import { cl } from "../utils";
 import { openVoiceChannelLog } from "./VoiceChannelLogModal";
 
 function LogIcon({ height = 24, width = 24 }: { height?: number; width?: number; }) {

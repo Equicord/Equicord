@@ -4,12 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { settings } from "@equicordplugins/richPresence/settings";
 import { Logger } from "@utils/Logger";
 import { formatDurationMs } from "@utils/text";
 import { Activity } from "@vencord/discord-types";
 import { ApplicationAssetUtils, FluxDispatcher, showToast } from "@webpack/common";
-
-import { settings } from "../settings";
 
 const APPLICATION_ID = "1571314810077843628";
 const SOCKET_ID = "RichPresence_Plex";

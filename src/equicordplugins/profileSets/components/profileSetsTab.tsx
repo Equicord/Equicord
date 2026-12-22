@@ -7,10 +7,10 @@
 import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
 import { SettingsTab, wrapTab } from "@components/settings";
+import { cl } from "@equicordplugins/profileSets/index";
+import { PresetSection } from "@equicordplugins/profileSets/utils/storage";
 import { GuildStore, React, SearchableSelect, SelectedGuildStore, useStateFromStores } from "@webpack/common";
 
-import { cl } from "../index";
-import { PresetSection } from "../utils/storage";
 import { PresetManager } from "./presetManager";
 
 function ProfileSetsTab() {

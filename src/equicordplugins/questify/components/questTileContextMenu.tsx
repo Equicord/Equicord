@@ -4,16 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { addIgnoredQuest, questIsIgnored, removeIgnoredQuest } from "@equicordplugins/questify/settings/ignoredQuests";
+import { rerenderQuests } from "@equicordplugins/questify/settings/rerender";
+import { canAutoCompleteQuest, enrollAndLaunchQuestActivity, enrollAndStartQuestAutoComplete, ensureQuestEnrolled, getQuestActivityApplicationId, getQuestAutoCompleteEntry, isQuestEnrollmentCompatible, stopQuestAutoComplete } from "@equicordplugins/questify/utils/completion";
+import { getQuestStatus, QuestStatus, refreshQuest } from "@equicordplugins/questify/utils/questState";
+import { q } from "@equicordplugins/questify/utils/ui";
 import { copyToClipboard } from "@utils/clipboard";
 import type { Quest } from "@vencord/discord-types";
 import { Menu } from "@webpack/common";
 import type { ReactNode } from "react";
-
-import { addIgnoredQuest, questIsIgnored, removeIgnoredQuest } from "../settings/ignoredQuests";
-import { rerenderQuests } from "../settings/rerender";
-import { canAutoCompleteQuest, enrollAndLaunchQuestActivity, enrollAndStartQuestAutoComplete, ensureQuestEnrolled, getQuestActivityApplicationId, getQuestAutoCompleteEntry, isQuestEnrollmentCompatible, stopQuestAutoComplete } from "../utils/completion";
-import { getQuestStatus, QuestStatus, refreshQuest } from "../utils/questState";
-import { q } from "../utils/ui";
 
 export function QuestTileContextMenu(
     children: ReactNode[],

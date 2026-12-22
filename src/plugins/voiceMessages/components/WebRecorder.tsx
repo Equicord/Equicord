@@ -17,12 +17,12 @@
 */
 
 import { Button } from "@components/Button";
+import { webmToOgg } from "@plugins/voiceMessages/webmToOgg";
 import { Logger } from "@utils/Logger";
 import { useFluxSubscription } from "@utils/react";
 import { MediaEngineStore, useRef, useState } from "@webpack/common";
 
 import { settings, type VoiceRecorder } from "..";
-import { webmToOgg } from "../webmToOgg";
 
 const OGG_OPUS = "audio/ogg; codecs=opus";
 

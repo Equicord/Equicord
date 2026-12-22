@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { allQuestRewardTypes, getQuestCombinationKey, getTaskFirstCombinationKey, parseQuestCombinationKey, type QuestCombinationKey, questRewardTypeLabels, questTaskTypeLabels } from "@equicordplugins/questify/settings/def";
 import type { QuestRewardType, QuestTaskType } from "@vencord/discord-types/enums";
 import { useCallback, useMemo } from "@webpack/common";
 
-import { allQuestRewardTypes, getQuestCombinationKey, getTaskFirstCombinationKey, parseQuestCombinationKey, type QuestCombinationKey, questRewardTypeLabels, questTaskTypeLabels } from "../settings/def";
 import type { ManaComboSelectOption, ManaComboSelectProps } from "./shared";
 
 interface CombinationOption extends ManaComboSelectOption {

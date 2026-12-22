@@ -6,6 +6,8 @@
 
 import { playAudio } from "@api/AudioPlayer";
 import { showNotification } from "@api/Notifications";
+import { getQuestifySettings } from "@equicordplugins/questify/settings/access";
+import { getIgnoredQuestIDs } from "@equicordplugins/questify/settings/ignoredQuests";
 import { sleep } from "@utils/misc";
 import type { PluginNative } from "@utils/types";
 import type { Quest } from "@vencord/discord-types";
@@ -13,8 +15,6 @@ import { findByCodeLazy } from "@webpack";
 import { QuestStore, RestAPI } from "@webpack/common";
 import { NavigationRouter } from "@webpack/common/utils";
 
-import { getQuestifySettings } from "../settings/access";
-import { getIgnoredQuestIDs } from "../settings/ignoredQuests";
 import { getNewQuests, isQuestNotificationPrevented, normalizeQuestName } from "./filtering";
 import { QL } from "./logging";
 import { isQuestHidden } from "./questState";

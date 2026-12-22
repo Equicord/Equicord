@@ -5,10 +5,10 @@
  */
 
 import { DataStore } from "@api/index";
+import { settings } from "@equicordplugins/gifCollections/settings";
+import { Collection, Gif } from "@equicordplugins/gifCollections/types";
 import { showToast } from "@webpack/common";
 
-import { settings } from "../settings";
-import { Collection, Gif } from "../types";
 import { getFormat } from "./getFormat";
 import { logger } from "./misc";
 

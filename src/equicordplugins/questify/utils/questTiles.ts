@@ -4,17 +4,17 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { getQuestifySettings, useQuestifySettings } from "@equicordplugins/questify/settings/access";
+import { defaultClaimedSubsort, defaultExpiredSubsort, defaultIgnoredSubsort, defaultQuestOrder, defaultUnclaimedSubsort, type QuestOrderStatus, type QuestSubsort, type QuestTileColorSetting, type QuestTileGradient } from "@equicordplugins/questify/settings/def";
+import { getIgnoredQuestIDs } from "@equicordplugins/questify/settings/ignoredQuests";
+import { useQuestRerender } from "@equicordplugins/questify/settings/rerender";
+import { markInjectedDesktopVideoTask } from "@equicordplugins/questify/state";
 import { getIntlMessage } from "@utils/discord";
 import type { Quest, QuestTaskWatchVideo, QuestTaskWatchVideoOnMobile } from "@vencord/discord-types";
 import { QuestTaskType } from "@vencord/discord-types/enums";
 import { LocaleStore, QuestStore, useMemo, useState, useStateFromStores } from "@webpack/common";
 import type { ReactNode } from "react";
 
-import { getQuestifySettings, useQuestifySettings } from "../settings/access";
-import { defaultClaimedSubsort, defaultExpiredSubsort, defaultIgnoredSubsort, defaultQuestOrder, defaultUnclaimedSubsort, type QuestOrderStatus, type QuestSubsort, type QuestTileColorSetting, type QuestTileGradient } from "../settings/def";
-import { getIgnoredQuestIDs } from "../settings/ignoredQuests";
-import { useQuestRerender } from "../settings/rerender";
-import { markInjectedDesktopVideoTask } from "../state";
 import { hasEnabledAutoCompleteTaskType, questTaskMatchesAutoCompleteCombinations } from "./filtering";
 import { getQuestStatus, isQuestHidden, QuestStatus } from "./questState";
 import { adjustRGB, decimalToRGB, isDarkish, q, type RGB } from "./ui";

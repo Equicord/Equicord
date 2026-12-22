@@ -4,12 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { settings } from "@equicordplugins/richPresence/settings";
+import { BanchoStatusEnum, GameState, Modes, TosuApi } from "@equicordplugins/richPresence/types/tosu";
 import { Activity } from "@vencord/discord-types";
 import { ActivityType } from "@vencord/discord-types/enums";
 import { ApplicationAssetUtils, FluxDispatcher } from "@webpack/common";
-
-import { settings } from "../settings";
-import { BanchoStatusEnum, GameState, Modes, TosuApi } from "../types/tosu";
 
 const OSU_APP_ID = "367827983903490050";
 const OSU_STARDARD_SMALL_IMAGE = "373370493127884800";

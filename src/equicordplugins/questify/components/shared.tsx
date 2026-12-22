@@ -4,17 +4,16 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import "../settings.css";
+import "@equicordplugins/questify/settings.css";
 
 import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
+import { collectSettingsSearchTerms, getSettingsSearchMatchScore, registerSettingsSearchTerms, SettingsSearchPriority, useSettingsSearchQuery } from "@equicordplugins/questify/settings/search";
+import { q } from "@equicordplugins/questify/utils/ui";
 import { findComponentByCodeLazy } from "@webpack";
 import { ColorPicker, React, Slider, TextInput } from "@webpack/common";
 import type { ComponentProps, ComponentType, JSX, ReactElement, ReactNode } from "react";
-
-import { collectSettingsSearchTerms, getSettingsSearchMatchScore, registerSettingsSearchTerms, SettingsSearchPriority, useSettingsSearchQuery } from "../settings/search";
-import { q } from "../utils/ui";
 
 const searchComponentPriorities = new Map<ReactElement["type"], SettingsSearchPriority>([
     [SettingsHeader, SettingsSearchPriority.Title],

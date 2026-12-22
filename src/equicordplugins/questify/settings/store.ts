@@ -6,15 +6,15 @@
 
 import { definePluginSettings, PlainSettings, SettingsStore } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { QuestButtonSetting } from "@equicordplugins/questify/components/questButtonSettings";
+import { QuestFeaturesSetting } from "@equicordplugins/questify/components/questFeaturesSetting";
+import { QuestNotificationsSetting } from "@equicordplugins/questify/components/questNotificationsSetting";
+import { QuestRelevancySetting } from "@equicordplugins/questify/components/questRelevancySetting";
+import { QuestTilesSetting } from "@equicordplugins/questify/components/questTilesSetting";
+import { ReorderQuestsSetting } from "@equicordplugins/questify/components/reorderQuestsSetting";
+import { SettingsSearch } from "@equicordplugins/questify/components/settingsSearch";
 import { OptionType } from "@utils/types";
 
-import { QuestButtonSetting } from "../components/questButtonSettings";
-import { QuestFeaturesSetting } from "../components/questFeaturesSetting";
-import { QuestNotificationsSetting } from "../components/questNotificationsSetting";
-import { QuestRelevancySetting } from "../components/questRelevancySetting";
-import { QuestTilesSetting } from "../components/questTilesSetting";
-import { ReorderQuestsSetting } from "../components/reorderQuestsSetting";
-import { SettingsSearch } from "../components/settingsSearch";
 import { allQuestRewardTypes, allQuestTaskTypes, autoCompleteQuestTaskTypes, defaultAcknowledgedNotices, defaultAllowChangingDangerousSettings, defaultAutoCompleteQuestCombinations, defaultAutoCompleteQuests, defaultAutoCompleteQuestsSimultaneously, defaultAutoEnrollQuests, defaultClaimedSubsort, defaultCompleteVideoQuestsQuicker, defaultDisableAccountPanelPromo, defaultDisableAccountPanelQuestProgress, defaultDisableFriendsListPromo, defaultDisableMembersListPromo, defaultDisableOrbsAndQuestsBadges, defaultDisableQuestsEverything, defaultDisableSponsoredBanner, defaultExpiredSubsort, defaultHiddenQuestCombinations, defaultHiddenQuestStatuses, defaultHiddenQuestTerms, defaultHideNonAutoCompletableQuests, defaultIgnoredQuestIDs, defaultIgnoredSubsort, defaultIsOnQuestsPage, defaultLastQuestPageFilters, defaultLastQuestPageSort, defaultLeftClickAction, defaultMakeMobileVideoQuestsDesktopCompatible, defaultMiddleClickAction, defaultNewExcludedQuestAlertSound, defaultNewExcludedQuestAlertVolume, defaultNewQuestAlertSound, defaultNewQuestAlertVolume, defaultNotifyOnNewExcludedQuests, defaultNotifyOnNewQuests, defaultNotifyOnQuestComplete, defaultPreventNotificationCombinations, defaultPreventNotificationTerms, defaultPreventVideoQuestsPausing, defaultQuestButtonBadgeColor, defaultQuestButtonBadgeCount, defaultQuestButtonDisplay, defaultQuestButtonIndicator, defaultQuestCompletedAlertSound, defaultQuestCompletedAlertVolume, defaultQuestFetchInterval, defaultQuestOrder, defaultQuestTileClaimedColorSetting, defaultQuestTileExpiredColorSetting, defaultQuestTileGradient, defaultQuestTileIgnoredColorSetting, defaultQuestTilePreload, defaultQuestTileUnclaimedColorSetting, defaultRememberQuestPageFilters, defaultRememberQuestPageSort, defaultResumeInterruptedQuests, defaultResumeQuestIDs, defaultRightClickAction, defaultStaggerSequentialAutoCompletes, defaultUnclaimedSubsort, getQuestCombinationKey, type QuestButtonAction, type QuestButtonDisplayMode, type QuestButtonIndicatorMode, type QuestCombinationKey, type QuestOrderStatus } from "./def";
 
 const MIGRATION_TARGET = 2;

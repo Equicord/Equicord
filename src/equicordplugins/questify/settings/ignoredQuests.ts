@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { initialQuestDataFetched } from "@equicordplugins/questify/state";
+import { pruneIneligibleQueuedAutoCompletes } from "@equicordplugins/questify/utils/completion";
+import { countIncludedUnclaimedQuests, getQuestStatus, isQuestHidden, QuestStatus } from "@equicordplugins/questify/utils/questState";
 import type { Quest } from "@vencord/discord-types";
 import { QuestStore } from "@webpack/common";
 
-import { initialQuestDataFetched } from "../state";
-import { pruneIneligibleQueuedAutoCompletes } from "../utils/completion";
-import { countIncludedUnclaimedQuests, getQuestStatus, isQuestHidden, QuestStatus } from "../utils/questState";
 import { getQuestifySettings } from "./access";
 import { ignoredQuestIDsKey } from "./def";
 import { rerenderQuests } from "./rerender";

@@ -5,9 +5,8 @@
  */
 
 import { Button } from "@components/Button";
+import { clearCache, getCacheSize } from "@equicordplugins/voiceMessageTranscriber.desktop/utils/cache";
 import { useEffect, useState } from "@webpack/common";
-
-import { clearCache, getCacheSize } from "../utils/cache";
 
 export function DeleteCacheButton() {
     const [size, setSize] = useState(0);

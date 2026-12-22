@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { getQuestifySettings, useQuestifySettings } from "@equicordplugins/questify/settings/access";
+import { type QuestButtonAction, type QuestButtonDisplayMode, type QuestButtonIndicatorMode } from "@equicordplugins/questify/settings/def";
+import { startAutoFetchingQuests } from "@equicordplugins/questify/settings/fetching";
+import { canShowBadge, canShowButton, canShowPill } from "@equicordplugins/questify/utils/ui";
 import type { JSX } from "react";
 
 import { enabledOnStartup } from "..";
-import { getQuestifySettings, useQuestifySettings } from "../settings/access";
-import { type QuestButtonAction, type QuestButtonDisplayMode, type QuestButtonIndicatorMode } from "../settings/def";
-import { startAutoFetchingQuests } from "../settings/fetching";
-import { canShowBadge, canShowButton, canShowPill } from "../utils/ui";
 import { DummyQuestButton } from "./questButton";
 import { type ManaSelectOption, SettingsCard, SettingsColorPicker, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSelect, SettingsSubheader } from "./shared";
 

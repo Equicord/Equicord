@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { getQuestifySettings, useQuestifySettings } from "@equicordplugins/questify/settings/access";
+import { allQuestTaskTypes, type QuestCombinationKey } from "@equicordplugins/questify/settings/def";
+import { validateIgnoredQuests } from "@equicordplugins/questify/settings/ignoredQuests";
 import { useCallback, useEffect, useRef, useState } from "@webpack/common";
 import type { JSX } from "react";
 
-import { getQuestifySettings, useQuestifySettings } from "../settings/access";
-import { allQuestTaskTypes, type QuestCombinationKey } from "../settings/def";
-import { validateIgnoredQuests } from "../settings/ignoredQuests";
 import { useQuestCombinationSelectProps } from "./questCombinationSelect";
 import { SettingsCard, SettingsComboSelect, SettingsDescription, SettingsHeader, SettingsSubheader, SettingsTextInput } from "./shared";
 

@@ -18,16 +18,16 @@ import {
     wrapTab,
 } from "@components/settings/tabs/BaseTab";
 import { Text } from "@components/Text";
+import {
+    cl,
+    CLONE_LINK_REGEX,
+    showInstallFinishedAlert,
+} from "@equicordplugins/userpluginInstaller.dev/misc/constants";
 import { classes, isObjectEmpty } from "@utils/misc";
 import { relaunch } from "@utils/native";
 import { Alerts, closeAllModals, NavigationRouter, showToast,useEffect, useState } from "@webpack/common";
 
 import userpluginInstaller, { Native } from "..";
-import {
-    cl,
-    CLONE_LINK_REGEX,
-    showInstallFinishedAlert,
-} from "../misc/constants";
 
 function UserPluginsTab() {
     const rs = useSettings(["plugins.*"]);

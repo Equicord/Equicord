@@ -7,11 +7,10 @@
 import { isPluginEnabled, pluginRequiresRestart, plugins, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { Settings } from "@api/Settings";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
+import type { PaletteCommand, PaletteListItem } from "@equicordplugins/commandPalette/api/types";
+import { GearIcon, PlugIcon } from "@equicordplugins/commandPalette/ui/icons";
 import type { Plugin } from "@utils/types";
 import { showToast } from "@webpack/common";
-
-import type { PaletteCommand, PaletteListItem } from "../api/types";
-import { GearIcon, PlugIcon } from "../ui/icons";
 
 function togglePlugin(plugin: Plugin) {
     const wasEnabled = isPluginEnabled(plugin.name);
