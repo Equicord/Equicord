@@ -5,12 +5,12 @@
  */
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
-import { migratePluginSettings } from "@api/Settings";
+import { definePluginSettings, migratePluginSettings } from "@api/Settings";
 import { Devs, EquicordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { sendMessage } from "@utils/discord";
 import { useForceUpdater } from "@utils/react";
-import definePlugin from "@utils/types";
+import definePlugin, { OptionType } from "@utils/types";
 import { Message } from "@vencord/discord-types";
 import { ChannelStore, Menu, useEffect } from "@webpack/common";
 
@@ -20,6 +20,14 @@ interface AttachmentInfo {
 }
 
 const cl = classNameFactory("vc-repeat-");
+
+const settings = definePluginSettings({
+    pingMentions: {
+        type: OptionType.BOOLEAN,
+        description: "Ping users and roles mentioned in the repeated message.",
+        default: false
+    }
+});
 
 function RepeatMessageIcon({ className }: { className?: string; }) {
     return (
@@ -77,7 +85,7 @@ function repeatMessage(msg: Message) {
         true,
         {
             allowedMentions: {
-                parse: [],
+                parse: settings.store.pingMentions ? ["users", "roles"] : [],
                 replied_user: false
             },
             messageReference: shift ? {
@@ -136,6 +144,7 @@ export default definePlugin({
     dependencies: ["MessagePopoverAPI"],
     tags: ["Chat"],
     authors: [EquicordDevs.Tolgchu, Devs.thororen],
+    settings,
     contextMenus: {
         "message": messageCtxPatch
     },
