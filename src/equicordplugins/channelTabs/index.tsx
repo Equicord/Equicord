@@ -12,78 +12,133 @@ import ErrorBoundary from "@components/ErrorBoundary";
 import { LinkIcon } from "@components/Icons";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
-import { Channel, Message } from "@vencord/discord-types";
+import { Channel, Message, User } from "@vencord/discord-types";
 import { ChannelStore, Menu } from "@webpack/common";
-import { JSX } from "react";
+import { ReactNode } from "react";
 
-import ChannelsTabsContainer from "./components/ChannelTabsContainer";
-import * as ChannelTabsUtils from "./util";
-import { BasicChannelTabsProps, createTab, handleChannelSwitch, settings } from "./util";
-import { clearTabState, useScrollManager } from "./util/scroll";
+import { NotificationDot, TabAvatar, TabNumber } from "./components/ChannelTab";
+import BookmarkBar from "./components/ChannelTabsContainer";
+import { tabContextMenuPatch } from "./components/ContextMenus";
+import { cl, getMaxTabs, getServerTab, getStartupTabs, openInTab, settings, shouldUseOwnTab, Tab } from "./util";
 
-const contextMenuPatch: NavContextMenuPatchCallback = (children, props: { channel: Channel, messageId?: string; }) => {
-    const { channel, messageId } = props;
-
+const mentionContextMenuPatch: NavContextMenuPatchCallback = (children, { channel, messageId }: { channel: Channel, messageId?: string; }) => {
     const menuItem = (
         <Menu.MenuItem
             label="Open in New Tab"
             id="open-link-in-tab"
             icon={LinkIcon}
             leadingAccessory={{ type: "icon", icon: LinkIcon }}
-            action={() => createTab({
-                guildId: channel.guild_id || "@me", // Normalize for DMs/Group Chats
-                channelId: channel.id
-            }, settings.store.openInNewTabAutoSwitch, messageId, true, true)} // The true values are important for bypassing tab limits
+            action={() => openInTab(
+                `/channels/${channel.guild_id || "@me"}/${channel.id}${messageId ? `/${messageId}` : ""}`,
+                !!messageId || settings.store.openInNewTabAutoSwitch
+            )}
         />
     );
 
     const group = findGroupChildrenByChildId("channel-copy-link", children);
-    if (group) {
-        group.push(menuItem);
-    } else {
-        children.splice(-1, 0, (
-            <Menu.MenuGroup>
-                {menuItem}
-            </Menu.MenuGroup>
-        ));
-    }
+    if (group) group.push(menuItem);
+    else children.splice(-1, 0, <Menu.MenuGroup>{menuItem}</Menu.MenuGroup>);
 };
 
 export default definePlugin({
     name: "ChannelTabs",
-    description: "Group your commonly visited channels in tabs, like a browser",
+    description: "Adds bookmarks, compact tabs and more options to Discord's channel tabs",
     tags: ["Appearance", "Customisation", "Organisation", "Servers"],
     authors: [Devs.TheSun, Devs.TheKodeToad, EquicordDevs.keifufu, Devs.Nickyux, EquicordDevs.DiabeloDEV, EquicordDevs.justjxke, EquicordDevs.keircn],
     dependencies: ["ContextMenuAPI", "ConcatenatedModules"],
     contextMenus: {
-        "channel-mention-context": contextMenuPatch,
-        "channel-context": contextMenuPatch,
-        "user-context": contextMenuPatch,
-        "gdm-context": contextMenuPatch
+        "channel-mention-context": mentionContextMenuPatch,
+        "channel-tab-context": tabContextMenuPatch
     },
     patches: [
-        // add the channel tab container at the top
         {
-            find: '"AppView"',
+            find: "desktop-channel-tabs",
             replacement: [
                 {
-                    match: /((\i\?\.params)\.guildId===.{0,300}?)"div",{(?=className:\i\.\i,children:\[)/,
-                    replace: "$1$self.render,{currentChannel:$2,",
-                    predicate: () => settings.store.tabBarPosition === "top"
+                    match: /return \i\.useConfig\(\{location:\i\},.{0,80}?\)\.enabled&&\(0,\i\.\i\)\(\)/,
+                    replace: "return!0"
                 },
                 {
-                    match: /"div",{(?=.{0,80}(\i\?\.params))/,
-                    replace: "$self.render,{currentChannel:$1,",
-                    predicate: () => settings.store.tabBarPosition === "bottom"
+                    match: /return\(0,\i\.\i\)\(\)&&\i\.getConfig\(\{location:\i\}\)\.enabled/,
+                    replace: "return!0"
                 }
             ]
         },
-        // intercept channel navigation to switch/create tabs
         {
-            find: "`transitionToGuild - Transitioning to",
+            find: '"AppView"',
             replacement: {
-                match: /(\i\((\i),(\i),\i,\i\)\{)(.{0,25}`transitionToGuild)/,
-                replace: "$1$self.handleNavigation($2,$3);$4"
+                match: /(?<=\.NOTICE\);return\(0,\i\.jsx\)\(\i\.\i,\{value:\i,children:)\(0,\i\.jsx\)\(\i,\{\}\)/,
+                replace: "$self.renderNotice($&)"
+            }
+        },
+        {
+            find: '"ChannelTabsStore.initialize"',
+            replacement: [
+                {
+                    match: /return \i\.default\.getCurrentUser\(\)\?\.isStaff\(\)===!0\?25:9/,
+                    replace: "return $self.getMaxTabs()"
+                },
+                // keep the compact state when a tab navigates
+                {
+                    match: /(?<=return\{id:(\i)\.id,)pinned:/,
+                    replace: "compact:$1.compact,$&"
+                },
+                {
+                    match: /(?<=return\{id:String\(\i\+\+\),\.\.\.\i,)pinned:!1/,
+                    replace: "compact:$self.settings.store.openNewTabsInCompactMode,$&"
+                },
+                {
+                    match: /(?=CHANNEL_TABS_OPEN:function\(\i\)\{if\(!\i\|\|(\i)\.length>=)/,
+                    replace: "VC_CHANNEL_TABS_TOGGLE_COMPACT(e){$1=$1.map(t=>t.id===e.tabId?{...t,compact:!t.compact}:t)},"
+                },
+                // one tab per server
+                {
+                    match: /(?=let (\i)=(\i)\.find\(\i=>\i\.id===(\i)\);if\(null==\1\|\|\(0,\i\.\i\)\(\1,(\i)\)\)return!1;)/,
+                    replace: "let vcTab=$self.getServerTab($4,$2,$3);if(vcTab&&($3=vcTab.id,vcTab.channelId===$4.channelId))return;"
+                },
+                // pinned tabs already switch to an existing tab or open a new one when navigating
+                {
+                    match: /(?<=if\(\i\(\),)\i\.pinned(?=\)\{let \i=(\i)\.find\(\i=>\(0,\i\.\i\)\(\i,(\i)\)\))/,
+                    replace: "($&||$self.shouldUseOwnTab($2,$1))"
+                },
+                // startup tabs
+                {
+                    match: /if\(!(\i)\)\{\1=!0;(?=let \i=\i\(\);return function\(\)\{.{0,100}?&&(\i)\.some\(\i=>\i\.id===(\i)\))/,
+                    replace: "$&[$2,$3]=$self.getStartupTabs($2,$3);"
+                },
+                // discord only restores the last page when there are multiple tabs
+                {
+                    match: /\.length>1(?=&&\i\.some\(|\?this\.getActiveTab)/g,
+                    replace: ".length>0"
+                }
+            ]
+        },
+        {
+            find: '"data-channel-tab-id":',
+            replacement: [
+                {
+                    match: /(?<="data-channel-tab-id":\i\.id,)className:\i\(\)\(\i\.\i,/,
+                    replace: "style:$self.useTabStyle(),$&$self.getTabClass(arguments[0]),"
+                },
+                {
+                    match: /(?<=className:\i\.\i,children:\[)(?=\i\.pinned&&\(0,\i\.jsx\)\(\i\.PinIcon)/,
+                    replace: "$self.renderTabNumber(arguments[0].tab),"
+                },
+                {
+                    match: /null!=(\i)\?\i\.getAvatarURL\(void 0,18\):\(0,\i\.\i\)\(\i,18\);null!=(\i)&&\(\i=/,
+                    replace: "$&$1?$self.renderTabAvatar($1,$2):"
+                },
+                {
+                    match: /(?<="aria-hidden":!0,children:)\(0,\i\.jsx\)\(\i\.\i,\{variant:"neutral",size:"sm"\}\)/,
+                    replace: "$self.renderUnreadCount(arguments[0].tab)"
+                }
+            ]
+        },
+        {
+            find: '"useOpenInNewTabItem"',
+            replacement: {
+                match: /\(0,\i\.\i\)\((\i\.id,\(0,\i\.\i\)\(\i\)),"context_menu"\)/,
+                replace: "$self.openChannel($1)"
             }
         },
         // ctrl click to open in new tab in inbox mentions
@@ -91,7 +146,7 @@ export default definePlugin({
             find: ".deleteRecentMention(",
             replacement: {
                 match: /(?<=className:\i.\i,onJump:)(\i)=>(\i\(\i,\i\.id\))(?=.{0,40}message:(\i))/,
-                replace: "$1 => { if ($1?.ctrlKey) $self.open($3); else $2 }"
+                replace: "$1 => { if ($1?.ctrlKey) $self.openMessage($3); else $2 }"
             }
         },
         // ctrl click to open in new tab in search results
@@ -99,177 +154,61 @@ export default definePlugin({
             find: "__invalid_searchResultFocusRing",
             replacement: {
                 match: /(\i)\.stopPropagation.{0,50}(?=null!=(\i))/,
-                replace: "$&if ($1.ctrlKey) return $self.open($2);"
-            }
-        },
-        {
-            find: "#{intl::CHANNEL_CHAT_HEADING}",
-            replacement: {
-                match: /hideSummaries:(\i)===(\i\.\i)\.OVERLAY/,
-                replace: "$&,vcChannelTabsMain:$1===$2.NORMAL"
-            }
-        },
-        {
-            find: "#{intl::CHANNEL_MESSAGES_A11Y_LABEL}",
-            replacement: {
-                match: /onScroll:(\i)\.handleScroll(?=,onMouseDown:\i\.handleMouseDown)/,
-                replace: "onScroll:$self.useScrollManager($1,arguments[0].vcChannelTabsMain).handleScroll"
+                replace: "$&if ($1.ctrlKey) return $self.openMessage($2);"
             }
         }
     ],
 
     settings,
-    useScrollManager,
-
-    stop() {
-        clearTabState();
-    },
+    getMaxTabs,
+    getServerTab,
+    getStartupTabs,
+    shouldUseOwnTab,
 
     start() {
-        // migrate old settings to new granular keybind settings
-        const store = settings.store as any;
-        if (store.enableHotkeys !== undefined) {
-            const oldValue = store.enableHotkeys;
-            settings.store.enableNumberKeySwitching = oldValue;
-            settings.store.enableCloseTabShortcut = oldValue;
-            settings.store.enableNewTabShortcut = oldValue;
-            settings.store.enableTabCycleShortcut = oldValue;
-            delete store.enableHotkeys;
-        }
-        if (store.hotkeyCount !== undefined) {
-            settings.store.numberKeySwitchCount = store.hotkeyCount;
-            delete store.hotkeyCount;
-        }
         DataStore.get("ChannelTabs_bookmarks").then(bookmarks => {
             if (bookmarks && !Object.keys(settings.store.bookmarks).length)
                 settings.store.bookmarks = bookmarks;
         });
     },
 
-    containerHeight: 0,
-
-    flux: {
-        CHANNEL_SELECT(data: { channelId: string | null, guildId: string | null; }) {
-            // Skip if this navigation was triggered by us (clicking a tab)
-            if (ChannelTabsUtils.isNavigatingViaTab()) {
-                ChannelTabsUtils.clearNavigationFlag();
-                return;
-            }
-
-            const isViewingViaBookmark = ChannelTabsUtils.isViewingViaBookmarkMode();
-
-            let { channelId } = data;
-            let { guildId } = data;
-
-            // Detect special pages by pathname when no channelId
-            if (!channelId) {
-                const path = window.location.pathname;
-
-                if (path === "/quest-home" || path.includes("quest-home")) {
-                    channelId = "__quests__";
-                    guildId = "@me";
-                } else if (path.includes("/message-requests")) {
-                    channelId = "__message-requests__";
-                    guildId = "@me";
-                } else if (path === "/channels/@me") {
-                    channelId = "__friends__";
-                    guildId = "@me";
-                } else if (path === "/channels/@me/activity") {
-                    channelId = "__activity__";
-                    guildId = "@me";
-                } else if (path.includes("/shop")) {
-                    channelId = "__shop__";
-                    guildId = "@me";
-                } else if (path.includes("/library")) {
-                    channelId = "__library__";
-                    guildId = "@me";
-                } else if (path.includes("/discovery")) {
-                    channelId = "__discovery__";
-                    guildId = "@me";
-                } else if (path.includes("/store")) {
-                    channelId = "__nitro__";
-                    guildId = "@me";
-                } else if (path.includes("/icymi")) {
-                    channelId = "__icymi__";
-                    guildId = "@me";
-                } else {
-                    // Unknown page without channelId - ignore
-                    return;
-                }
-            }
-
-            // if bookmark independent mode setting is on, navigate
-            if (isViewingViaBookmark) {
-                // dont modify tabs, just let that bookmark action happen
-                return;
-            }
-
-            // clear bookmark viewing mode only when this is NOT a bookmark navigation
-            // this happens when someone manually navigates to a channel (channel list)
-            ChannelTabsUtils.clearBookmarkViewingMode();
-
-            // At this point, channelId is guaranteed to be non-null
-            if (channelId && guildId) {
-                handleChannelSwitch({ guildId, channelId });
-            }
-        }
-    },
-
-    render({ currentChannel, children }: {
-        currentChannel: BasicChannelTabsProps,
-        children: JSX.Element;
-    }) {
-        const tabsContainer = (
-            <ErrorBoundary>
-                <ChannelsTabsContainer {...currentChannel} />
-            </ErrorBoundary>
-        );
-
-        if (settings.store.tabBarPosition === "top") {
-            return (
-                <>
-                    {tabsContainer}
-                    {children}
-                </>
-            );
-        }
-
+    renderBookmarkBar: (position: "top" | "bottom") => <ErrorBoundary noop><BookmarkBar position={position} /></ErrorBoundary>,
+    renderNotice(notice: ReactNode) {
         return (
             <>
-                {children}
-                {tabsContainer}
+                <div className={cl("notice")}>
+                    {notice}
+                    {this.renderBookmarkBar("top")}
+                </div>
+                {this.renderBookmarkBar("bottom")}
             </>
         );
     },
+    renderTabNumber: (tab: Tab) => <ErrorBoundary noop><TabNumber tabId={tab.id} /></ErrorBoundary>,
+    renderTabAvatar: (user: User, src: string) => <ErrorBoundary noop><TabAvatar user={user} src={src} /></ErrorBoundary>,
+    renderUnreadCount: (tab: Tab) => tab.kind === "channel"
+        ? <ErrorBoundary noop><NotificationDot channelIds={[tab.channelId]} /></ErrorBoundary>
+        : null,
 
-    open(message: Message) {
-        const tab = {
-            channelId: message.channel_id,
-            guildId: ChannelStore.getChannel(message.channel_id)?.guild_id,
-            compact: false
-        };
-        createTab(tab, false, message.id);
+    useTabStyle() {
+        const { tabWidthScale } = settings.use(["tabWidthScale", "compactAutoExpandSelected", "compactAutoExpandOnHover"]);
+        return { "--vc-channeltabs-width-scale": tabWidthScale / 100 };
     },
 
-    handleNavigation(guildId: string, channelId: string) {
-        // Skip if we initiated this navigation
-        if (ChannelTabsUtils.isNavigatingViaTab()) {
-            return;
-        }
-
-        // Skip if we're viewing via bookmarks in independent mode
-        if (ChannelTabsUtils.isViewingViaBookmarkMode()) {
-            return;
-        }
-
-        // Clear bookmark viewing mode when navigating to a regular channel
-        ChannelTabsUtils.clearBookmarkViewingMode();
-
-        // wait for discord to update channel data
-        requestAnimationFrame(() => {
-            handleChannelSwitch({ guildId, channelId });
+    getTabClass({ tab, isActive }: { tab: Tab, isActive: boolean; }) {
+        const { compactAutoExpandSelected, compactAutoExpandOnHover } = settings.store;
+        return cl("tab", {
+            "tab-compact": tab.compact && !(isActive && compactAutoExpandSelected),
+            "tab-expand-on-hover": compactAutoExpandOnHover
         });
     },
 
-    util: ChannelTabsUtils,
+    openChannel(channelId: string, guildId: string | null) {
+        openInTab(`/channels/${guildId ?? "@me"}/${channelId}`, settings.store.openInNewTabAutoSwitch);
+    },
+
+    openMessage(message: Message) {
+        const guildId = ChannelStore.getChannel(message.channel_id)?.guild_id;
+        openInTab(`/channels/${guildId || "@me"}/${message.channel_id}/${message.id}`, true);
+    }
 });

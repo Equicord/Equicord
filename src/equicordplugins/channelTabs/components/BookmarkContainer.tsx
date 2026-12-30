@@ -5,18 +5,15 @@
  */
 
 import { Text } from "@components/Text";
-import { BasicChannelTabsProps, Bookmark, BookmarkFolder, BookmarkProps, getDiscordFolderIcon, isBookmarkFolder, isTabSelected, navigateToBookmark, openedTabs, settings, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
+import { Bookmark, BookmarkFolder, BookmarkProps, ChannelTabsStore, cl, getDiscordFolderIcon, getSavedPath, getTabPath, isBookmarkFolder, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
 import { CircleQuestionIcon, DiscoveryIcon, EnvelopeIcon, FriendsIcon, NitroIcon, QuestIcon, ShopIcon } from "@equicordplugins/channelTabs/util/icons";
-import { classNameFactory } from "@utils/css";
 import { getGuildAcronym, getIntlMessage } from "@utils/discord";
 import { classes } from "@utils/misc";
 import { findComponentByCodeLazy } from "@webpack";
-import { Avatar, ChannelStore, closeModal, ContextMenuApi, FluxDispatcher, GuildStore, Menu, openModal, React, ReadStateStore, ReadStateUtils, SelectedChannelStore, SelectedGuildStore, TextInput, Tooltip, useDrag, useDrop, useEffect, useRef, UserStore, useState } from "@webpack/common";
+import { Avatar, ChannelStore, closeModal, ContextMenuApi, FluxDispatcher, GuildStore, Menu, openModal, React, ReadStateStore, ReadStateUtils, TextInput, Tooltip, useDrag, useDrop, useEffect, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 import { NotificationDot } from "./ChannelTab";
 import { BookmarkContextMenu, EditModal } from "./ContextMenus";
-
-const cl = classNameFactory("vc-channeltabs-");
 
 const StarIcon = findComponentByCodeLazy(".73-2.25h6.12l1.9-5.83Z");
 
@@ -42,7 +39,7 @@ function FolderIcon({ fill }: { fill: string; }) {
     );
 }
 
-function BookmarkIcon({ bookmark }: { bookmark: Bookmark | BookmarkFolder; }) {
+export function BookmarkIcon({ bookmark }: { bookmark: Bookmark | BookmarkFolder; }) {
     if (isBookmarkFolder(bookmark)) {
         const IconComponent = getDiscordFolderIcon(bookmark.iconName);
 
@@ -66,28 +63,17 @@ function BookmarkIcon({ bookmark }: { bookmark: Bookmark | BookmarkFolder; }) {
             </svg>;
     }
 
-    // Handle special synthetic pages
-    const { channelId } = bookmark;
-    if (channelId?.startsWith("__")) {
-        const specialIconsMap: Record<string, React.ComponentType<any>> = {
-            "__quests__": QuestIcon,
-            "__message-requests__": EnvelopeIcon,
-            "__friends__": FriendsIcon,
-            "__shop__": ShopIcon,
-            "__library__": () => <LibraryIcon height={16} width={16} />,
-            "__discovery__": DiscoveryIcon,
-            "__nitro__": NitroIcon
-        };
-
-        const IconComponent = specialIconsMap[channelId];
-        if (IconComponent) {
-            // LibraryIcon is a function that returns JSX, others are webpack components
-            if (channelId === "__library__") {
-                return <LibraryIcon height={16} width={16} />;
-            }
-            return <IconComponent height={16} width={16} />;
-        }
-    }
+    const pageIcons: Record<string, React.ComponentType<any>> = {
+        "/quest-home": QuestIcon,
+        "/message-requests": EnvelopeIcon,
+        "/channels/@me": FriendsIcon,
+        "/shop": ShopIcon,
+        "/library": LibraryIcon,
+        "/discovery": DiscoveryIcon,
+        "/store": NitroIcon
+    };
+    const PageIcon = pageIcons[getSavedPath(bookmark)];
+    if (PageIcon) return <PageIcon height={16} width={16} />;
 
     const channel = ChannelStore.getChannel(bookmark.channelId);
     const guild = GuildStore.getGuild(bookmark.guildId);
@@ -123,13 +109,12 @@ function BookmarkIcon({ bookmark }: { bookmark: Bookmark | BookmarkFolder; }) {
     );
 }
 
-function FolderBookmarkItem({ bookmark, bookmarks, folderIndex, bookmarkIndex, methods, isCurrentChannel, searchActive }: {
+function FolderBookmarkItem({ bookmark, bookmarks, folderIndex, bookmarkIndex, methods, searchActive }: {
     bookmark: Bookmark;
     bookmarks: (Bookmark | BookmarkFolder)[];
     folderIndex: number;
     bookmarkIndex: number;
     methods: UseBookmarkMethods;
-    isCurrentChannel?: boolean;
     searchActive?: boolean;
 }) {
     const { bookmarkNotificationDot } = settings.use(["bookmarkNotificationDot"]);
@@ -205,13 +190,13 @@ function FolderBookmarkItem({ bookmark, bookmarks, folderIndex, bookmarkIndex, m
             ref={ref}
             className={classes(
                 cl("bookmark", "folder-item", "hoverable"),
-                isCurrentChannel && cl("bookmark-active"),
                 isDragging && cl("bookmark-dragging"),
                 isReorderOver && canReorderDrop && cl("bookmark-drop-target"),
                 isReorderOver && canReorderDrop && dropSide === "before" && cl("bookmark-drop-before"),
                 isReorderOver && canReorderDrop && dropSide === "after" && cl("bookmark-drop-after")
             )}
-            onClick={() => navigateToBookmark(bookmark)}
+            onClick={e => openSaved(bookmark, e.ctrlKey || e.metaKey)}
+            onAuxClick={e => e.button === 1 && openSaved(bookmark, true)}
             onContextMenu={e => {
                 e.stopPropagation();
                 ContextMenuApi.openContextMenu(e, () => (
@@ -281,10 +266,10 @@ function FolderBookmarkItem({ bookmark, bookmarks, folderIndex, bookmarkIndex, m
     );
 }
 
-function Bookmark(props: BookmarkProps & { isExpanded?: boolean; onToggleFolder?: () => void; isCurrentChannel?: boolean; searchActive?: boolean; }) {
-    const { bookmarks, index, methods, isExpanded, onToggleFolder, isCurrentChannel, searchActive } = props;
+function Bookmark(props: BookmarkProps & { isExpanded?: boolean; onToggleFolder?: () => void; searchActive?: boolean; }) {
+    const { bookmarks, index, methods, isExpanded, onToggleFolder, searchActive } = props;
     const bookmark = bookmarks[index];
-    const { bookmarkNotificationDot } = settings.use(["bookmarkNotificationDot"]);
+    const { bookmarkNotificationDot, widerBookmarks } = settings.use(["bookmarkNotificationDot", "widerBookmarks"]);
 
     const ref = useRef<HTMLDivElement>(null);
     const [dropSide, setDropSide] = useState<"before" | "after" | null>(null);
@@ -351,42 +336,29 @@ function Bookmark(props: BookmarkProps & { isExpanded?: boolean; onToggleFolder?
         if (!isReorderOver && dropSide) setDropSide(null);
     }, [dropSide, isReorderOver]);
 
-    // separate drop zone for folders to accept tabs and bookmarks (prevents duplicates)
+    // separate drop zone for folders to accept bookmarks (prevents duplicates)
     const [{ isOver: isFolderDropTarget }, folderDrop] = useDrop(() => ({
-        accept: ["vc_ChannelTab", "vc_Bookmark"],
+        accept: "vc_Bookmark",
         canDrop: () => isBookmarkFolder(bookmark),
-        drop: (item: any, monitor) => {
+        drop: (item: any) => {
             if (!isBookmarkFolder(bookmark)) return;
 
-            const itemType = monitor.getItemType();
+            const sourceBookmark = item.bookmark || bookmarks[item.index];
 
-            // dropping a tab onto a folder
-            if (itemType === "vc_ChannelTab") {
-                methods.addBookmark({
-                    guildId: item.guildId,
-                    channelId: item.channelId
-                }, index);
-            }
+            // skip if source is a folder
+            if (isBookmarkFolder(sourceBookmark)) return;
 
-            // dropping a bookmark onto a folder (reorganize)
-            if (itemType === "vc_Bookmark") {
-                const sourceBookmark = item.bookmark || bookmarks[item.index];
+            // skip if already in this folder
+            if (item.isFromFolder && item.folderIndex === index) return;
 
-                // skip if source is a folder
-                if (isBookmarkFolder(sourceBookmark)) return;
-
-                // skip if already in this folder
-                if (item.isFromFolder && item.folderIndex === index) return;
-
-                // remove from original location
-                if (item.isFromFolder) {
-                    // coming from a folder
-                    methods.deleteBookmark(item.index, item.folderIndex);
-                    methods.addBookmark(sourceBookmark, index);
-                } else {
-                    methods.deleteBookmark(item.index);
-                    methods.addBookmark(sourceBookmark, item.index < index ? index - 1 : index);
-                }
+            // remove from original location
+            if (item.isFromFolder) {
+                // coming from a folder
+                methods.deleteBookmark(item.index, item.folderIndex);
+                methods.addBookmark(sourceBookmark, index);
+            } else {
+                methods.deleteBookmark(item.index);
+                methods.addBookmark(sourceBookmark, item.index < index ? index - 1 : index);
             }
         },
         collect: monitor => ({
@@ -404,11 +376,10 @@ function Bookmark(props: BookmarkProps & { isExpanded?: boolean; onToggleFolder?
     return (
         <div
             className={classes(
-                cl("bookmark", "hoverable", { wider: settings.store.widerTabsAndBookmarks }),
+                cl("bookmark", "hoverable", { wider: widerBookmarks }),
                 isBookmarkFolder(bookmark) && cl("bookmark-folder"),
                 isFolderDropTarget && cl("folder-drop-target"),
                 isExpanded && cl("folder-expanded"),
-                isCurrentChannel && cl("bookmark-active"),
                 isDragging && cl("bookmark-dragging"),
                 isReorderOver && canReorderDrop && cl("bookmark-drop-target"),
                 isReorderOver && canReorderDrop && dropSide === "before" && cl("bookmark-drop-before"),
@@ -419,9 +390,10 @@ function Bookmark(props: BookmarkProps & { isExpanded?: boolean; onToggleFolder?
                 if (isBookmarkFolder(bookmark)) {
                     onToggleFolder?.();
                 } else {
-                    navigateToBookmark(bookmark);
+                    openSaved(bookmark, e.ctrlKey || e.metaKey);
                 }
             }}
+            onAuxClick={e => e.button === 1 && !isBookmarkFolder(bookmark) && openSaved(bookmark, true)}
             onContextMenu={e => ContextMenuApi.openContextMenu(e, () =>
                 <BookmarkContextMenu {...props} />
             )}
@@ -475,25 +447,15 @@ export function HorizontalScroller({ children, className, customRef }: React.Pro
     );
 }
 
-export default function BookmarkContainer(props: BasicChannelTabsProps & { userId: string; }) {
-    const { guildId, channelId, userId } = props;
+export default function BookmarkContainer({ userId }: { userId: string; }) {
     const [bookmarks, methods] = useBookmarks(userId);
     const [expandedFolders, setExpandedFolders] = useState<Set<number>>(new Set());
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const searchInputRef = useRef<HTMLInputElement>(null);
 
-    // make setting reactive to changes
-    const { bookmarksIndependentFromTabs } = settings.use(["bookmarksIndependentFromTabs"]);
-
-    const currentChannelId = SelectedChannelStore.getChannelId();
-    const currentGuildId = SelectedGuildStore.getGuildId() || "@me";
-
-    // check if current channel matches the active tab
-    const activeTab = openedTabs.find(tab => isTabSelected(tab.id));
-    const channelMatchesActiveTab = activeTab &&
-        activeTab.channelId === currentChannelId &&
-        (activeTab.guildId || "@me") === currentGuildId;
+    const activeTab = useStateFromStores([ChannelTabsStore], () => ChannelTabsStore.getActiveTab());
+    const activePath = activeTab && getTabPath(activeTab);
 
     const normalizedSearchQuery = searchQuery.trim().toLowerCase();
     const searchActive = normalizedSearchQuery.length > 0;
@@ -518,16 +480,16 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
     let isCurrentChannelBookmarked = false, currentChannelFolderIndex = -1;
     bookmarks?.forEach((bookmark, i) => {
         if (isBookmarkFolder(bookmark)) {
-            if (bookmark.bookmarks.some(b => b.channelId === channelId)) {
+            if (bookmark.bookmarks.some(b => getSavedPath(b) === activePath)) {
                 isCurrentChannelBookmarked = true;
                 currentChannelFolderIndex = i;
             }
         }
-        else if (bookmark.channelId === channelId) isCurrentChannelBookmarked = true;
+        else if (getSavedPath(bookmark) === activePath) isCurrentChannelBookmarked = true;
     });
 
     const [{ isOver }, dropRef] = useDrop(() => ({
-        accept: ["vc_ChannelTab", "vc_Bookmark"],
+        accept: "vc_Bookmark",
         canDrop: () => !searchActive,
         drop: (item: any, monitor) => {
             if (!bookmarks || searchActive) return;
@@ -537,28 +499,16 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                 return;
             }
 
-            const itemType = monitor.getItemType();
-
-            // if dropping a tab, create bookmark
-            if (itemType === "vc_ChannelTab") {
-                methods.addBookmark({
-                    guildId: item.guildId,
-                    channelId: item.channelId
-                });
-            }
-            // if dropping a bookmark, handle based on source
-            else if (itemType === "vc_Bookmark") {
-                if (item.isFromFolder && item.folderIndex !== undefined) {
-                    // moving from folder to bar (aka root level)
-                    const folder = bookmarks[item.folderIndex];
-                    if (isBookmarkFolder(folder)) {
-                        const sourceBookmark = item.bookmark || folder.bookmarks[item.index];
-                        methods.deleteBookmark(item.index, item.folderIndex);
-                        methods.addBookmark(sourceBookmark);
-                    }
+            if (item.isFromFolder && item.folderIndex !== undefined) {
+                // moving from folder to bar (aka root level)
+                const folder = bookmarks[item.folderIndex];
+                if (isBookmarkFolder(folder)) {
+                    const sourceBookmark = item.bookmark || folder.bookmarks[item.index];
+                    methods.deleteBookmark(item.index, item.folderIndex);
+                    methods.addBookmark(sourceBookmark);
                 }
-                // if moving from bar to bar, that's just reordering (handled by hover logic)
             }
+            // if moving from bar to bar, that's just reordering (handled by hover logic)
         },
         collect: monitor => ({
             isOver: monitor.isOver({ shallow: true })
@@ -574,7 +524,7 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                     Loading bookmarks...
                 </Text>}
                 {bookmarks && !bookmarks.length && <Text className={cl("bookmark-placeholder-text")} size="xs">
-                    You have no bookmarks. You can add an open tab or hide this by right clicking it
+                    You have no bookmarks. You can add the current tab with the star or hide this by right clicking it
                 </Text>}
                 {Array.isArray(bookmarks) && bookmarks.length > 0 &&
                     bookmarks.flatMap((bookmark, i) => {
@@ -589,12 +539,6 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                                     methods={methods}
                                     searchActive={searchActive}
                                     isExpanded={false}
-                                    isCurrentChannel={
-                                        bookmarksIndependentFromTabs &&
-                                        !channelMatchesActiveTab &&
-                                        bookmark.channelId === currentChannelId &&
-                                        (bookmark.guildId || "@me") === currentGuildId
-                                    }
                                 />
                             ];
                         }
@@ -619,7 +563,6 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                                 searchActive={searchActive}
                                 isExpanded={isExpanded}
                                 onToggleFolder={searchActive ? undefined : () => toggleFolder(i)}
-                                isCurrentChannel={false}
                             />
                         ];
 
@@ -634,12 +577,6 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                                         bookmarkIndex={childIndex}
                                         methods={methods}
                                         searchActive={searchActive}
-                                        isCurrentChannel={
-                                            bookmarksIndependentFromTabs &&
-                                            !channelMatchesActiveTab &&
-                                            childBookmark.channelId === currentChannelId &&
-                                            (childBookmark.guildId || "@me") === currentGuildId
-                                        }
                                     />
                                 );
                             });
@@ -697,19 +634,16 @@ export default function BookmarkContainer(props: BasicChannelTabsProps & { userI
                     if (isCurrentChannelBookmarked) {
                         if (currentChannelFolderIndex === -1)
                             methods.deleteBookmark(
-                                bookmarks!.findIndex(b => !(isBookmarkFolder(b)) && b.channelId === channelId)
+                                bookmarks!.findIndex(b => !(isBookmarkFolder(b)) && getSavedPath(b) === activePath)
                             );
 
                         else methods.deleteBookmark(
                             (bookmarks![currentChannelFolderIndex] as BookmarkFolder).bookmarks
-                                .findIndex(b => b.channelId === channelId),
+                                .findIndex(b => getSavedPath(b) === activePath),
                             currentChannelFolderIndex
                         );
                     }
-                    else methods.addBookmark({
-                        guildId,
-                        channelId
-                    });
+                    else if (activeTab) methods.addBookmark(toSavedTab(activeTab));
                 }}
                 >
                     <StarIcon

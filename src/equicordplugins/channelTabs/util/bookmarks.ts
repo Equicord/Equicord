@@ -7,6 +7,7 @@
 import { ChannelStore, useCallback, UserStore } from "@webpack/common";
 
 import { bookmarkFolderColors, logger, settings } from "./constants";
+import { getSavedLocation } from "./tabs";
 import { Bookmark, BookmarkFolder, Bookmarks, UseBookmark, UseBookmarkMethods } from "./types";
 
 export function isBookmarkFolder(bookmark: Bookmark | BookmarkFolder): bookmark is BookmarkFolder {
@@ -16,26 +17,10 @@ export function isBookmarkFolder(bookmark: Bookmark | BookmarkFolder): bookmark 
 export function bookmarkPlaceholderName(bookmark: Omit<Bookmark | BookmarkFolder, "name">) {
     if (isBookmarkFolder(bookmark as Bookmark | BookmarkFolder)) return "Folder";
 
-    const { channelId } = (bookmark as Bookmark);
+    const location = getSavedLocation(bookmark as Bookmark);
+    if (location?.kind === "route") return location.routeLabel;
 
-    // handle special synthetic pages
-    if (channelId?.startsWith("__")) {
-        const specialPagesMap: Record<string, string> = {
-            "__quests__": "Quests",
-            "__message-requests__": "Message Requests",
-            "__friends__": "Friends",
-            "__shop__": "Shop",
-            "__library__": "Library",
-            "__discovery__": "Discovery",
-            "__nitro__": "Nitro",
-            "__icymi__": "ICYMI",
-            "__activity__": "Activity",
-        };
-
-        return specialPagesMap[channelId] || "Special Page";
-    }
-
-    const channel = ChannelStore.getChannel(channelId);
+    const channel = ChannelStore.getChannel((bookmark as Bookmark).channelId);
 
     if (!channel) return "Bookmark";
     if (channel.name) return `#${channel.name}`;

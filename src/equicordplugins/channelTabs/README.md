@@ -1,3 +1,3 @@
 # ChannelTabs
 
-Group your commonly visited channels in tabs, like a browser
+Adds bookmarks, compact tabs and more options to Discord's channel tabs

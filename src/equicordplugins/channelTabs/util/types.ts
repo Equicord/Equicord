@@ -4,21 +4,24 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export type BasicChannelTabsProps = {
+export interface SavedTab {
     guildId: string;
     channelId: string;
+    pinned?: boolean;
+    compact?: boolean;
+}
+
+export type TabLocation =
+    | { kind: "channel"; channelId: string; guildId: string | null; }
+    | { kind: "route"; routePath: string; routeLabel: string; };
+
+export type Tab = TabLocation & {
+    id: string;
+    pinned: boolean;
+    compact?: boolean;
+    entries: TabLocation[];
+    index: number;
 };
-export interface ChannelTabsProps extends BasicChannelTabsProps {
-    compact: boolean;
-    messageId?: string;
-    id: number;
-}
-export interface PersistedTabs {
-    [userId: string]: {
-        openTabs: ChannelTabsProps[],
-        openTabIndex: number;
-    };
-}
 
 export interface Bookmark {
     channelId: string;
