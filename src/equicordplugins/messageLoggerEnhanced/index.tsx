@@ -23,7 +23,7 @@ import * as LoggedMessageManager from "./LoggedMessageManager";
 import { addMessage } from "./LoggedMessageManager";
 import { settings } from "./settings";
 import { FetchMessagesResponse, LoadMessagePayload, LoggedMessage, LoggedMessageJSON, MessageCreatePayload, MessageDeleteBulkPayload, MessageDeletePayload, MessageUpdatePayload } from "./types";
-import { cleanUpCachedMessage, cleanupUserObject, getNative, isGhostPinged, mapTimestamp, messageJsonToMessageClass, reAddDeletedMessages } from "./utils";
+import { cleanUpCachedMessage, cleanupUserObject, getNative, hasPingged, isGhostPinged, mapTimestamp, messageJsonToMessageClass, reAddDeletedMessages } from "./utils";
 import { removeContextMenuBindings, setupContextMenuPatches } from "./utils/contextMenu";
 import { shouldIgnore } from "./utils/index";
 import { LimitedMap } from "./utils/LimitedMap";
@@ -134,7 +134,7 @@ async function messageUpdateHandler(payload: MessageUpdatePayload) {
             authorId: payload.message?.author?.id,
             bot: (payload.message?.author as any)?.bot,
             flags: payload.message?.flags,
-            ghostPinged: isGhostPinged(payload.message as any),
+            ghostPinged: isGhostPinged(payload.message as any) || hasPingged(cachedMessage),
             isCachedByUs: cachedMessage?.ourCache ?? false
         })
     ) {
@@ -182,7 +182,7 @@ function messageCreateHandler(payload: MessageCreatePayload) {
             settings.store.whitelistedIds
                 .split(",")
                 .some(e => ids.includes(e));
-        if (!isWhitelisted) {
+        if (!isWhitelisted && !(settings.store.alwaysLogMentions && hasPingged(payload.message))) {
             return; // dont cache messages from servers when cacheMessagesFromServers is disabled and not whitelisted.
         }
     }

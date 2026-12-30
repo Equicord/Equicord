@@ -130,7 +130,7 @@ export function shouldIgnore({ channelId, authorId, guildId, flags, bot, ghostPi
 
     if ((ignoreWebhooks && webhookId) && !isAuthorWhitelisted) return true;
 
-    if (ghostPinged) return false; // keep
+    if (settings.store.alwaysLogMentions && ghostPinged) return false; // keep
 
     // author has highest priority
     if (isAuthorWhitelisted) return false; // keep

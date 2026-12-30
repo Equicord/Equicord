@@ -132,6 +132,12 @@ export const settings = definePluginSettings({
         description: "Always log DMs",
     },
 
+    alwaysLogMentions: {
+        default: true,
+        type: OptionType.BOOLEAN,
+        description: "Always log messages that mention you, including @everyone and role mentions, even if the server is not whitelisted.",
+    },
+
     alwaysLogCurrentChannel: {
         default: true,
         type: OptionType.BOOLEAN,

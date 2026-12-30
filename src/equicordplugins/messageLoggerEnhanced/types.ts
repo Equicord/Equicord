@@ -30,6 +30,7 @@ export interface LoggedAttachment extends MessageAttachment {
 export type RefrencedMessage = LoggedMessageJSON & { message_id: string; };
 export interface LoggedMessageJSON extends Omit<LoggedMessage, "timestamp"> {
     mention_everyone?: string;
+    mention_roles?: string[];
     guildId?: string;
     guild_id?: string;
     ghostPinged?: boolean;
