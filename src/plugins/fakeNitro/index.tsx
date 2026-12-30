@@ -146,6 +146,12 @@ const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    enableFavoritesBypass: {
+        description: "Allow adding up to 200 favorite channels without Nitro",
+        type: OptionType.BOOLEAN,
+        default: true,
+        restartNeeded: true
+    },
     useStickerHyperLinks: {
         description: "Whether to use hyperlinks when sending fake stickers",
         type: OptionType.BOOLEAN,
@@ -415,6 +421,14 @@ export default definePlugin({
             replacement: {
                 match: /\i\.\i\.isPremiumAtLeast.{0,30}\.TIER_2\)/,
                 replace: "true"
+            }
+        },
+        {
+            find: "canUpsellFavoriteLimit:!",
+            predicate: () => settings.store.enableFavoritesBypass,
+            replacement: {
+                match: /favoriteLimit:\i\?200:3,canUpsellFavoriteLimit:!\i/,
+                replace: "favoriteLimit:200,canUpsellFavoriteLimit:false"
             }
         },
         // Remove boost requirements to stream with high quality
