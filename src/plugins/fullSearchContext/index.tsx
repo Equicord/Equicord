@@ -19,12 +19,12 @@
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { migratePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
-import { getIntlMessage } from "@utils/discord";
+import { getIntlMessage, insertTextIntoChatInputBox } from "@utils/discord";
 import { NoopComponent } from "@utils/react";
 import definePlugin from "@utils/types";
-import { Message } from "@vencord/discord-types";
+import { Message, User } from "@vencord/discord-types";
 import { filters, findByCodeLazy, waitFor } from "@webpack";
-import { ChannelStore, ContextMenuApi, UserStore } from "@webpack/common";
+import { ChannelStore, ComponentDispatch, ContextMenuApi, Menu, UserStore } from "@webpack/common";
 
 const useMessageMenu = findByCodeLazy(".MESSAGE,commandTargetId:");
 
@@ -77,12 +77,31 @@ const contextMenuPatch: NavContextMenuPatchCallback = (children, props: MessageA
     );
 };
 
+interface UserContextProps {
+    user: User;
+    showMediaItems?: boolean;
+}
+
+const userContextMenuPatch: NavContextMenuPatchCallback = (children, { user, showMediaItems }: UserContextProps) => {
+    if (!showMediaItems || findGroupChildrenByChildId("mention", children) || !ComponentDispatch.hasSubscribers("INSERT_TEXT")) return;
+
+    const group = findGroupChildrenByChildId("user-profile", children);
+    group?.splice(group.findIndex(c => c?.props?.id === "user-profile") + 1, 0,
+        <Menu.MenuItem
+            id="mention"
+            label={getIntlMessage("MENTION")}
+            action={() => insertTextIntoChatInputBox(`<@${user.id}> `)}
+        />
+    );
+};
+
 migratePluginSettings("FullSearchContext", "SearchReply");
 export default definePlugin({
     name: "FullSearchContext",
-    description: "Makes the message context menu in message search results have all options you'd expect",
+    description: "Makes the message context menu in message search results have all options you'd expect and adds a mention option for users in voice channels.",
     tags: ["Utility"],
     authors: [Devs.Ven, Devs.Aria],
+    isModified: true,
 
     patches: [{
         find: "search-result-${",
@@ -108,6 +127,7 @@ export default definePlugin({
     },
 
     contextMenus: {
-        "message-actions": contextMenuPatch
+        "message-actions": contextMenuPatch,
+        "user-context": userContextMenuPatch
     }
 });
