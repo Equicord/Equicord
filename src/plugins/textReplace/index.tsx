@@ -19,9 +19,11 @@
 import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
+import { getUserSettingLazy } from "@api/UserSettings";
 import { Button } from "@components/Button";
 import { ExpandableSection } from "@components/ExpandableCard";
 import { Flex } from "@components/Flex";
+import { FormSwitch } from "@components/FormSwitch";
 import { Heading } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
@@ -30,12 +32,18 @@ import { TooltipContainer } from "@components/TooltipContainer";
 import { Devs, EquicordDevs, SUPPORT_CHANNEL_IDS } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
+import { escapeRegExp } from "@utils/text";
 import definePlugin, { OptionType } from "@utils/types";
 import { chooseFile, saveFile } from "@utils/web";
-import { Message } from "@vencord/discord-types";
+import { Channel, Message } from "@vencord/discord-types";
+import { findByPropsLazy } from "@webpack";
 import { React, Select, showToast, TextInput, UserStore, useState } from "@webpack/common";
 
 const cl = classNameFactory("vc-textReplace-");
+const Transforms = findByPropsLazy("insertNodes", "textToText");
+const Editor = findByPropsLazy("start", "end", "toSlateRange");
+const EditorHistory = findByPropsLazy("withSingleEntry", "withMergedEntry");
+const LegacyChatInput = getUserSettingLazy<boolean>("textAndImages", "useLegacyChatInput")!;
 
 interface Rule {
     name?: string;
@@ -44,7 +52,14 @@ interface Rule {
     onlyIfIncludes: string;
     onlyIfNotIncludes?: string;
     scope: string;
+    live?: boolean;
     id: string;
+}
+
+interface SlateEditor {
+    children: { type: string; children: { text: string; }[]; }[];
+    selection: { anchor: { path: number[]; offset: number; }; } | null;
+    insertText(text: string): void;
 }
 
 interface TextReplaceProps {
@@ -239,7 +254,7 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
         rulesArray.splice(index, 1);
     }
 
-    function onChange(e: string, index: number, key: string) {
+    function onChange(e: string | boolean, index: number, key: string) {
         rulesArray[index][key] = e;
 
         // If a rule is empty after editing and is not the last rule, remove it
@@ -367,6 +382,15 @@ function TextReplace({ title, description, rulesArray, isRegex = false }: TextRe
                                             serialize={e => e}
                                         />
                                     </div>
+                                    {rule.scope !== "othersMessages" && (
+                                        <FormSwitch
+                                            className={Margins.top8}
+                                            title="Replace while typing"
+                                            value={rule.live ?? false}
+                                            onChange={e => onChange(e, index, "live")}
+                                            hideBorder
+                                        />
+                                    )}
                                     {isRegex && renderFindError(rule.find)}
                                     <Button
                                         className={cl("delete-button")}
@@ -430,7 +454,7 @@ function TextReplaceTesting() {
     );
 }
 
-function applyRules(content: string, scope: "myMessages" | "othersMessages" | "allMessages"): string {
+function applyRules(content: string, scope: "myMessages" | "othersMessages" | "allMessages", skipLive = false): string {
     if (content.length === 0) {
         return content;
     }
@@ -440,6 +464,11 @@ function applyRules(content: string, scope: "myMessages" | "othersMessages" | "a
         if (rule.onlyIfIncludes && !content.includes(rule.onlyIfIncludes)) continue;
         if (rule.onlyIfNotIncludes && content.includes(rule.onlyIfNotIncludes)) continue;
         if (rule.scope !== "allMessages" && rule.scope !== scope && scope !== "allMessages") continue;
+        if (skipLive && rule.live) {
+            if (rule.find.trim() && rule.find.endsWith(" ") && ` ${content} `.endsWith(rule.find))
+                content = (` ${content} `.slice(0, -rule.find.length) + rule.replace.replaceAll("\\n", "\n")).replace(/^\s|\s$/g, "");
+            continue;
+        }
 
         content = ` ${content} `.replaceAll(rule.find, rule.replace.replaceAll("\\n", "\n")).replace(/^\s|\s$/g, "");
     }
@@ -449,6 +478,7 @@ function applyRules(content: string, scope: "myMessages" | "othersMessages" | "a
         if (rule.onlyIfIncludes && !content.includes(rule.onlyIfIncludes)) continue;
         if (rule.onlyIfNotIncludes && content.includes(rule.onlyIfNotIncludes)) continue;
         if (rule.scope !== "allMessages" && rule.scope !== scope && scope !== "allMessages") continue;
+        if (skipLive && rule.live) continue;
 
         try {
             const regex = stringToRegex(rule.find);
@@ -482,12 +512,88 @@ const TEXT_REPLACE_RULES_EXEMPT_CHANNEL_IDS = [
 export default definePlugin({
     name: "TextReplace",
     description: "Replace text in your messages. You can find pre-made rules in the #textreplace-rules channel in Vencord's Server",
-    dependencies: ["MessagePopoverAPI"],
+    dependencies: ["MessagePopoverAPI", "UserSettingsAPI"],
     tags: ["Chat", "Customisation", "Utility"],
     authors: [Devs.AutumnVN, Devs.TheKodeToad, EquicordDevs.Etorix, EquicordDevs.Ape, EquicordDevs.rot],
     isModified: true,
     settings,
     modifyIncomingMessage,
+
+    withLiveReplace(editor: SlateEditor, { channel, chatInputType }: { channel: Channel; chatInputType: { commands?: object; }; }) {
+        if (!chatInputType.commands || TEXT_REPLACE_RULES_EXEMPT_CHANNEL_IDS.includes(channel.id)) return editor;
+
+        const { insertText } = editor;
+        let isReplacing = false;
+
+        editor.insertText = inserted => {
+            insertText(inserted);
+            if (isReplacing || !inserted || !editor.selection) return;
+
+            const { path, offset } = editor.selection.anchor;
+            const block = editor.children[path[0]];
+            if (block.type === "applicationCommand") return;
+
+            const { text } = block.children[path[1]];
+            const message = Editor.string(editor, []);
+            const prefix = path[1] ? ">" : path[0] ? "\n" : "";
+            const suffix = path[1] < block.children.length - 1 ? "<" : path[0] < editor.children.length - 1 ? "\n" : "";
+            const original = prefix + text + suffix;
+            let content = original;
+            let to = prefix.length + offset;
+            let from = to - inserted.length;
+
+            for (const key of RULE_SETTINGS) {
+                for (const rule of settings.plain[key]) {
+                    if (!rule.live || !rule.find || rule.scope === "othersMessages") continue;
+                    if (rule.onlyIfIncludes && !message.includes(rule.onlyIfIncludes)) continue;
+                    if (rule.onlyIfNotIncludes && message.includes(rule.onlyIfNotIncludes)) continue;
+
+                    const startsWithSpace = key === "stringRules" && rule.find.startsWith(" ");
+                    const replace = rule.replace.replaceAll("\\n", "\n");
+
+                    try {
+                        const regex = key === "regexRules"
+                            ? stringToRegex(rule.find)
+                            : new RegExp(startsWithSpace ? `(?:^| )${escapeRegExp(rule.find.slice(1))}` : escapeRegExp(rule.find));
+                        const flags = regex.flags.replace(/[gy]/g, "");
+                        const globalRegex = new RegExp(regex, flags + "g");
+                        const stickyRegex = new RegExp(regex, flags + "y");
+
+                        const previousMatches = [...(content.slice(0, from) + content.slice(to)).matchAll(globalRegex)];
+                        const matches = [...content.matchAll(globalRegex)].filter(({ 0: match, index }) => {
+                            const end = index + match.length;
+                            return match && index >= prefix.length && end <= content.length - suffix.length && index < to && (end > from || end === from && !previousMatches.some(m => m.index === index && m[0] === match));
+                        });
+
+                        for (const { 0: match, index } of matches.reverse()) {
+                            stickyRegex.lastIndex = index;
+                            const replaced = content.replace(stickyRegex, startsWithSpace && !match.startsWith(" ") ? replace.replace(/^ /, "") : replace);
+
+                            from = Math.min(from, index);
+                            to = Math.max(to, index + match.length) + replaced.length - content.length;
+                            content = replaced;
+                        }
+                    } catch (e) {
+                        new Logger("TextReplace").error(`Invalid regex: ${rule.find}`);
+                    }
+                }
+            }
+
+            if (content === original) return;
+
+            isReplacing = true;
+            EditorHistory.withSingleEntry(editor, () => {
+                Transforms.select(editor, {
+                    anchor: { path, offset: from - prefix.length },
+                    focus: { path, offset: to - prefix.length + original.length - content.length }
+                });
+                editor.insertText(content.slice(from, to));
+            });
+            isReplacing = false;
+        };
+
+        return editor;
+    },
 
     patches: [
         {
@@ -495,6 +601,13 @@ export default definePlugin({
             replacement: {
                 match: /(let{toAST:.{0,125}?)\(\i\?\?\i\).content/,
                 replace: "const textReplaceContent=$self.modifyIncomingMessage(arguments[2]?.contentMessage??arguments[1]);$1textReplaceContent"
+            }
+        },
+        {
+            find: 'isMac="MacIntel"===navigator.platform',
+            replacement: {
+                match: /(?<=\i\(\{\.\.\.(\i),editor:)\i(?=,windowContext:)/,
+                replace: "$self.withLiveReplace($&,$1)"
             }
         },
     ],
@@ -506,9 +619,9 @@ export default definePlugin({
         regexRules.forEach(normalizeRule);
     },
 
-    onBeforeMessageSend(channelId, msg) {
+    onBeforeMessageSend(channelId, msg, _, { type }) {
         // Replacing text in channels used for sharing/requesting rules may be messy.
         if (TEXT_REPLACE_RULES_EXEMPT_CHANNEL_IDS.includes(channelId)) return;
-        msg.content = applyRules(msg.content, "myMessages");
+        msg.content = applyRules(msg.content, "myMessages", !!type.commands && !LegacyChatInput.getSetting());
     }
 });
