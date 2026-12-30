@@ -57,6 +57,12 @@ export const settings = definePluginSettings({
         default: false
     },
 
+    showDayOfWeek: {
+        type: OptionType.BOOLEAN,
+        description: "Show the day of the week next to time.",
+        default: false
+    },
+
     showTimezoneInfo: {
         type: OptionType.BOOLEAN,
         description: "Show timezone info next to time",
@@ -209,7 +215,11 @@ const TimestampComponent = ErrorBoundary.wrap(({ userId, timestamp, type }: Prop
 
     if (!timezone) return null;
 
-    const shortTime = getTime(timezone, currentTime, { hour: "numeric", minute: "numeric" });
+    const shortTime = getTime(timezone, currentTime, {
+        weekday: settings.store.showDayOfWeek ? "short" : undefined,
+        hour: "numeric",
+        minute: "numeric"
+    });
     let displayTime = shortTime;
     let isLocal = false;
 
