@@ -20,3 +20,8 @@
 .vc-equitweaks-group-misc.vc-equitweaks-group-collapsed ~ * {
     display: none !important;
 }
+
+[data-vc-unfavorited] > :is(img, video) {
+    filter: grayscale(1);
+    opacity: 0.4;
+}

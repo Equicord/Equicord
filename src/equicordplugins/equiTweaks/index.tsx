@@ -30,6 +30,11 @@ migratePluginToSettings(true, "EquiTweaks", "GuildTagSettings", "disableAdoptTag
 migratePluginToSettings(true, "EquiTweaks", "ShowAllBadges", "showAllBadges");
 migratePluginToSettings(true, "EquiTweaks", "GifPickerTyping", "gifPickerTyping");
 
+interface FavoriteGif {
+    url: string;
+    order: number;
+}
+
 const cl = classNameFactory("vc-equitweaks-");
 const fetchSafetyHub: () => Promise<void> = findByCodeLazy("SAFETY_HUB_FETCH_START");
 
@@ -129,6 +134,12 @@ const settings = definePluginSettings({
     gifPickerTyping: {
         type: OptionType.BOOLEAN,
         description: "Shows you as typing while the GIF picker is open",
+        restartNeeded: true,
+        default: false,
+    },
+    undoGifUnfavorite: {
+        type: OptionType.BOOLEAN,
+        description: "Keeps unfavorited GIFs grayed out in the GIF picker until you close it, so you can favorite them again",
         restartNeeded: true,
         default: false,
     },
@@ -472,6 +483,52 @@ export default definePlugin({
                 replace: "$self.useGifPickerTyping();"
             },
             predicate: () => settings.store.gifPickerTyping
+        },
+        {
+            find: '.sortBy("order").reverse().value()',
+            replacement: {
+                match: /\i\.useMemo\(\(\)=>\i\(\)\(\i\)\.map\(.{0,100}?\.sortBy\("order"\)\.reverse\(\).{0,100}?\.value\(\),\[\i,\i\]\)/,
+                replace: "$self.useUnfavoritedGifs($&)"
+            },
+            predicate: () => settings.store.undoGifUnfavorite
+        },
+        {
+            find: ".GIF_UNFAVORITED,",
+            replacement: [
+                {
+                    match: /(?<=\.max\()Object\.values\(\i\.gifs\)/,
+                    replace: "[...$&,...$self.unfavoritedGifs.values()]"
+                },
+                {
+                    match: /\.gifs\[(\i)\]=\{.{0,100}?\.categoryIds\?\?\[\]/,
+                    replace: "$&,...$self.unfavoritedGifs.get($1)"
+                }
+            ],
+            predicate: () => settings.store.undoGifUnfavorite
+        },
+        {
+            find: "renderEmptyFavorites()",
+            replacement: {
+                match: /"data-selected":\i,/,
+                replace: '$&"data-vc-unfavorited":this.props.item.vcUnfavorited,'
+            },
+            predicate: () => settings.store.undoGifUnfavorite
+        },
+        {
+            find: "renderHeaderContent()",
+            replacement: {
+                match: /\i\[(\i)\.url\](?=\?\.categoryIds\.includes\()/,
+                replace: "($&??$1)"
+            },
+            predicate: () => settings.store.undoGifUnfavorite
+        },
+        {
+            find: ".categories.length>=100",
+            replacement: {
+                match: /\i\[(\i)\.url\](?=\?\.categoryIds\))/,
+                replace: "($&??$1)"
+            },
+            predicate: () => settings.store.undoGifUnfavorite
         }
     ],
     commands: [
@@ -532,6 +589,21 @@ export default definePlugin({
             const interval = setInterval(type, 8000);
             return () => clearInterval(interval);
         }, [channelId]);
+    },
+    unfavoritedGifs: new Map<string, FavoriteGif>(),
+    useUnfavoritedGifs(favorites: FavoriteGif[]) {
+        const previous = React.useRef(favorites);
+
+        React.useEffect(() => () => this.unfavoritedGifs.clear(), []);
+
+        return React.useMemo(() => {
+            previous.current.forEach(gif => this.unfavoritedGifs.set(gif.url, gif));
+            favorites.forEach(gif => this.unfavoritedGifs.delete(gif.url));
+            previous.current = favorites;
+
+            const unfavorited = Array.from(this.unfavoritedGifs.values(), gif => ({ ...gif, vcUnfavorited: true }));
+            return [...favorites, ...unfavorited].sort((a, b) => b.order - a.order);
+        }, [favorites]);
     },
     getPlatformUrl(platform, args) {
         switch (platform) {
