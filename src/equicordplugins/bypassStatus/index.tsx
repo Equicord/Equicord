@@ -55,15 +55,16 @@ function processIds(value: string): string {
 async function showNotification(message: Message, guildId: string | undefined): Promise<void> {
     try {
         const channel = ChannelStore.getChannel(message.channel_id);
-        const channelRegex = /<#(\d{19})>/g;
-        const userRegex = /<@(\d{18})>/g;
+        const channelRegex = /<#(\d{17,20})>/g;
+        const userRegex = /<@!?(\d{17,20})>/g;
 
         message.content = message.content.replace(channelRegex, (match: any, channelId: string) => {
             return `#${ChannelStore.getChannel(channelId)?.name}`;
         });
 
         message.content = message.content.replace(userRegex, (match: any, userId: string) => {
-            return `@${(UserStore.getUser(userId) as any).globalName}`;
+            const user = UserStore.getUser(userId);
+            return user ? `@${user.globalName ?? user.username}` : match;
         });
 
         await Notifications.showNotification({
