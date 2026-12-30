@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { NativeSettings } from "@main/settings";
 import { dialog, IpcMainInvokeEvent } from "electron";
 
 const DISCORD_ATTACHMENT_BASE_URL = "https://cdn.discordapp.com/attachments/";
@@ -17,14 +18,21 @@ export async function fetchDiscordAttachment(
         const attachmentUrl = getDiscordAttachmentUrl(pathAndQuery);
         if (!attachmentUrl) return { success: false, error: "Invalid Discord attachment path" };
 
-        const previewDialog = await dialog.showMessageBox({
-            title: "Preview ZIP attachment",
-            message: "Discord is about to fetch this ZIP attachment for preview.",
-            type: "question",
-            detail: `Attachment: ${getAttachmentFileName(pathAndQuery)}\n\nIf you did not request this intentionally, choose Cancel.`,
-            buttons: ["Cancel", "Preview ZIP"]
-        });
-        if (previewDialog.response !== 1) return { success: false, error: "ZIP preview was cancelled." };
+        if (!NativeSettings.store.plugins.ZipPreview?.skipConfirmation) {
+            const previewDialog = await dialog.showMessageBox({
+                title: "Preview ZIP attachment",
+                message: "Discord is about to fetch this ZIP attachment for preview.",
+                type: "question",
+                detail: `Attachment: ${getAttachmentFileName(pathAndQuery)}\n\nIf you did not request this intentionally, choose Cancel.`,
+                buttons: ["Cancel", "Preview ZIP"],
+                checkboxLabel: "Don't ask again for any ZIP attachment"
+            });
+            if (previewDialog.response !== 1) return { success: false, error: "ZIP preview was cancelled." };
+
+            if (previewDialog.checkboxChecked) {
+                NativeSettings.store.plugins.ZipPreview = { skipConfirmation: true };
+            }
+        }
 
         const response = await fetch(attachmentUrl);
         if (!response.ok) return { success: false, error: `Fetch failed: ${response.status} ${response.statusText}` };
@@ -36,6 +44,10 @@ export async function fetchDiscordAttachment(
     } catch (error) {
         return { success: false, error: error instanceof Error ? error.message : "Unknown error" };
     }
+}
+
+export function resetConfirmation() {
+    delete NativeSettings.store.plugins.ZipPreview;
 }
 
 async function readLimitedResponse(response: Response): Promise<ArrayBuffer> {
