@@ -188,7 +188,7 @@ export default definePlugin({
         if (!userId) return null;
 
         const channel = ChannelStore.getChannel(message.channel_id);
-        const isDM = channel.isDM();
+        const isDM = channel?.isDM();
         if (userId === UserStore.getCurrentUser()?.id) {
             if (!settings.store.showOnSelf || !isDM) return null;
             return <StreakBadge userId={channel.recipients[0]} />;
