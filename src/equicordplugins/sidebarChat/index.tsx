@@ -75,7 +75,7 @@ const SidebarComponents = mapMangledModuleLazy("ChannelChatResizableSidebar", {
 });
 const ChannelHeader = findComponentByCodeLazy("`channel-${");
 const PopoutWindow = findComponentByCodeLazy("Missing guestWindow reference");
-const FullChannelView = findComponentByCodeLazy("showFollowButton:");
+const FullChannelView = findComponentByCodeLazy("providedChannel:");
 const WanderingCubesLoading = findComponentByCodeLazy('="wanderingCubes"');
 
 const ChatInputTypes = findByPropsLazy("FORM", "NORMAL");
