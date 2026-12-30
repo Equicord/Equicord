@@ -12,7 +12,7 @@ import { Message } from "@vencord/discord-types";
 import { findComponentByCodeLazy } from "@webpack";
 import { React, useRef, useState } from "@webpack/common";
 
-const CloseButton = findComponentByCodeLazy("CLOSE_BUTTON_LABEL");
+const CloseButton = findComponentByCodeLazy("CLOSE_BUTTON_LABEL,icon:");
 import type { RefObject } from "react";
 
 import { jumper } from "./index";

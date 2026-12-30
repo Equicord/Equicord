@@ -48,7 +48,7 @@ export const ModalContent = LazyComponent(() => (Modals as any).ModalContent) as
 export const ModalFooter = LazyComponent(() => (Modals as any).ModalFooter) as never;
 /** @deprecated Migrate to new Modals */
 export const ModalCloseButton = LazyComponent(() => (Modals as any).ModalCloseButton) as never;
-export const CloseButton = findComponentByCodeLazy("CLOSE_BUTTON_LABEL");
+export const CloseButton = findComponentByCodeLazy("CLOSE_BUTTON_LABEL,icon:");
 
 /** @deprecated Migrate to new Modals */
 export const ModalAPI = {
