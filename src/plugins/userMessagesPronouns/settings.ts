@@ -44,5 +44,16 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Enable or disable showing pronouns for yourself",
         default: true
+    },
+    autoLoad: {
+        type: OptionType.BOOLEAN,
+        description: "Slowly load missing pronouns for people in the chat you have open. Sends extra requests to Discord.",
+        default: false
+    },
+    autoLoadDelay: {
+        type: OptionType.SLIDER,
+        description: "Seconds to wait between each loaded profile",
+        markers: [2, 5, 10, 20, 30, 60],
+        default: 5
     }
 });

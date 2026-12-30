@@ -22,6 +22,7 @@ import definePlugin from "@utils/types";
 
 import { CompactPronounsChatComponentWrapper, PronounsChatComponentWrapper } from "./PronounsChatComponent";
 import { settings } from "./settings";
+import { cachePronouns, loadCache } from "./utils";
 
 migratePluginSettings("UserMessagesPronouns", "PronounDB");
 export default definePlugin({
@@ -29,6 +30,7 @@ export default definePlugin({
     authors: [Devs.Tyman, Devs.TheKodeToad, Devs.Ven, Devs.Elvyra],
     description: "Adds pronouns to chat user messages",
     tags: ["Chat", "Appearance"],
+    isModified: true,
     settings,
 
     patches: [
@@ -51,6 +53,12 @@ export default definePlugin({
             ]
         }
     ],
+
+    flux: {
+        USER_PROFILE_FETCH_SUCCESS: cachePronouns
+    },
+
+    start: loadCache,
 
     PronounsChatComponentWrapper,
     CompactPronounsChatComponentWrapper,

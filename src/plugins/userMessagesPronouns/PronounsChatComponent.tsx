@@ -22,10 +22,10 @@ import { getIntlMessage } from "@utils/discord";
 import { classes } from "@utils/misc";
 import { Message } from "@vencord/discord-types";
 import { findCssClassesLazy } from "@webpack";
-import { Tooltip, UserStore } from "@webpack/common";
+import { Tooltip, useEffect, UserStore } from "@webpack/common";
 
 import { settings } from "./settings";
-import { useFormattedPronouns } from "./utils";
+import { queuePronouns, useFormattedPronouns } from "./utils";
 
 const TimestampClasses = findCssClassesLazy("timestampInline", "timestamp");
 const MessageDisplayCompact = getUserSettingLazy("textAndImages", "messageDisplayCompact")!;
@@ -43,6 +43,8 @@ function shouldShow(message: Message): boolean {
 
 function PronounsChatComponent({ message }: { message: Message; }) {
     const pronouns = useFormattedPronouns(message.author.id);
+
+    useEffect(() => queuePronouns(message.author.id), [message.author.id]);
 
     return pronouns && (
         <Tooltip text={getIntlMessage("USER_PROFILE_PRONOUNS")}>
