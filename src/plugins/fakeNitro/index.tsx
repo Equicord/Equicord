@@ -30,7 +30,7 @@ import definePlugin, { OptionType } from "@utils/types";
 import type { CloudUpload as TCloudUpload, Emoji, Message, RenderModalProps, Sticker } from "@vencord/discord-types";
 import { CloudUploadPlatform, StickerFormatType } from "@vencord/discord-types/enums";
 import { findByCodeLazy, findByPropsLazy, findLazy, proxyLazyWebpack } from "@webpack";
-import { ChannelStore, DraftType, EmojiStore, FluxDispatcher, GuildMemberStore, IconUtils, openModal, OverridePremiumTypeStore, PermissionsBits, PermissionStore, StickersStore, UploadAttachmentStore, UploadHandler, UserSettingsActionCreators, UserSettingsProtoStore } from "@webpack/common";
+import { AuthenticationStore, ChannelStore, DraftType, EmojiStore, FluxDispatcher, GuildMemberStore, IconUtils, openModal, OverridePremiumTypeStore, PermissionsBits, PermissionStore, StickersStore, UploadAttachmentStore, UploadHandler, UserSettingsActionCreators, UserSettingsProtoStore } from "@webpack/common";
 import { applyPalette, GIFEncoder, quantize } from "gifenc";
 import type { ReactElement, ReactNode } from "react";
 
@@ -50,6 +50,7 @@ const logger = new Logger("FakeNitro");
 const PreloadedUserSettingsActionCreators = proxyLazyWebpack(() => UserSettingsActionCreators.PreloadedUserSettingsActionCreators);
 const AppearanceSettingsActionCreators = proxyLazyWebpack(() => searchProtoClassField("appearance", PreloadedUserSettingsActionCreators.ProtoClass));
 const ClientThemeSettingsActionsCreators = proxyLazyWebpack(() => searchProtoClassField("clientThemeSettings", AppearanceSettingsActionCreators));
+const FavoritesSettingsActionCreators = proxyLazyWebpack(() => searchProtoClassField("favorites", PreloadedUserSettingsActionCreators.ProtoClass));
 
 const isUnusableRoleSubscriptionEmoji = findByCodeLazy(".getUserIsAdmin(");
 
@@ -147,10 +148,16 @@ const settings = definePluginSettings({
         restartNeeded: true
     },
     enableFavoritesBypass: {
-        description: "Allow adding up to 200 favorite channels without Nitro",
+        description: "Allow adding unlimited favorite channels. Any over Discord's limit are only saved on this client.",
         type: OptionType.BOOLEAN,
         default: true,
         restartNeeded: true
+    },
+    localFavorites: {
+        description: "Favorite channels over Discord's limit per account",
+        type: OptionType.CUSTOM,
+        default: {} as Record<string, Record<string, object>>,
+        hidden: true
     },
     useStickerHyperLinks: {
         description: "Whether to use hyperlinks when sending fake stickers",
@@ -428,7 +435,23 @@ export default definePlugin({
             predicate: () => settings.store.enableFavoritesBypass,
             replacement: {
                 match: /favoriteLimit:\i\?200:3,canUpsellFavoriteLimit:!\i/,
-                replace: "favoriteLimit:200,canUpsellFavoriteLimit:false"
+                replace: "favoriteLimit:Infinity,canUpsellFavoriteLimit:false"
+            }
+        },
+        {
+            find: "limit:200,canUpsell:",
+            predicate: () => settings.store.enableFavoritesBypass,
+            replacement: {
+                match: /\i\(\)\.size\(\i\)>=200(?=\)return{limit:200)/,
+                replace: "false"
+            }
+        },
+        {
+            find: '"UserSettingsProtoLastWriteTimes"',
+            predicate: () => settings.store.enableFavoritesBypass,
+            replacement: {
+                match: /(?<=\(this\.ProtoClass,)\i\.protoToSave(?=\))/,
+                replace: "$self.splitFavorites($&)"
             }
         },
         // Remove boost requirements to stream with high quality
@@ -582,6 +605,8 @@ export default definePlugin({
         return (OverridePremiumTypeStore.getState().premiumTypeActual ?? 0) > 1;
     },
 
+    syncedFavorites: [] as string[],
+
     handleProtoChange(proto: any, user: any) {
         try {
             if (proto == null || typeof proto === "string") return;
@@ -600,9 +625,48 @@ export default definePlugin({
 
                 proto.appearance = appearanceSettingsOverwrite;
             }
+
+            if (proto.favorites && settings.store.enableFavoritesBypass) {
+                const { favoriteChannels } = proto.favorites;
+                this.syncedFavorites = Object.keys(favoriteChannels);
+
+                proto.favorites = FavoritesSettingsActionCreators.create({
+                    ...proto.favorites,
+                    favoriteChannels: {
+                        ...favoriteChannels,
+                        ...settings.store.localFavorites[user?.id ?? AuthenticationStore.getId()],
+                        ...favoriteChannels
+                    }
+                });
+            }
         } catch (err) {
             new Logger("FakeNitro").error(err);
         }
+    },
+
+    splitFavorites(proto: any) {
+        if (!proto.favorites || !settings.store.enableFavoritesBypass) return proto;
+
+        const favorites = Object.entries<any>(proto.favorites.favoriteChannels);
+        const categories = favorites.filter(([, favorite]) => favorite.type === 2);
+        const channels = favorites.filter(([, favorite]) => favorite.type !== 2);
+        const limit = Math.max(
+            OverridePremiumTypeStore.getState().premiumTypeActual === 2 ? 200 - categories.length : 3,
+            channels.filter(([id]) => this.syncedFavorites.includes(id)).length
+        );
+
+        settings.store.localFavorites = {
+            ...settings.plain.localFavorites,
+            [AuthenticationStore.getId()]: JSON.parse(JSON.stringify(Object.fromEntries(channels.slice(limit))))
+        };
+
+        return {
+            ...proto,
+            favorites: {
+                ...proto.favorites,
+                favoriteChannels: Object.fromEntries([...categories, ...channels.slice(0, limit)])
+            }
+        };
     },
 
     handleGradientThemeSelect(backgroundGradientPresetId: number | undefined, theme: number, original: () => void) {
