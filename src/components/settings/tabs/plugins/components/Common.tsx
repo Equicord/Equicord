@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { Badge } from "@components/Badge";
 import { Text } from "@components/Text";
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
@@ -22,6 +23,7 @@ interface SettingBaseProps<T> {
         enabled: boolean;
     };
     id: string;
+    isNew?: boolean;
     definedSettings: DefinedSettings;
     closePluginSettings(): void;
 }
@@ -46,18 +48,22 @@ export function resolveError(isValidResult: boolean | string) {
 interface SettingsSectionProps extends PropsWithChildren {
     name?: string;
     id: string;
+    isNew?: boolean;
     description: string;
     error?: string | null;
     inlineSetting?: boolean;
     tag?: "label" | "div";
 }
 
-export function SettingsSection({ tag: Tag = "div", name, id, description, error, inlineSetting, children }: SettingsSectionProps) {
+export function SettingsSection({ tag: Tag = "div", name, id, isNew, description, error, inlineSetting, children }: SettingsSectionProps) {
     return (
         <Tag className={cl("section")}>
             <div className={classes(cl("content"), inlineSetting && cl("inline"))}>
                 <div className={cl("label")}>
-                    <Text className={cl("title")} size="md" weight="medium">{name ?? wordsToTitle(wordsFromCamel(id))}</Text>
+                    <Text className={cl("title")} size="md" weight="medium">
+                        {name ?? wordsToTitle(wordsFromCamel(id))}
+                        {isNew && <Badge text="NEW" variant="danger" />}
+                    </Text>
                     {description && <Text className={cl("description")} size="sm">{description}</Text>}
                 </div>
                 {children}

@@ -23,6 +23,9 @@
 }
 
 .vc-plugins-setting-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
     color: var(--text-strong);
 }
 

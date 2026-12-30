@@ -22,7 +22,7 @@ import { React, Select, useState } from "@webpack/common";
 
 import { resolveError, SettingProps, SettingsSection, useSettingState } from "./Common";
 
-export function SelectSetting({ setting, pluginSettings, definedSettings, onChange, id }: SettingProps<PluginSettingSelectDef>) {
+export function SelectSetting({ setting, pluginSettings, definedSettings, onChange, id, isNew }: SettingProps<PluginSettingSelectDef>) {
     const def = pluginSettings[id] ?? setting.options?.find(o => o.default)?.value;
 
     const [state, setState] = useSettingState<any>(def ?? null);
@@ -40,7 +40,7 @@ export function SelectSetting({ setting, pluginSettings, definedSettings, onChan
     }
 
     return (
-        <SettingsSection name={setting.displayName} id={id} description={setting.description} error={error}>
+        <SettingsSection name={setting.displayName} id={id} isNew={isNew} description={setting.description} error={error}>
             <Select
                 placeholder={setting.placeholder ?? "Select an option"}
                 options={setting.options}

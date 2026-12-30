@@ -24,7 +24,7 @@ import { resolveError, SettingProps, SettingsSection, useSettingState } from "./
 
 const MAX_SAFE_NUMBER = BigInt(Number.MAX_SAFE_INTEGER);
 
-export function NumberSetting({ setting, pluginSettings, definedSettings, id, onChange }: SettingProps<PluginSettingNumberDef | PluginSettingBigIntDef>) {
+export function NumberSetting({ setting, pluginSettings, definedSettings, id, onChange, isNew }: SettingProps<PluginSettingNumberDef | PluginSettingBigIntDef>) {
     function serialize(value: any) {
         if (setting.type === OptionType.BIGINT) return BigInt(value);
         return Number(value);
@@ -58,7 +58,7 @@ export function NumberSetting({ setting, pluginSettings, definedSettings, id, on
     }
 
     return (
-        <SettingsSection name={setting.displayName} id={id} description={setting.description} error={error}>
+        <SettingsSection name={setting.displayName} id={id} isNew={isNew} description={setting.description} error={error}>
             <TextInput
                 type="number"
                 pattern="-?[0-9]+"

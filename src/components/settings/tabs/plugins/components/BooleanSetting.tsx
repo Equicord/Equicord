@@ -23,7 +23,7 @@ import { React, useState } from "@webpack/common";
 
 import { resolveError, SettingProps, SettingsSection, useSettingState } from "./Common";
 
-export function BooleanSetting({ setting, pluginSettings, definedSettings, id, onChange }: SettingProps<PluginSettingBooleanDef>) {
+export function BooleanSetting({ setting, pluginSettings, definedSettings, id, onChange, isNew }: SettingProps<PluginSettingBooleanDef>) {
     const def = pluginSettings[id] ?? setting.default;
 
     const [state, setState] = useSettingState<boolean>(def ?? false);
@@ -41,7 +41,7 @@ export function BooleanSetting({ setting, pluginSettings, definedSettings, id, o
     }
 
     return (
-        <SettingsSection tag="label" name={setting.displayName} id={id} description={setting.description} error={error} inlineSetting>
+        <SettingsSection tag="label" name={setting.displayName} id={id} isNew={isNew} description={setting.description} error={error} inlineSetting>
             <Switch
                 checked={state}
                 onChange={handleChange}
