@@ -41,6 +41,7 @@ export class CloudUpload extends EventEmitter {
     filename: string;
     id: string;
     isImage: boolean;
+    isPreparing: boolean;
     isThumbnail: boolean;
     isVideo: boolean;
     item: {

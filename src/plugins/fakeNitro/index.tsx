@@ -17,6 +17,7 @@
 */
 
 import { addMessagePreEditListener, addMessagePreSendListener, removeMessagePreEditListener, removeMessagePreSendListener } from "@api/MessageEvents";
+import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { ConfirmModal } from "@components/ConfirmModal";
 import { Paragraph } from "@components/Paragraph";
@@ -893,7 +894,7 @@ export default definePlugin({
                     }
 
                     const draftType = props?.type?.drafts?.type ?? DraftType.ChannelMessage;
-                    if (UploadAttachmentStore.getUploadCount(channelId, draftType) >= MAX_UPLOADS) {
+                    if (!isPluginEnabled("SplitLargeMessages") && UploadAttachmentStore.getUploadCount(channelId, draftType) >= MAX_UPLOADS) {
                         // Sending doesn't check the attachment limit, but promptToUpload shows Discord's error for it, so trigger the error manually
                         UploadHandler.promptToUpload([file], ChannelStore.getChannel(channelId), draftType);
                         return { cancel: true };
