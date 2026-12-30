@@ -255,7 +255,8 @@ export default definePlugin({
             // Do not apply role color if the send fails, otherwise it becomes indistinguishable
             if (message.state === "SEND_FAILED") return;
 
-            const color = getNameColor(message.author?.id, author.colorString) ?? author.colorString;
+            const customColor = ChannelStore.getChannel(message.channel_id)?.isPrivate() ? getCustomColorString(message.author?.id, true) : undefined;
+            const color = customColor ?? getNameColor(message.author?.id, author.colorString) ?? author.colorString;
             if (color != null && messageSaturation !== 0) {
                 const value = `color-mix(in oklab, ${color} ${messageSaturation}%, var({DEFAULT}))`;
 
