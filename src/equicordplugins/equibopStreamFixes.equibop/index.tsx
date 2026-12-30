@@ -120,16 +120,15 @@ export default definePlugin({
             find: "canUseCustomStickersEverywhere:",
             replacement: [
                 {
-                    match: /(?<=canUseHighVideoUploadQuality:function\(\i\)\{)/,
-                    replace: "return true;",
+                    match: /canUseHighVideoUploadQuality:/,
+                    replace: "$&()=>true,_$&",
                 },
                 {
-                    match: /(?<=canStreamQuality:function\(\i,\i\)\{)/,
-                    replace: "return true;",
+                    match: /canStreamQuality:/,
+                    replace: "$&()=>true,_$&",
                 },
             ],
-            predicate: () => settings.store.unlockQualityOptions && !isPluginEnabled(fakeNitro.name) && !Settings.plugins[fakeNitro.name].enableStreamQualityBypass,
-            noWarn: true,
+            predicate: () => settings.store.unlockQualityOptions && !(isPluginEnabled(fakeNitro.name) && Settings.plugins[fakeNitro.name].enableStreamQualityBypass),
         },
         // remove guild premium tier restriction from stream fps options
         {
@@ -138,8 +137,8 @@ export default definePlugin({
                 match: /guildPremiumTier:\i\.\i\.TIER_\d,?/g,
                 replace: "",
             },
-            predicate: () => settings.store.unlockQualityOptions && !isPluginEnabled(fakeNitro.name),
-            noWarn: true,
+            predicate: () => settings.store.unlockQualityOptions && !(isPluginEnabled(fakeNitro.name) && Settings.plugins[fakeNitro.name].enableStreamQualityBypass),
+            noWarn: IS_REPORTER,
         },
         // allow resolutions above 720p at 60fps
         {
