@@ -7,7 +7,7 @@
 import "./VencordTab.css";
 
 import { openNotificationLogModal } from "@api/Notifications/notificationLog";
-import { useSettings } from "@api/Settings";
+import { type Settings, useSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
 import { FormSwitch } from "@components/FormSwitch";
@@ -49,30 +49,15 @@ type KeysOfType<Object, Type> = {
     [K in keyof Object]: Object[K] extends Type ? K : never;
 }[keyof Object];
 
-function Switches() {
-    const settings = useSettings([
-        "useQuickCss",
-        "blockPhoenix",
-        "disableBackgroundOptimization",
-        "enableReactDevtools",
-        "mainWindowFrameless",
-        "frameless",
-        "nativeTitleBar",
-        "noRoundCorners",
-        "transparent",
-        "winCtrlQ",
-        "disableMinSize"
-    ]);
-    const { disableAnalytics } = NoTrack.settings.use(["disableAnalytics"]);
-
-    const Switches = [
+export function getSwitches() {
+    return [
         {
             key: "useQuickCss",
             title: "Enable Custom CSS",
             description: "Apply your configured QuickCSS"
         },
         {
-            value: disableAnalytics,
+            value: NoTrack.settings.store.disableAnalytics,
             updateSetting(newValue) {
                 NoTrack.settings.store.disableAnalytics = newValue;
             },
@@ -148,7 +133,7 @@ function Switches() {
             restartRequired: true
         },
     ] satisfies Array<false | {
-        key: KeysOfType<typeof settings, boolean>;
+        key: KeysOfType<Settings, boolean>;
         reactKey?: string;
         title: string;
         description?: string;
@@ -157,8 +142,25 @@ function Switches() {
         updateSetting?(newValue: boolean): void;
         value?: boolean;
     }>;
+}
 
-    return Switches.map(setting => {
+function Switches() {
+    const settings = useSettings([
+        "useQuickCss",
+        "blockPhoenix",
+        "disableBackgroundOptimization",
+        "enableReactDevtools",
+        "mainWindowFrameless",
+        "frameless",
+        "nativeTitleBar",
+        "noRoundCorners",
+        "transparent",
+        "winCtrlQ",
+        "disableMinSize"
+    ]);
+    NoTrack.settings.use(["disableAnalytics"]);
+
+    return getSwitches().map(setting => {
         if (!setting) {
             return null;
         }

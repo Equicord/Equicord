@@ -138,7 +138,7 @@ function CspErrorCard() {
     );
 }
 
-function ThemesTab() {
+function ThemesTab({ query = "" }: { query?: string; }) {
     const settings = useSettings(["themeLinks", "enabledThemeLinks", "enabledThemes", "enableOnlineThemes", "pinnedThemes", "themeActivationModes.*"]);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -149,12 +149,14 @@ function ThemesTab() {
     const [themeNames, setThemeNames] = useState<Record<string, string>>(() => {
         return settings.themeNames ?? {};
     });
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState(query);
     const [filter, setFilter] = useState(ThemeFilter.All);
 
     useEffect(() => {
         void updateThemes();
     }, []);
+
+    useEffect(() => setSearchQuery(query), [query]);
 
     async function updateThemes() {
         await Promise.allSettled([refreshLocalThemes(), refreshOnlineThemes()]);

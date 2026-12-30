@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { definePluginSettings } from "@api/Settings";
+import { definePluginSettings, Settings } from "@api/Settings";
 import { BackupRestoreIcon, CloudIcon, LogIcon, MainSettingsIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, UpdaterIcon } from "@components/Icons";
 import {
     BackupAndRestoreTab,
@@ -16,13 +16,19 @@ import {
     UpdaterTab,
     VencordTab,
 } from "@components/settings";
+import { pluginMatchesSearch } from "@components/settings/tabs/plugins";
+import { getSwitches } from "@components/settings/tabs/vencord";
+import { getThemeInfo } from "@main/themes";
 import { gitHashShort } from "@shared/vencordUserAgent";
 import { Devs } from "@utils/constants";
 import { isTruthy } from "@utils/guards";
+import { useAwaiter } from "@utils/react";
 import definePlugin, { IconProps, OptionType } from "@utils/types";
-import { waitFor } from "@webpack";
+import { filters, mapMangledModuleLazy, waitFor } from "@webpack";
 import { React } from "@webpack/common";
 import type { ComponentType, PropsWithChildren, ReactNode } from "react";
+
+import Plugins from "~plugins";
 
 const enum LayoutType {
     ROOT = 0,
@@ -55,6 +61,49 @@ let LayoutTypes = {
 };
 waitFor(["SECTION", "SIDEBAR_ITEM", "PANEL", "CUSTOM"], v => LayoutTypes = v);
 
+const SettingsSearch = mapMangledModuleLazy('query:"",isActive:!1,isFocused:!1,selected:null', {
+    store: filters.byProps("useField", "getField")
+});
+
+function useSearchQuery(): string {
+    return SettingsSearch.store?.useField("query") ?? "";
+}
+
+function usePluginQuery() {
+    const query = useSearchQuery();
+    const search = query.toLowerCase();
+    if ("plugins".startsWith(search)) return "";
+
+    return Object.values(Plugins).some(p =>
+        !p.hidden && (p.settings?.def || !p.name.endsWith("API")) && pluginMatchesSearch(p, search)
+    ) ? query : "";
+}
+
+function useThemeQuery() {
+    const query = useSearchQuery();
+    const search = query.toLowerCase();
+    const isSearching = query !== "";
+    const [names] = useAwaiter(async () => {
+        if (!isSearching) return [];
+
+        const localThemes = await VencordNative.themes.getThemesList();
+        const onlineNames = await Promise.all(Settings.themeLinks.map(async link => {
+            if (Settings.themeNames[link]) return Settings.themeNames[link];
+            try {
+                const res = await fetch(link);
+                return res.ok ? getThemeInfo(await res.text(), link).name : "";
+            } catch {
+                return "";
+            }
+        }));
+
+        return [...localThemes.map(t => t.name), ...onlineNames];
+    }, { fallbackValue: [], deps: [isSearching] });
+    if ("themes".startsWith(search)) return "";
+
+    return names.some(name => name.toLowerCase().includes(search)) ? query : "";
+}
+
 type SettingsLocation =
     | "top"
     | "aboveNitro"
@@ -82,6 +131,7 @@ interface EntryOptions {
     panelTitle?: string;
     Component: ComponentType<{}>;
     Icon: ComponentType<IconProps>;
+    useSearchTerms?(): string[];
 }
 
 interface SettingsLayoutBuilder {
@@ -148,7 +198,7 @@ export default definePlugin({
     ],
 
     buildEntry(options: EntryOptions): SettingsLayoutNode {
-        const { key, title, panelTitle = title, Component, Icon } = options;
+        const { key, title, panelTitle = title, Component, Icon, useSearchTerms } = options;
 
         const panel: SettingsLayoutNode = {
             key: key + "_panel",
@@ -161,7 +211,7 @@ export default definePlugin({
                     type: LayoutTypes.CUSTOM,
                     key: key + "_custom",
                     Component: Component,
-                    useSearchTerms: () => [title]
+                    useSearchTerms: () => [title, ...useSearchTerms?.() ?? []]
                 }]
             }]
         };
@@ -189,26 +239,37 @@ export default definePlugin({
                 title: "Equicord",
                 panelTitle: "Equicord Settings",
                 Component: VencordTab,
-                Icon: MainSettingsIcon
+                Icon: MainSettingsIcon,
+                useSearchTerms: () => [
+                    ...getSwitches().filter(isTruthy).map(s => s.title),
+                    "QuickCSS",
+                    "Notification Log",
+                    "Notification Style",
+                    "Notification Position",
+                    "Notification Timeout"
+                ]
             }),
             buildEntry({
                 key: "equicord_plugins",
                 title: "Plugins",
-                Component: PluginsTab,
-                Icon: PluginsIcon
+                Component: () => <PluginsTab query={usePluginQuery()} />,
+                Icon: PluginsIcon,
+                useSearchTerms: () => [usePluginQuery()]
             }),
             buildEntry({
                 key: "equicord_themes",
                 title: "Themes",
-                Component: ThemesTab,
-                Icon: PaintbrushIcon
+                Component: () => <ThemesTab query={useThemeQuery()} />,
+                Icon: PaintbrushIcon,
+                useSearchTerms: () => ["Online Themes", useThemeQuery()]
             }),
             !IS_UPDATER_DISABLED && UpdaterTab && buildEntry({
                 key: "equicord_updater",
                 title: "Updater",
                 panelTitle: "Equicord Updater",
                 Component: UpdaterTab,
-                Icon: UpdaterIcon
+                Icon: UpdaterIcon,
+                useSearchTerms: () => ["Automatically update", "Repository"]
             }),
             buildEntry({
                 key: "equicord_changelog",
@@ -221,13 +282,15 @@ export default definePlugin({
                 title: "Cloud",
                 panelTitle: "Equicord Cloud",
                 Component: CloudTab,
-                Icon: CloudIcon
+                Icon: CloudIcon,
+                useSearchTerms: () => ["Cloud Integration", "Cloud Backend", "Settings Sync"]
             }),
             buildEntry({
                 key: "equicord_backup_restore",
                 title: "Backup & Restore",
                 Component: BackupAndRestoreTab,
-                Icon: BackupRestoreIcon
+                Icon: BackupRestoreIcon,
+                useSearchTerms: () => ["Import Settings", "Export Settings"]
             }),
             !IS_STANDALONE && PatchHelperTab && buildEntry({
                 key: "equicord_patch_helper",
