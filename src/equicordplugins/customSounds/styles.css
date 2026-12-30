@@ -35,6 +35,17 @@
     margin-bottom: 16px;
 }
 
+.vc-custom-sounds-tabs {
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.vc-custom-sounds-tab {
+    margin-right: 32px;
+    padding-bottom: 12px;
+    margin-bottom: -2px;
+}
+
 .vc-custom-sounds-search {
     margin-bottom: 16px;
 }
@@ -52,6 +63,30 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+.vc-custom-sounds-users {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vc-custom-sounds-user-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-custom-sounds-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+}
+
+.vc-custom-sounds-user .vc-custom-sounds-card {
+    padding: 0;
+    border: none;
+    background: none;
 }
 
 .vc-custom-sounds-override-controls {

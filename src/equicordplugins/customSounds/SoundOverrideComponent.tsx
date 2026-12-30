@@ -83,10 +83,8 @@ export function SoundOverrideComponent({ type, override, onChange }: {
                 console.error("[CustomSounds] Error in previewSound:", error);
                 showToast({ text: "Error playing sound." });
             }
-        } else if (selectedSound === "default") {
-            sound.current = playAudio(type.id);
         } else {
-            sound.current = playAudio(selectedSound);
+            sound.current = playAudio(type.id);
         }
     };
 
