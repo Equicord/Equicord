@@ -21,16 +21,16 @@ import { Settings } from "@api/Settings";
 import { Paragraph } from "@components/Paragraph";
 import { openNotificationSettingsModal } from "@components/settings/tabs/vencord/NotificationSettings";
 import { classNameFactory } from "@utils/css";
-import { confirmAction } from "@utils/discord";
+import { confirmAction, openPrivateChannel, openUserProfile } from "@utils/discord";
 import { useAwaiter } from "@utils/react";
 import { RenderModalProps } from "@vencord/discord-types";
-import { ListScrollerThin, Modal, openModal, React, Timestamp, useEffect, useReducer, useState } from "@webpack/common";
+import { closeAllModals, FluxDispatcher, ListScrollerThin, Modal, openModal, React, Timestamp, useEffect, useReducer, useState } from "@webpack/common";
 import type { DispatchWithoutAction } from "react";
 
 import NotificationComponent from "./NotificationComponent";
 import type { NotificationData } from "./Notifications";
 
-interface PersistentNotificationData extends Pick<NotificationData, "title" | "body" | "image" | "icon" | "color"> {
+interface PersistentNotificationData extends Pick<NotificationData, "title" | "body" | "image" | "icon" | "color" | "logAction"> {
     timestamp: number;
     id: string;
 }
@@ -117,6 +117,16 @@ function NotificationEntry({ data }: { data: PersistentNotificationData; }) {
                 {...data}
                 permanent={true}
                 dismissOnClick={false}
+                onClick={() => {
+                    if (!data.logAction) return;
+
+                    const { userId, openDm } = data.logAction;
+                    if (!openDm) return openUserProfile(userId);
+
+                    closeAllModals();
+                    FluxDispatcher.dispatch({ type: "LAYER_POP_ALL" });
+                    openPrivateChannel(userId);
+                }}
                 onClose={() => {
                     if (removing) return;
                     setRemoving(true);

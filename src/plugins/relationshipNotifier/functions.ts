@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { getUniqueUsername, openUserProfile } from "@utils/discord";
+import { getUniqueUsername } from "@utils/discord";
 import { pluralize } from "@utils/misc";
 import { ChannelType, RelationshipType } from "@vencord/discord-types/enums";
 import { GuildAvailabilityStore, GuildRoleStore, UserStore, UserUtils } from "@webpack/common";
@@ -54,7 +54,7 @@ export async function onRelationshipRemove({ relationship: { type, id } }: Relat
                 notify(
                     `${getUniqueUsername(user)} removed you as a friend.`,
                     user.getAvatarURL(undefined, undefined, false),
-                    () => openUserProfile(user.id)
+                    user.id
                 );
             break;
         case RelationshipType.INCOMING_REQUEST:
@@ -62,7 +62,7 @@ export async function onRelationshipRemove({ relationship: { type, id } }: Relat
                 notify(
                     `A friend request from ${getUniqueUsername(user)} has been removed.`,
                     user.getAvatarURL(undefined, undefined, false),
-                    () => openUserProfile(user.id)
+                    user.id
                 );
             break;
     }

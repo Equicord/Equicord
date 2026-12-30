@@ -67,6 +67,7 @@ export interface NotificationData {
     /** Large image. Optimally, this should be around 16x9 but it doesn't matter much. Desktop Notifications might not support this */
     image?: string;
     onClick?(): void;
+    logAction?: { userId: string; openDm: boolean; };
     onClose?(): void;
     color?: string;
     /** Whether this notification should not have a timeout */

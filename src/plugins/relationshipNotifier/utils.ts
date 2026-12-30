@@ -19,7 +19,7 @@
 import * as DataStore from "@api/DataStore";
 import { NoticeColors, showNotice } from "@api/Notices";
 import { showNotification } from "@api/Notifications";
-import { getUniqueUsername, openUserProfile } from "@utils/discord";
+import { getUniqueUsername, openPrivateChannel, openUserProfile } from "@utils/discord";
 import { ChannelType, RelationshipType } from "@vencord/discord-types/enums";
 import { ChannelStore, GuildAvailabilityStore, GuildMemberStore, GuildStore, RelationshipStore, UserStore, UserUtils } from "@webpack/common";
 
@@ -77,7 +77,7 @@ export async function syncAndRunChecks() {
                     notify(
                         `You are no longer friends with ${getUniqueUsername(user)}.`,
                         user.getAvatarURL(undefined, undefined, false),
-                        () => openUserProfile(user.id)
+                        user.id
                     );
             }
         }
@@ -94,14 +94,16 @@ export async function syncAndRunChecks() {
                     notify(
                         `Friend request from ${getUniqueUsername(user)} has been revoked.`,
                         user.getAvatarURL(undefined, undefined, false),
-                        () => openUserProfile(user.id)
+                        user.id
                     );
             }
         }
     }
 }
 
-export function notify(text: string, icon?: string, onClick?: () => void) {
+export function notify(text: string, icon?: string, userId?: string) {
+    const { openDms } = settings.store;
+
     if (settings.store.notices)
         showNotice({
             message: text,
@@ -112,7 +114,8 @@ export function notify(text: string, icon?: string, onClick?: () => void) {
         title: "Relationship Notifier",
         body: text,
         icon,
-        onClick
+        onClick: userId ? () => openDms ? openPrivateChannel(userId) : openUserProfile(userId) : undefined,
+        logAction: userId ? { userId, openDm: openDms } : undefined
     });
 }
 
