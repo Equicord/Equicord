@@ -8,24 +8,24 @@ import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { bookmarkPlaceholderName, ChannelTabsStore, cl, SavedTab, settings, toSavedTab } from "@equicordplugins/channelTabs/util";
-import { ChannelRTCStore, ContextMenuApi, UserStore, useStateFromStores } from "@webpack/common";
+import { ContextMenuApi, UserStore, useStateFromStores } from "@webpack/common";
 import { CSSProperties } from "react";
 
 import BookmarkContainer, { BookmarkIcon } from "./BookmarkContainer";
 import { BasicContextMenu } from "./ContextMenus";
 
-export default function BookmarkBar({ position }: { position: "top" | "bottom"; }) {
-    const { showBookmarkBar, bookmarkBarPosition, tabWidthScale } = settings.use(["showBookmarkBar", "bookmarkBarPosition", "tabWidthScale"]);
+export default function BookmarkBar() {
+    const { showBookmarkBar, tabWidthScale } = settings.use(["showBookmarkBar", "tabWidthScale"]);
     const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
-    const isFullscreen = useStateFromStores([ChannelRTCStore], () => ChannelRTCStore.isFullscreenInContext());
 
-    if (!showBookmarkBar || bookmarkBarPosition !== position || !userId || isFullscreen) return null;
+    if (!showBookmarkBar || !userId) return null;
 
     return (
         <div
-            className={cl("container", `container-${position}`)}
+            className={cl("container")}
             style={{ "--vc-channeltabs-width-scale": tabWidthScale / 100 } as CSSProperties}
             onContextMenu={e => ContextMenuApi.openContextMenu(e, () => <BasicContextMenu />)}
+            onDoubleClick={e => e.stopPropagation()}
         >
             <BookmarkContainer userId={userId} />
         </div>

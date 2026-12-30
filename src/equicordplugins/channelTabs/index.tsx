@@ -14,7 +14,6 @@ import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Channel, Message, User } from "@vencord/discord-types";
 import { ChannelStore, Menu } from "@webpack/common";
-import { ReactNode } from "react";
 
 import { NotificationDot, TabAvatar, TabNumber } from "./components/ChannelTab";
 import BookmarkBar from "./components/ChannelTabsContainer";
@@ -63,13 +62,6 @@ export default definePlugin({
                     replace: "return!0"
                 }
             ]
-        },
-        {
-            find: '"AppView"',
-            replacement: {
-                match: /(?<=\.NOTICE\);return\(0,\i\.jsx\)\(\i\.\i,\{value:\i,children:)\(0,\i\.jsx\)\(\i,\{\}\)/,
-                replace: "$self.renderNotice($&)"
-            }
         },
         {
             find: '"ChannelTabsStore.initialize"',
@@ -131,6 +123,10 @@ export default definePlugin({
                 {
                     match: /(?<="aria-hidden":!0,children:)\(0,\i\.jsx\)\(\i\.\i,\{variant:"neutral",size:"sm"\}\)/,
                     replace: "$self.renderUnreadCount(arguments[0].tab)"
+                },
+                {
+                    match: /suppressed:\i,onOpenNewTab:\i\}\)\]\}\)(?=\]\}\))/,
+                    replace: "$&,$self.renderBookmarkBar()"
                 }
             ]
         },
@@ -172,18 +168,7 @@ export default definePlugin({
         });
     },
 
-    renderBookmarkBar: (position: "top" | "bottom") => <ErrorBoundary noop><BookmarkBar position={position} /></ErrorBoundary>,
-    renderNotice(notice: ReactNode) {
-        return (
-            <>
-                <div className={cl("notice")}>
-                    {notice}
-                    {this.renderBookmarkBar("top")}
-                </div>
-                {this.renderBookmarkBar("bottom")}
-            </>
-        );
-    },
+    renderBookmarkBar: () => <ErrorBoundary noop><BookmarkBar /></ErrorBoundary>,
     renderTabNumber: (tab: Tab) => <ErrorBoundary noop><TabNumber tabId={tab.id} /></ErrorBoundary>,
     renderTabAvatar: (user: User, src: string) => <ErrorBoundary noop><TabAvatar user={user} src={src} /></ErrorBoundary>,
     renderUnreadCount: (tab: Tab) => tab.kind === "channel"

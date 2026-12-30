@@ -12,7 +12,6 @@ import { makeRange, OptionType } from "@utils/types";
 
 import { Bookmarks, SavedTab } from "./types";
 
-migratePluginSetting("ChannelTabs", "bookmarkBarPosition", "tabBarPosition");
 migratePluginSetting("ChannelTabs", "bookmarksOpenInNewTab", "bookmarksIndependentFromTabs");
 migratePluginSetting("ChannelTabs", "widerBookmarks", "widerTabsAndBookmarks");
 
@@ -58,17 +57,9 @@ export const settings = definePluginSettings({
         hidden: true
     },
     showBookmarkBar: {
-        description: "Show the bookmark bar",
+        description: "Show bookmarks next to your tabs",
         type: OptionType.BOOLEAN,
         default: true
-    },
-    bookmarkBarPosition: {
-        type: OptionType.SELECT,
-        description: "Where to show the bookmark bar",
-        options: [
-            { label: "Top", value: "top", default: true },
-            { label: "Bottom", value: "bottom" }
-        ]
     },
     bookmarksOpenInNewTab: {
         type: OptionType.BOOLEAN,
