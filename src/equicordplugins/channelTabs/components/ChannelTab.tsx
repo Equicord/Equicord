@@ -12,7 +12,7 @@ import { ActiveJoinedThreadsStore, Avatar, ChannelStore, PresenceStore, ReadStat
 
 const dotStyles = findCssClassesLazy("numberBadge", "baseShapeRound");
 
-function getChannelUnreadState(channelId: string) {
+export function getChannelUnreadState(channelId: string) {
     const channel = ChannelStore.getChannel(channelId);
     const newForumPostCount = channel?.guild_id && channel.isForumLikeChannel?.()
         ? ActiveJoinedThreadsStore.getNewThreadCount(channel.guild_id, channel.id)

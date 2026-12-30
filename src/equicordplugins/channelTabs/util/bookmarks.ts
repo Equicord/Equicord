@@ -7,8 +7,8 @@
 import { ChannelStore, useCallback, UserStore } from "@webpack/common";
 
 import { bookmarkFolderColors, logger, settings } from "./constants";
-import { getSavedLocation } from "./tabs";
-import { Bookmark, BookmarkFolder, Bookmarks, UseBookmark, UseBookmarkMethods } from "./types";
+import { getSavedLocation, getSavedPath } from "./tabs";
+import { Bookmark, BookmarkFolder, BookmarkPosition, Bookmarks, UseBookmark, UseBookmarkMethods } from "./types";
 
 export function isBookmarkFolder(bookmark: Bookmark | BookmarkFolder): bookmark is BookmarkFolder {
     return "bookmarks" in bookmark;
@@ -29,6 +29,16 @@ export function bookmarkPlaceholderName(bookmark: Omit<Bookmark | BookmarkFolder
     return "Bookmark";
 }
 
+export function findBookmark(bookmarks: Bookmarks, path: string): BookmarkPosition | undefined {
+    for (const [index, bookmark] of bookmarks.entries()) {
+        if (isBookmarkFolder(bookmark)) {
+            const childIndex = bookmark.bookmarks.findIndex(b => getSavedPath(b) === path);
+            if (childIndex !== -1) return { index: childIndex, folderIndex: index };
+        }
+        else if (getSavedPath(bookmark) === path) return { index };
+    }
+}
+
 export function useBookmarks(userId: string): UseBookmark {
     settings.use(["bookmarks"]);
     const bookmarks: { [k: string]: Bookmarks; } = { ...settings.plain.bookmarks };
@@ -37,6 +47,10 @@ export function useBookmarks(userId: string): UseBookmark {
     const setBookmarks = useCallback((bookmarks: { [k: string]: Bookmarks; }) => {
         settings.store.bookmarks = bookmarks;
     }, []);
+
+    const getList = (folderIndex?: number) => folderIndex === undefined
+        ? bookmarks[userId]
+        : (bookmarks[userId][folderIndex] as BookmarkFolder).bookmarks;
 
     const methods = {
         addBookmark: (bookmark, folderIndex) => {
@@ -68,10 +82,10 @@ export function useBookmarks(userId: string): UseBookmark {
             });
             return length - 1;
         },
-        editBookmark(index, newBookmark) {
+        editBookmark(index, newBookmark, folderIndex) {
             if (!bookmarks) return;
             Object.entries(newBookmark).forEach(([k, v]) => {
-                bookmarks[userId][index][k] = v;
+                getList(folderIndex)[index][k] = v;
             });
             setBookmarks({
                 ...bookmarks
@@ -100,12 +114,11 @@ export function useBookmarks(userId: string): UseBookmark {
                 ...bookmarks
             });
         },
-        moveDraggedBookmarks(index1, index2) {
-            if (index1 < 0 || index2 > bookmarks[userId].length)
-                return logger.error(`Out of bounds drag (swap between indexes ${index1} and ${index2})`, bookmarks);
-
-            const firstItem = bookmarks[userId].splice(index1, 1)[0];
-            bookmarks[userId].splice(index2, 0, firstItem);
+        moveBookmark(from, to) {
+            const source = getList(from.folderIndex);
+            const target = getList(to.folderIndex);
+            const [bookmark] = source.splice(from.index, 1);
+            target.splice(source === target && from.index < to.index ? to.index - 1 : to.index, 0, bookmark);
 
             setBookmarks({
                 ...bookmarks
