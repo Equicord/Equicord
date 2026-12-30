@@ -29,13 +29,15 @@ export default definePlugin({
     tags: ["Voice", "Media", "Chat"],
     dependencies: ["AudioPlayerAPI", "HeaderBarAPI"],
 
-    patches: [{
-        find: "#{intl::VOICE_MESSAGES_A11Y_LABEL}",
-        replacement: {
-            match: /(?<=\i>0\),\[(\i),(\i)\]=\i\.useState\(\i\),.{0,80}?\[\i,(\i)\]=)\i\.useState\(!1\)(?=.{0,80}?\(\)=>\3\(!1\))/,
-            replace: "$self.useBackgroundPlayback($&,$1,arguments[0]?.src,arguments[0]?.playbackCacheKey,$2)"
+    patches: [
+        {
+            find: "#{intl::VOICE_MESSAGES_A11Y_LABEL}",
+            replacement: {
+                match: /(?<=\i>0\),\[(\i),(\i)\]=\i\.useState\(\i\),.{0,80}?\[\i,(\i)\]=)\i\.useState\((?:!1|\i)\)(?=.{0,80}?\(\)=>\3\(!1\))/,
+                replace: "$self.useBackgroundPlayback($&,$1,arguments[0]?.src,arguments[0]?.playbackCacheKey,$2)"
+            }
         }
-    }],
+    ],
 
     headerBarButton: {
         icon: VoiceMessageIcon,

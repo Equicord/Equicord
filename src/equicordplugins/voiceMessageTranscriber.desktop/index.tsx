@@ -27,7 +27,7 @@ export default definePlugin({
         {
             find: ".VOICE_MESSAGE)),",
             replacement: {
-                match: /"source",{src:(\i).{0,700}duration:\i}\),/,
+                match: /"source",{src:(\i).{0,1200}duration:\i}\),/,
                 replace: "$&$self.renderButton($1),"
             }
         },

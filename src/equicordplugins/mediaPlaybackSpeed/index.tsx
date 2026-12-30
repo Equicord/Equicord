@@ -56,7 +56,7 @@ export default definePlugin({
         {
             find: "\"--:--\"",
             replacement: {
-                match: /\(0,\i\.jsxs?\)\(.{0,50}\.\i,onClick:\(\).+?\}\)\}\)(?<=playbackCacheKey:\i\}=\i,(\i).+?)/,
+                match: /\(0,\i\.jsxs?\)\(.{0,50}\.\i,onClick:\(\).+?\}\)\}\)(?<=playbackCacheKey:\i.{0,100}\}=\i,(\i)=.+?)/,
                 replace: "$self.renderPlaybackSpeedComponent({mediaRef:$1})"
             }
         },
