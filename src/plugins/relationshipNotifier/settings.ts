@@ -54,5 +54,10 @@ export default definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Notify when a role is removed from you",
         default: true
+    },
+    addedRoles: {
+        type: OptionType.BOOLEAN,
+        description: "Notify when a role is given to you",
+        default: true
     }
 });
