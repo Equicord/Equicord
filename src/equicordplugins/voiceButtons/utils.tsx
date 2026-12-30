@@ -16,7 +16,7 @@ import { settings } from "./settings";
 
 const DeafenIconSelf = findComponentByCodeLazy("M22.7 2.7a1", "1.4l20-20ZM17") as Icon;
 const DeafenIconOther = findComponentByCodeLazy("M21.76.83a5.02", "M12.38") as Icon;
-const ChatIcon = findComponentByCodeLazy(".css,d:\"M12 22a10") as Icon;
+const ChatIcon = findComponentByCodeLazy(".css,d:\"M12 22a10 10 0 1 0") as Icon;
 const MuteIconSelf = findComponentByCodeLazy("d:\"m2.7 22.7 20-20a1", "1.4ZM10.8") as Icon;
 const MuteIconOther = findComponentByCodeLazy("M21.76.83a5.02", "M12 2c.33 0") as Icon;
 
