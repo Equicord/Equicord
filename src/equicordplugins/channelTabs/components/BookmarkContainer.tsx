@@ -5,15 +5,15 @@
  */
 
 import { HeaderBarButton } from "@api/HeaderBar";
-import { ChevronSmallDownIcon, ChevronSmallRightIcon, OpenExternalIcon, StarFilled, StarOutlined } from "@components/Icons";
+import { ChevronSmallDownIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, ChevronSmallUpIcon, OpenExternalIcon, StarFilled, StarOutlined } from "@components/Icons";
 import { Text } from "@components/Text";
-import { Bookmark, BookmarkFolder, BookmarkPosition, BookmarkProps, Bookmarks, ChannelTabsStore, cl, findBookmark, getDiscordFolderIcon, getSavedPath, getTabPath, isBookmarkFolder, openInTab, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
+import { Bookmark, BookmarkFolder, BookmarkPosition, BookmarkProps, Bookmarks, ChannelTabsStore, cl, findBookmark, getDiscordFolderIcon, getSavedPath, getTabPath, getViewedBookmark, isBookmarkFolder, openInTab, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
 import { CircleQuestionIcon, DiscoveryIcon, EnvelopeIcon, FriendsIcon, NitroIcon, QuestIcon, ShopIcon } from "@equicordplugins/channelTabs/util/icons";
 import { getGuildAcronym } from "@utils/discord";
 import { classes } from "@utils/misc";
-import { ActiveJoinedThreadsStore, Avatar, ChannelStore, Clickable, ContextMenuApi, GuildStore, Popout, React, ReadStateStore, TextInput, Tooltip, useDrag, useDrop, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
+import { Avatar, ChannelStore, Clickable, ContextMenuApi, GuildStore, Popout, React, TextInput, Tooltip, useDrag, useDrop, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
-import { getChannelUnreadState, NotificationDot } from "./ChannelTab";
+import { NotificationDot } from "./ChannelTab";
 import { BookmarkContextMenu } from "./ContextMenus";
 
 interface DraggedBookmark extends BookmarkPosition {
@@ -112,26 +112,34 @@ export function BookmarkIcon({ bookmark }: { bookmark: Bookmark | BookmarkFolder
     );
 }
 
-function BookmarkRow({ isExpanded, onOpen, onOpenAll, onToggle, ...props }: BookmarkProps & {
+function BookmarkRow({ isExpanded, isInBar, folderArrow: FolderArrow = isExpanded ? ChevronSmallDownIcon : ChevronSmallRightIcon, onOpen, onOpenAll, onToggle, ...props }: BookmarkProps & {
     isExpanded: boolean;
+    isInBar?: boolean;
+    folderArrow?: typeof ChevronSmallDownIcon;
     onOpen: (bookmark: Bookmark, inBackground: boolean) => void;
-    onOpenAll: (folder: BookmarkFolder) => void;
+    onOpenAll?: (folder: BookmarkFolder) => void;
     onToggle: (folder: BookmarkFolder) => void;
 }) {
     const { bookmark, index, folderIndex, methods } = props;
     const isFolder = isBookmarkFolder(bookmark);
     const { bookmarkNotificationDot } = settings.use(["bookmarkNotificationDot"]);
+    const isViewed = useStateFromStores([ChannelTabsStore], () => {
+        const path = getViewedBookmark();
+        return isFolder
+            ? !isExpanded && bookmark.bookmarks.some(b => getSavedPath(b) === path)
+            : getSavedPath(bookmark) === path;
+    });
     const ref = useRef<HTMLDivElement>(null);
     const [dropSpot, setDropSpot] = useState<"before" | "inside" | "after">("before");
 
-    const getDropSpot = (item: DraggedBookmark, monitor: { getClientOffset(): { y: number; } | null; }) => {
+    const getDropSpot = (item: DraggedBookmark, monitor: { getClientOffset(): { x: number; y: number; } | null; }) => {
         const rect = ref.current?.getBoundingClientRect();
         const offset = monitor.getClientOffset();
         if (!rect || !offset) return "before";
 
-        const y = (offset.y - rect.top) / rect.height;
-        if (isFolder && !item.isFolder && y > 0.25 && (isExpanded || y < 0.75)) return "inside";
-        return y < 0.5 ? "before" : "after";
+        const position = isInBar ? (offset.x - rect.left) / rect.width : (offset.y - rect.top) / rect.height;
+        if (isFolder && !item.isFolder && position > 0.25 && (isExpanded || position < 0.75)) return "inside";
+        return position < 0.5 ? "before" : "after";
     };
 
     const [{ isDragging }, drag] = useDrag(() => ({
@@ -160,7 +168,7 @@ function BookmarkRow({ isExpanded, onOpen, onOpenAll, onToggle, ...props }: Book
         <div
             ref={ref}
             className={classes(
-                cl("row", { "row-nested": folderIndex !== undefined, "row-dragging": isDragging }),
+                cl("row", { "row-nested": folderIndex !== undefined, "row-dragging": isDragging, "row-viewed": isViewed }),
                 isDropTarget && cl(`row-drop-${dropSpot}`)
             )}
             onContextMenu={e => ContextMenuApi.openContextMenu(e, () => <BookmarkContextMenu {...props} />)}
@@ -172,16 +180,13 @@ function BookmarkRow({ isExpanded, onOpen, onOpenAll, onToggle, ...props }: Book
             >
                 <BookmarkIcon bookmark={bookmark} />
                 <Text size="sm" className={cl("name-text")}>{bookmark.name}</Text>
-                {isFolder && (isExpanded
-                    ? <ChevronSmallDownIcon width={12} height={12} />
-                    : <ChevronSmallRightIcon width={12} height={12} />
-                )}
+                {isFolder && <FolderArrow width={12} height={12} />}
                 {bookmarkNotificationDot && <NotificationDot channelIds={isFolder
                     ? bookmark.bookmarks.map(b => b.channelId)
                     : [bookmark.channelId]
                 } />}
             </Clickable>
-            {isFolder && bookmark.bookmarks.length > 0 && (
+            {isFolder && onOpenAll && bookmark.bookmarks.length > 0 && (
                 <Tooltip text="Open All in Tabs">
                     {tooltipProps => (
                         <Clickable
@@ -208,7 +213,7 @@ function BookmarkPopout({ bookmarks, methods, expandedFolders, onToggleFolder, c
 }) {
     const [query, setQuery] = useState("");
     const activeTab = useStateFromStores([ChannelTabsStore], () => ChannelTabsStore.getActiveTab());
-    const saved = activeTab && findBookmark(bookmarks, getTabPath(activeTab));
+    const saved = activeTab && findBookmark(bookmarks, getViewedBookmark() ?? getTabPath(activeTab));
 
     const search = query.trim().toLowerCase();
     const matches = (bookmark: Bookmark | BookmarkFolder) => bookmark.name.toLowerCase().includes(search);
@@ -276,8 +281,101 @@ function BookmarkPopout({ bookmarks, methods, expandedFolders, onToggleFolder, c
     );
 }
 
+function BookmarkBarItem({ isExpanded, onToggle, ...props }: BookmarkProps & {
+    isExpanded: boolean;
+    onToggle: (folder: BookmarkFolder) => void;
+}) {
+    const { bookmark, index } = props;
+    const { bookmarkFolderDropdown } = settings.use(["bookmarkFolderDropdown"]);
+    const [isOpen, setIsOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
+    const showInline = isExpanded && !bookmarkFolderDropdown;
+
+    const children = isBookmarkFolder(bookmark) && bookmark.bookmarks.map((child, i) => (
+        <BookmarkRow
+            key={i}
+            {...props}
+            bookmark={child}
+            index={i}
+            folderIndex={index}
+            isInBar={!bookmarkFolderDropdown}
+            isExpanded={false}
+            onOpen={(target, inBackground) => {
+                if (!inBackground) setIsOpen(false);
+                openSaved(target, inBackground);
+            }}
+            onToggle={onToggle}
+        />
+    ));
+
+    return (
+        <Popout
+            position="bottom"
+            align="left"
+            animation={Popout.Animation.NONE}
+            shouldShow={isOpen}
+            onRequestClose={() => setIsOpen(false)}
+            targetElementRef={ref}
+            renderPopout={() => (
+                <div className={cl("popout", "folder-popout")}>
+                    {children && children.length ? children : <Text size="sm" className={cl("empty")}>No bookmarks yet</Text>}
+                </div>
+            )}
+        >
+            {() => (
+                <div ref={ref} className={cl("bar-item", { "bar-item-expanded": showInline || isOpen })}>
+                    <BookmarkRow
+                        {...props}
+                        isInBar
+                        isExpanded={showInline}
+                        folderArrow={bookmarkFolderDropdown
+                            ? isOpen ? ChevronSmallUpIcon : ChevronSmallDownIcon
+                            : showInline ? ChevronSmallLeftIcon : ChevronSmallRightIcon
+                        }
+                        onOpen={openSaved}
+                        onToggle={bookmarkFolderDropdown ? () => setIsOpen(open => !open) : onToggle}
+                    />
+                    {showInline && children}
+                </div>
+            )}
+        </Popout>
+    );
+}
+
+export function BookmarkBar() {
+    const { showBookmarkBar } = settings.use(["showBookmarkBar"]);
+    const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
+    const [bookmarks = [], methods] = useBookmarks(userId);
+    const [expandedFolders, setExpandedFolders] = useState<BookmarkFolder[]>([]);
+
+    if (!showBookmarkBar || !bookmarks.length) return null;
+
+    return (
+        <div
+            className={cl("bar")}
+            onWheel={e => { e.currentTarget.scrollLeft += e.deltaY; }}
+            onMouseDown={e => e.button === 1 && e.preventDefault()}
+        >
+            {bookmarks.map((bookmark, index) => (
+                <BookmarkBarItem
+                    key={index}
+                    bookmark={bookmark}
+                    index={index}
+                    bookmarks={bookmarks}
+                    methods={methods}
+                    isExpanded={isBookmarkFolder(bookmark) && expandedFolders.includes(bookmark)}
+                    onToggle={folder => setExpandedFolders(folders => folders.includes(folder)
+                        ? folders.filter(f => f !== folder)
+                        : [...folders, folder]
+                    )}
+                />
+            ))}
+        </div>
+    );
+}
+
 export default function BookmarkButton() {
-    const { showBookmarks, bookmarkNotificationDot } = settings.use(["showBookmarks", "bookmarkNotificationDot"]);
+    const { showBookmarkBar, showBookmarks, bookmarkNotificationDot } = settings.use(["showBookmarkBar", "showBookmarks", "bookmarkNotificationDot"]);
     const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
     const [bookmarks = [], methods] = useBookmarks(userId);
     const [expandedFolders, setExpandedFolders] = useState<BookmarkFolder[]>([]);
@@ -286,17 +384,10 @@ export default function BookmarkButton() {
 
     const isSaved = useStateFromStores([ChannelTabsStore], () => {
         const activeTab = ChannelTabsStore.getActiveTab();
-        return !!activeTab && !!findBookmark(bookmarks, getTabPath(activeTab));
-    });
-    const unread = useStateFromStores([ActiveJoinedThreadsStore, ReadStateStore], () => {
-        const states = bookmarks
-            .flatMap(b => isBookmarkFolder(b) ? b.bookmarks : [b])
-            .map(b => getChannelUnreadState(b.channelId));
-        if (states.some(state => state.mentionCount > 0)) return "mention";
-        return states.some(state => state.hasUnread) ? "unread" : null;
+        return !!activeTab && !!findBookmark(bookmarks, getViewedBookmark() ?? getTabPath(activeTab));
     });
 
-    if (!showBookmarks) return null;
+    if (!showBookmarks || showBookmarkBar && bookmarks.length) return null;
 
     return (
         <div className={cl("bookmark-button")}>
@@ -331,7 +422,7 @@ export default function BookmarkButton() {
                     />
                 )}
             </Popout>
-            {bookmarkNotificationDot && unread && <div className={cl("unread-dot", `unread-dot-${unread}`)} />}
+            {bookmarkNotificationDot && <NotificationDot channelIds={bookmarks.flatMap(b => isBookmarkFolder(b) ? b.bookmarks : [b]).map(b => b.channelId)} />}
         </div>
     );
 }

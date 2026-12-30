@@ -1,6 +1,7 @@
 .vc-channeltabs-tab[data-channel-tab-id] {
     flex-basis: calc((var(--space-192) + var(--space-48)) * var(--vc-channeltabs-width-scale));
     max-width: calc((var(--space-192) + var(--space-48)) * var(--vc-channeltabs-width-scale));
+    height: 38px;
 }
 
 /* below 56px discord only shows the icon */
@@ -25,6 +26,29 @@
     }
 }
 
+.vc-channeltabs-group {
+    align-items: center;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-strong);
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--space-8);
+}
+
+.vc-channeltabs-group:not(.vc-channeltabs-group-startup) {
+    margin-top: var(--space-8);
+}
+
+.vc-channeltabs-group-startup.vc-channeltabs-group-collapsed
+    ~ :not(.vc-channeltabs-group-bookmarks, .vc-channeltabs-group-bookmarks ~ *),
+.vc-channeltabs-group-bookmarks.vc-channeltabs-group-collapsed
+    ~ :not(.vc-channeltabs-group-appearance, .vc-channeltabs-group-appearance ~ *),
+.vc-channeltabs-group-appearance.vc-channeltabs-group-collapsed
+    ~ :not(.vc-channeltabs-group-navigation, .vc-channeltabs-group-navigation ~ *),
+.vc-channeltabs-group-navigation.vc-channeltabs-group-collapsed ~ * {
+    display: none !important;
+}
+
 .vc-channeltabs-startup-tab {
     display: flex;
     align-items: center;
@@ -34,7 +58,8 @@
 
 .vc-channeltabs-notification-badge {
     color: var(--white-500);
-    border-radius: 50%;
+    border-radius: 8px;
+    box-sizing: border-box;
     min-width: 16px;
     height: 16px;
     font-size: 11px;
@@ -56,25 +81,53 @@
     position: relative;
 }
 
-.vc-channeltabs-unread-dot {
-    border-radius: 50%;
-    height: 8px;
+.vc-channeltabs-bookmark-button > .vc-channeltabs-notification-badge {
     pointer-events: none;
     position: absolute;
-    right: 0;
-    top: 0;
-    width: 8px;
+    right: -6px;
+    top: -4px;
 }
 
-.vc-channeltabs-unread-dot-unread {
-    background-color: var(--main-color, var(--brand-experiment, var(--brand-500)));
+[data-fullscreen]:has(> .vc-channeltabs-bar) {
+    grid-template-rows: [top] min-content [titleBarEnd] min-content [noticeEnd] 1fr [end];
 }
 
-.vc-channeltabs-unread-dot-mention {
-    background-color: var(--danger-color, var(--red-400));
+[data-window-chrome]:has(+ .vc-channeltabs-bar) {
+    align-self: start;
 }
 
-.vc-channeltabs-popout {
+.vc-channeltabs-bar {
+    display: flex;
+    gap: var(--space-4);
+    grid-area: titleBar;
+    margin-top: var(--custom-app-top-bar-height);
+    overflow-x: auto;
+    padding: var(--space-4) var(--space-8);
+    scrollbar-width: none;
+}
+
+.vc-channeltabs-bar-item {
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-shrink: 0;
+}
+
+.vc-channeltabs-bar-item-expanded {
+    background-color: var(--background-mod-subtle);
+}
+
+.vc-channeltabs-bar-item > .vc-channeltabs-row {
+    margin-inline-start: 0;
+    max-width: 180px;
+}
+
+.vc-channeltabs-bar-item .vc-channeltabs-row-main,
+.vc-channeltabs-folder-popout .vc-channeltabs-row-main {
+    height: 28px;
+}
+
+.vc-channeltabs-popout,
+.vc-channeltabs-bar {
     /* folders saved by older versions use these as their color */
     --channeltabs-red: var(--danger-color, #f23f42);
     --channeltabs-blue: #0052b6;
@@ -84,7 +137,9 @@
     --channeltabs-white: #fff;
     --channeltabs-orange: #e67e22;
     --channeltabs-pink: #ff73fa;
+}
 
+.vc-channeltabs-popout {
     background: var(--background-surface-high);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
@@ -92,6 +147,18 @@
     box-sizing: border-box;
     padding: var(--space-8);
     width: 300px;
+}
+
+.vc-channeltabs-folder-popout {
+    max-height: 400px;
+    max-width: 240px;
+    overflow-y: auto;
+    padding: var(--space-4);
+    width: max-content;
+}
+
+.vc-channeltabs-folder-popout > .vc-channeltabs-row {
+    margin-inline-start: 0;
 }
 
 .vc-channeltabs-rows {
@@ -113,6 +180,11 @@
 .vc-channeltabs-row:hover {
     background-color: var(--interactive-background-hover);
     color: var(--interactive-text-hover);
+}
+
+.vc-channeltabs-row-viewed {
+    background-color: var(--background-mod-strong);
+    color: var(--interactive-text-active);
 }
 
 .vc-channeltabs-row-main {
@@ -190,4 +262,19 @@
 
 .vc-channeltabs-row-drop-after::after {
     bottom: -1px;
+}
+
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-before::before,
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-after::after {
+    height: auto;
+    inset-block: 0;
+    width: 2px;
+}
+
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-before::before {
+    right: auto;
+}
+
+.vc-channeltabs-bar-item .vc-channeltabs-row-drop-after::after {
+    left: auto;
 }

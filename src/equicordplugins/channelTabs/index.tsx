@@ -14,11 +14,12 @@ import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Channel, Message, User } from "@vencord/discord-types";
 import { ChannelStore, Menu } from "@webpack/common";
+import { ComponentType } from "react";
 
-import BookmarkButton from "./components/BookmarkContainer";
+import BookmarkButton, { BookmarkBar } from "./components/BookmarkContainer";
 import { NotificationDot, TabAvatar, TabNumber } from "./components/ChannelTab";
 import { tabContextMenuPatch } from "./components/ContextMenus";
-import { cl, getMaxTabs, getServerTab, getStartupTabs, openInTab, settings, shouldUseOwnTab, Tab } from "./util";
+import { cl, getMaxTabs, getServerTab, getStartupTabs, getViewedBookmark, openInTab, settings, setViewedBookmark, shouldUseOwnTab, staysOnViewedBookmark, Tab } from "./util";
 
 const mentionContextMenuPatch: NavContextMenuPatchCallback = (children, { channel, messageId }: { channel: Channel, messageId?: string; }) => {
     const menuItem = (
@@ -93,6 +94,19 @@ export default definePlugin({
                     match: /(?<=if\(\i\(\),)\i\.pinned(?=\)\{let \i=(\i)\.find\(\i=>\(0,\i\.\i\)\(\i,(\i)\)\))/,
                     replace: "($&||$self.shouldUseOwnTab($2,$1))"
                 },
+                // bookmarks viewed without a tab
+                {
+                    match: /if\(!\i\|\|\(\i=null,\i=null,null==(\i)\)\)return!1;/,
+                    replace: "$&if($self.staysOnViewedBookmark($1))return!1;"
+                },
+                {
+                    match: /(?<=replace:(\i)\}=\i;.{0,60}?let (\i)=\{kind:"route",routePath:\i,routeLabel:\i\}),/,
+                    replace: ";if($self.staysOnViewedBookmark($2,$1))return!1;let "
+                },
+                {
+                    match: /getActiveTabId\(\)\{(?=return \i\})/,
+                    replace: "$&if($self.getViewedBookmark())return null;"
+                },
                 // startup tabs
                 {
                     match: /if\(!(\i)\)\{\1=!0;(?=let \i=\i\(\);return function\(\)\{.{0,100}?&&(\i)\.some\(\i=>\i\.id===(\i)\))/,
@@ -102,6 +116,19 @@ export default definePlugin({
                 {
                     match: /\.length>1(?=&&\i\.some\(|\?this\.getActiveTab)/g,
                     replace: ".length>0"
+                }
+            ]
+        },
+        {
+            find: '"keyboard_cycle"',
+            replacement: [
+                {
+                    match: /(?<=findIndex\(\i=>\i\.id===\i\.\i)\.getActiveTabId\(\)(?=\);if\(-1)/,
+                    replace: ".getActiveTab()?.id"
+                },
+                {
+                    match: /(?<=if\()(?=!\(0,\i\.\i\)\("navigateActiveTabHistory"\))/,
+                    replace: "$self.getViewedBookmark()||"
                 }
             ]
         },
@@ -128,10 +155,16 @@ export default definePlugin({
         },
         {
             find: '?"BACK_FORWARD_NAVIGATION":',
-            replacement: {
-                match: /(?<=trailing:\(0,\i\.jsxs\)\(\i\.Fragment,\{children:\[)/,
-                replace: "$self.renderBookmarkButton(),"
-            }
+            replacement: [
+                {
+                    match: /(?<=trailing:\(0,\i\.jsxs\)\(\i\.Fragment,\{children:\[)/,
+                    replace: "$self.renderBookmarkButton(),"
+                },
+                {
+                    match: /\((\i\.\i),\{(?=className:\i,growLeading:)/,
+                    replace: "($self.TitleBar,{titleBar:$1,"
+                }
+            ]
         },
         {
             find: '"useOpenInNewTabItem"',
@@ -163,6 +196,15 @@ export default definePlugin({
     getServerTab,
     getStartupTabs,
     shouldUseOwnTab,
+    getViewedBookmark,
+    staysOnViewedBookmark,
+
+    flux: {
+        CHANNEL_TABS_SET_ACTIVE: () => setViewedBookmark(null),
+        CHANNEL_TABS_OPEN({ background }: { background?: boolean; }) {
+            if (!background) setViewedBookmark(null);
+        }
+    },
 
     start() {
         DataStore.get("ChannelTabs_bookmarks").then(bookmarks => {
@@ -172,6 +214,12 @@ export default definePlugin({
     },
 
     renderBookmarkButton: () => <ErrorBoundary noop><BookmarkButton /></ErrorBoundary>,
+    TitleBar: ({ titleBar: DiscordTitleBar, ...props }: { titleBar: ComponentType<{ className: string; }>; className: string; }) => (
+        <>
+            <DiscordTitleBar {...props} />
+            <ErrorBoundary noop><BookmarkBar /></ErrorBoundary>
+        </>
+    ),
     renderTabNumber: (tab: Tab) => <ErrorBoundary noop><TabNumber tabId={tab.id} /></ErrorBoundary>,
     renderTabAvatar: (user: User, src: string) => <ErrorBoundary noop><TabAvatar user={user} src={src} /></ErrorBoundary>,
     renderUnreadCount: (tab: Tab) => tab.kind === "channel"

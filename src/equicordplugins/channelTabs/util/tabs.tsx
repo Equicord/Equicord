@@ -79,10 +79,38 @@ export function openInTab(path: string, focus: boolean) {
     else if (TabActions.openFocused(location, "context_menu")) NavigationRouter.transitionTo(path);
 }
 
+let viewedBookmark: string | null = null;
+let replacingPath: string | null = null;
+
+export function getViewedBookmark() {
+    return viewedBookmark;
+}
+
+export function setViewedBookmark(path: string | null) {
+    if (viewedBookmark === path) return;
+    viewedBookmark = path;
+    ChannelTabsStore.emitChange();
+}
+
+export function staysOnViewedBookmark(location: TabLocation, isRedirect = false) {
+    if (!viewedBookmark) return false;
+
+    const path = getTabPath(location);
+    if (path === viewedBookmark || isRedirect && path.startsWith(viewedBookmark)) return true;
+    setViewedBookmark(null);
+    return false;
+}
+
 export function openSaved(saved: SavedTab, inBackground: boolean) {
     const path = getSavedPath(saved);
     if (inBackground) return openInTab(path, false);
-    if (!settings.store.bookmarksOpenInNewTab) return NavigationRouter.transitionTo(path);
+
+    const { bookmarkClickAction } = settings.store;
+    if (bookmarkClickAction !== "newTab") {
+        if (bookmarkClickAction === "highlight") setViewedBookmark(path);
+        else replacingPath = path;
+        return NavigationRouter.transitionTo(path);
+    }
 
     const existingTab = ChannelTabsStore.getTabs().find(tab => getTabPath(tab) === path);
     if (existingTab) TabActions.switchToTab(existingTab.id, "tab_click");
@@ -110,8 +138,10 @@ export function shouldUseOwnTab(location: TabLocation, tabs: Tab[]) {
     const { switchToExistingTab, createNewTabIfNotExists, enableRapidNavigation, rapidNavigationThreshold } = settings.store;
 
     const path = getTabPath(location);
+    const isReplacing = path === replacingPath;
+    replacingPath = null;
     if (switchToExistingTab && tabs.some(tab => getTabPath(tab) === path)) return true;
-    if (!createNewTabIfNotExists || getServerTabs(location, tabs).length) return false;
+    if (isReplacing || !createNewTabIfNotExists || getServerTabs(location, tabs).length) return false;
 
     const now = Date.now();
     const isRapid = enableRapidNavigation && now - lastNavigation < rapidNavigationThreshold * 1000;

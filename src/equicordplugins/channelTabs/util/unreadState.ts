@@ -25,7 +25,7 @@ export function getNotificationDotState(
     const mentionCount = channelStates.reduce((count, state) => count + state.mentionCount, 0);
     if (mentionCount > 0) {
         return {
-            badgeText: String(mentionCount),
+            badgeText: mentionCount > 99 ? "99+" : String(mentionCount),
             hasMention: true,
             shouldShow: true
         };
@@ -51,7 +51,7 @@ export function getNotificationDotState(
     }
 
     return {
-        badgeText: fallbackCount > 0 ? `${totalCount}+` : String(totalCount),
+        badgeText: totalCount > 99 ? "99+" : fallbackCount > 0 ? `${totalCount}+` : String(totalCount),
         hasMention: false,
         shouldShow: true
     };
