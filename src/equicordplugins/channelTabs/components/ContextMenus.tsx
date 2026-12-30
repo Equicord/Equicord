@@ -17,19 +17,19 @@ import { Margins } from "@utils/margins";
 import { RenderModalProps } from "@vencord/discord-types";
 import { ChannelStore, closeModal, ColorPicker, FluxDispatcher, Menu, Modal, openModal, ReadStateStore, ReadStateUtils, Select, TextInput, useMemo, UserStore, useState } from "@webpack/common";
 
-const legacyFolderColors: Record<string, string> = {
-    "var(--channeltabs-red)": bookmarkFolderColors.Red,
-    "var(--channeltabs-blue)": bookmarkFolderColors.Blue,
-    "var(--channeltabs-yellow)": bookmarkFolderColors.Yellow,
-    "var(--channeltabs-green)": bookmarkFolderColors.Green,
-    "var(--channeltabs-black)": bookmarkFolderColors.Black,
-    "var(--channeltabs-white)": bookmarkFolderColors.White,
-    "var(--channeltabs-orange)": bookmarkFolderColors.Orange,
-    "var(--channeltabs-pink)": bookmarkFolderColors.Pink
-};
-
 const normalizeFolderColor = (color?: string) => {
     if (!color) return bookmarkFolderColors.Black;
+
+    const legacyFolderColors: Record<string, string> = {
+        "var(--channeltabs-red)": bookmarkFolderColors.Red,
+        "var(--channeltabs-blue)": bookmarkFolderColors.Blue,
+        "var(--channeltabs-yellow)": bookmarkFolderColors.Yellow,
+        "var(--channeltabs-green)": bookmarkFolderColors.Green,
+        "var(--channeltabs-black)": bookmarkFolderColors.Black,
+        "var(--channeltabs-white)": bookmarkFolderColors.White,
+        "var(--channeltabs-orange)": bookmarkFolderColors.Orange,
+        "var(--channeltabs-pink)": bookmarkFolderColors.Pink
+    };
     return legacyFolderColors[color] ?? color;
 };
 
