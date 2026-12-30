@@ -21,7 +21,7 @@ import definePlugin from "@utils/types";
 import { findCssClassesLazy } from "@webpack";
 
 const SpoilerClasses = findCssClassesLazy("spoilerContent", "hidden");
-const MessagesClasses = findCssClassesLazy("messagesWrapper", "navigationDescription");
+const MessagesClasses = findCssClassesLazy("messagesWrapper");
 
 export default definePlugin({
     name: "RevealAllSpoilers",
