@@ -13,7 +13,7 @@ import { getGif } from "@equicordplugins/gifCollections/utils/getGif";
 import { stripPrefix } from "@equicordplugins/gifCollections/utils/misc";
 import { uuidv4 } from "@equicordplugins/gifCollections/utils/uuidv4";
 import { copyToClipboard } from "@utils/clipboard";
-import { Alerts, FluxDispatcher, Menu, showToast } from "@webpack/common";
+import { Alerts, FluxDispatcher, GIFPickerViewStore, Menu, showToast } from "@webpack/common";
 
 import { openCollectionInfoModal, openCreateCollectionModal, openGifInfoModal, openMoveToCollectionModal, openRenameCollectionModal } from "./modals";
 
@@ -155,7 +155,8 @@ export function RemoveItemContextMenuItems({ type, nameOrId }: { type: "collecti
                     const doDelete = async () => {
                         if (type === "collection") {
                             deleteCollection(nameOrId);
-                            FluxDispatcher.dispatch({ type: "GIF_PICKER_QUERY", query: "" });
+                            // The redesigned picker can have another category open, clearing the query would empty it
+                            if (["", nameOrId].includes(GIFPickerViewStore.getQuery())) FluxDispatcher.dispatch({ type: "GIF_PICKER_QUERY", query: "" });
                         } else {
                             const collectionName = getItemCollectionNameFromId(nameOrId);
                             await removeFromCollection(nameOrId);

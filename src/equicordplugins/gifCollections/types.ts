@@ -43,6 +43,8 @@ export interface GifPickerInstance {
     forceUpdate: () => void;
 }
 
+export type GifPickerView = { kind: "front" | "search"; } | { kind: "category"; name: string; };
+
 export interface GifItem {
     name?: string;
     id?: string;

@@ -113,7 +113,7 @@ export default definePlugin({
             find: '"gif-picker"',
             replacement: [
                 {
-                    match: /link:\i\.url\}\)/g,
+                    match: /link:\i\.url(?=[,}])/g,
                     replace: "...arguments[0].gif,$&"
                 },
             ]

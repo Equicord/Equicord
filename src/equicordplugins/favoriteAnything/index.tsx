@@ -93,13 +93,14 @@ export default definePlugin({
             replacement: [
                 {
                     // Replace the "GIFs" tab with two custom tabs
-                    match: /\(0,\i\.jsx\)\((\i),[^}]{20,40}?"aria-selected":(\i)[^}]{50,100}?#{intl::EXPRESSION_PICKER_GIF}\)\}\)/,
+                    match: /\(0,\i\.jsx\)\((\i),[^}]{20,40}?"aria-selected":(\i)[^}]{50,150}?#{intl::EXPRESSION_PICKER_GIF}\)\}\)/g,
                     replace: "$self.renderTabs($1,$2)"
                 },
                 {
                     // Insert the custom file picker into the expression picker's body
-                    match: /\{onSelectGIF:(\i),[^}]{20,40}\}\):null,(?=(\i)===)/,
-                    replace: "$&$self.renderFilePicker($2,$1),"
+                    match: /\{onSelectGIF:\i,[^}]{20,150}\}\):null,(?=(\i)===)/g,
+                    // The redesigned picker wraps onSelectGIF to track frequently used gifs, which breaks on files
+                    replace: "$&$self.renderFilePicker($1,arguments[0].onSelectGIF),"
                 }
             ]
         },

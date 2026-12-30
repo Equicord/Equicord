@@ -427,6 +427,14 @@ export default definePlugin({
                 replace: "$self.useGifPickerTyping();"
             },
             predicate: () => settings.store.gifPickerTyping
+        },
+        {
+            find: '"gif-trending"',
+            replacement: {
+                match: /(?<=function \i\(\i\)\{)(?=let\{ref:\i,\.\.\.\i\}=\i,\{location:\i\}=.{0,150}?\.getResultQuery\(\))/,
+                replace: "$self.useGifPickerTyping();"
+            },
+            predicate: () => settings.store.gifPickerTyping
         }
     ],
     commands: [

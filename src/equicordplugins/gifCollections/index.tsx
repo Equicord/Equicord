@@ -9,13 +9,13 @@ import "./style.css";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
-import { ContextMenuApi, FluxDispatcher, Menu } from "@webpack/common";
+import { ContextMenuApi, FluxDispatcher, GIFPickerViewStore, Menu } from "@webpack/common";
 import type { MouseEvent } from "react";
 
 import { addCollectionContextMenuPatch, getGifPickerContextMenuItems, RemoveItemContextMenuItems } from "./components/contextMenus";
 import { settings, SortingOptions } from "./settings";
-import { Category, Collection, Gif, GifPickerInstance } from "./types";
-import { cache_collections, refreshCacheCollection, updateGif } from "./utils/collectionManager";
+import { Category, Collection, Gif, GifPickerInstance, GifPickerView } from "./types";
+import { cache_collections, getGifById, refreshCacheCollection, updateGif, useCollections } from "./utils/collectionManager";
 import { getFormat } from "./utils/getFormat";
 import { logger, stripPrefix } from "./utils/misc";
 import { batchRefreshAttachmentUrls, isCdnUrlExpired } from "./utils/refreshUrl";
@@ -34,7 +34,7 @@ const gifPickerContextMenuPatch: NavContextMenuPatchCallback = (children, props)
         return;
     }
 
-    if (id?.startsWith(GIF_ITEM_PREFIX)) {
+    if (id?.startsWith(GIF_ITEM_PREFIX) && getGifById(id)) {
         children.push(RemoveItemContextMenuItems({ type: "gif", nameOrId: id }));
         return;
     }
@@ -90,6 +90,53 @@ export default definePlugin({
                 match: /(function \i\(.{1,10}\){)(.{1,200}.GIFS_SEARCH,query:)/,
                 replace: "$1if($self.shouldStopFetch(arguments[0])) return;$2",
             },
+        },
+        // Redesigned picker
+        {
+            find: '"gif-trending"',
+            replacement: [
+                {
+                    match: /(?<==)\i\.useMemo\(\(\)=>\i\.filter\(\i=>\i\.type===\i\.\i\.TRENDING_CATEGORY\),\[\i\]\)/,
+                    replace: "$self.useCategories($&)"
+                },
+                {
+                    match: /(?="failed"!==\i\.status&&\i\.push\(\{id:"gif-trending")/,
+                    replace: "$self.settings.store.onlyShowCollections||"
+                },
+                {
+                    match: /(?<=lineClamp:1,children:)\i\.name(?=\}\)\}\),\[\i\.name\]\))/,
+                    replace: "$self.hidePrefix($&)"
+                },
+                {
+                    match: /(?<=onClick:\i,)(renderExtras:\i,focused:!1,.{0,100}?"aria-label":)(\i\.name)/,
+                    replace: "onContextMenu:$self.openCategoryContextMenu,$1$self.hidePrefix($2)"
+                },
+                {
+                    // Remount the tile when the collection cover changes
+                    match: /(?<=onSelect:\i\},)(\i)\.name(?=\)\))/,
+                    replace: "$&+$1.src"
+                },
+                {
+                    match: /(?<=\}, \$\{)(\i)(\}`,onClick:\i,children:)\1(?=\}\),\i\]\}\))/,
+                    replace: "$self.hidePrefix($1)$2$self.hidePrefix($1)"
+                },
+                {
+                    match: /(renderResults\(\i,(\i),\i\)\{let\{[^}]+\}=)(this\.props)(;return\(0,\i\.jsx\)\(\i\.\i,\{)/,
+                    replace: "$1$self.getResultProps($3,$2)$4key:$2,"
+                },
+                {
+                    match: /(?<=resultQuery:(\i),query:)(\i)(?=,searchOffset:0,searchLimit:null)/,
+                    replace: "$self.shouldStopFetch($2)?$1:$2"
+                },
+                {
+                    match: /(?<=searchConfig:\i\}=this\.props,\{view:\i\}=)this\.state/,
+                    replace: "$self.getViewState($&)"
+                },
+                {
+                    match: /(?<=\.\.\.\i,)(?=forwardedRef:\i,query:\i,resultQuery:\i,.{0,100}analyticsLocation:)/,
+                    replace: "vcCollections:$self.useCollections(),"
+                }
+            ],
         }
     ],
 
@@ -118,13 +165,35 @@ export default definePlugin({
         });
     },
 
-    renderContent(instance: GifPickerInstance) {
-        if (!instance.props.query.startsWith(GIF_COLLECTION_PREFIX)) return;
+    useCollections,
 
-        const collection = cache_collections.find(c => c.name === instance.props.query);
+    useCategories(categories: Category[]) {
+        useCollections();
+        return settings.store.onlyShowCollections ? this.sortedCollections() : [...this.sortedCollections(), ...categories];
+    },
+
+    getViewState(state: { view: GifPickerView; }): { view: GifPickerView; } {
+        const { view } = state;
+        const isDeleted = view.kind === "category" && view.name.startsWith(GIF_COLLECTION_PREFIX) && !this.shouldStopFetch(view.name);
+        return isDeleted ? { view: { kind: "front" } } : state;
+    },
+
+    getResultProps(props: GifPickerInstance["props"], query: string) {
+        const resultItems = this.getCollectionItems(query);
+        return resultItems ? { ...props, resultItems } : props;
+    },
+
+    renderContent(instance: GifPickerInstance) {
+        instance.props.resultItems = this.getCollectionItems(instance.props.query) ?? instance.props.resultItems;
+    },
+
+    getCollectionItems(query: string): GifPickerInstance["props"]["resultItems"] | undefined {
+        if (!query.startsWith(GIF_COLLECTION_PREFIX)) return;
+
+        const collection = cache_collections.find(c => c.name === query);
         if (!collection) return;
 
-        instance.props.resultItems = collection.gifs.map(g => ({
+        const items = collection.gifs.map(g => ({
             id: g.id,
             format: getFormat(g.src),
             src: g.src,
@@ -134,13 +203,14 @@ export default definePlugin({
         })).reverse();
 
         const expiredGifs = collection.gifs.filter(g => g.src && g.url && (isCdnUrlExpired(g.src) || isCdnUrlExpired(g.url)));
-        if (expiredGifs.length === 0) return;
+        if (expiredGifs.length === 0) return items;
 
         const allUrls = [...new Set<string>(
             expiredGifs.flatMap(g => [g.src, g.url].filter((u): u is string => !!u && isCdnUrlExpired(u)))
         )];
 
-        if (!refreshingUrls) this.refreshExpiredUrls(allUrls, expiredGifs, instance.props.query);
+        if (!refreshingUrls) this.refreshExpiredUrls(allUrls, expiredGifs, query);
+        return items;
     },
 
     async refreshExpiredUrls(urls: string[], expiredGifs: Gif[], query: string) {
@@ -164,7 +234,7 @@ export default definePlugin({
                 }
             }
 
-            if (!anyUpdated) return;
+            if (!anyUpdated || GIFPickerViewStore.getQuery() !== query) return;
 
             FluxDispatcher.dispatch({ type: "GIF_PICKER_QUERY", query: "" });
             FluxDispatcher.dispatch({ type: "GIF_PICKER_QUERY", query });
