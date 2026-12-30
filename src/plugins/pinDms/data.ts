@@ -21,11 +21,14 @@ let lastPrivateChannelIds: string[] | null = null;
 const lastSortOrder = new Map<string, number>();
 export let currentUserCategories: Category[] = [];
 
-export async function init() {
+export function init() {
     const userId = UserStore.getCurrentUser()?.id;
     if (userId == null) return;
 
-    currentUserCategories = settings.store.userBasedCategoryList[userId] ??= [];
+    // Read back through the settings proxy so edits to a new list trigger updates.
+    const lists = settings.store.userBasedCategoryList;
+    lists[userId] ??= [];
+    currentUserCategories = lists[userId];
     forceUpdateDms?.();
 }
 
@@ -85,11 +88,36 @@ export function categoryLen() {
     return currentUserCategories.length;
 }
 
-export function getSections() {
-    return currentUserCategories.reduce((acc, category) => {
-        acc.push(category.channels.length === 0 ? 1 : category.channels.length);
-        return acc;
-    }, [] as number[]);
+export function getChannelList(channelIds: string[]) {
+    if (!currentUserCategories.length)
+        return { pinnedChannelIds: [], privateChannelIds: channelIds };
+
+    try {
+        const remaining = new Map<string, number>();
+        channelIds.forEach((id, index) => remaining.set(id, index));
+
+        const sortByRecent = settings.store.pinOrder === PinOrder.LastMessage;
+
+        const pinnedChannelIds = currentUserCategories.map(category => {
+            // Closed DMs stay pinned in settings in case they're reopened.
+            const ids = category.channels.filter(id => remaining.has(id));
+            if (sortByRecent)
+                ids.sort((a, b) => remaining.get(a)! - remaining.get(b)!);
+
+            for (const id of ids) remaining.delete(id);
+            return ids;
+        });
+
+        return { pinnedChannelIds, privateChannelIds: Array.from(remaining.keys()) };
+    } catch {
+        return { pinnedChannelIds: [], privateChannelIds: channelIds };
+    }
+}
+
+export function getNavigationChannels(channelIds: string[]) {
+    const { pinnedChannelIds, privateChannelIds } = getChannelList(channelIds);
+    const pins = pinnedChannelIds.filter((_, i) => !currentUserCategories[i].collapsed);
+    return pins.flat().concat(privateChannelIds);
 }
 
 function getSortOrder(ids: string[]) {
@@ -117,12 +145,6 @@ export function getCategoryChannels(category: Category): string[] {
     return category.channels;
 }
 
-export function getAllUncollapsedChannels() {
-    return currentUserCategories
-        .filter(c => !c.collapsed)
-        .flatMap(getCategoryChannels);
-}
-
 // Move categories
 export const canMoveArrayInDirection = (array: any[], index: number, direction: -1 | 1) => {
     const a = array[index];
@@ -138,14 +160,6 @@ export const canMoveCategoryInDirection = (id: string, direction: -1 | 1) => {
 
 export const canMoveCategory = (id: string) => canMoveCategoryInDirection(id, -1) || canMoveCategoryInDirection(id, 1);
 
-export const canMoveChannelInDirection = (channelId: string, direction: -1 | 1) => {
-    const category = currentUserCategories.find(c => c.channels.includes(channelId));
-    if (category == null) return false;
-
-    const channelIndex = category.channels.indexOf(channelId);
-    return canMoveArrayInDirection(category.channels, channelIndex, direction);
-};
-
 function swapElementsInArray(array: any[], index1: number, index2: number) {
     if (!array[index1] || !array[index2]) return;
     [array[index1], array[index2]] = [array[index2], array[index1]];
@@ -158,12 +172,8 @@ export function moveCategory(id: string, direction: -1 | 1) {
     swapElementsInArray(currentUserCategories, a, b);
 }
 
-export function moveChannel(channelId: string, direction: -1 | 1) {
-    const category = currentUserCategories.find(c => c.channels.includes(channelId));
-    if (category == null) return;
-
-    const a = category.channels.indexOf(channelId);
-    const b = a + direction;
-
-    swapElementsInArray(category.channels, a, b);
+export function moveChannel(category: Category, channelId: string, targetId: string) {
+    const channels = [...category.channels];
+    swapElementsInArray(channels, channels.indexOf(channelId), channels.indexOf(targetId));
+    category.channels = channels;
 }

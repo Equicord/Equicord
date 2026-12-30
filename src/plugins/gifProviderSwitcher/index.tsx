@@ -147,6 +147,25 @@ export default definePlugin({
                 }
             ]
         },
+        // The redesigned picker fetches trending GIFs directly and caches them by locale.
+        {
+            find: '"gif-trending"',
+            group: true,
+            replacement: [
+                {
+                    match: /(?<=children:\(0,\i\.jsx\)\()(\i),{(?=query:[^}]{0,180}?isShowingSearchResults:)/,
+                    replace: "$self.SearchWrapper,{Component:$1,"
+                },
+                {
+                    match: /\(0,\i\.\i\)\(\[(\i\.default)\],\(\)=>\1\.locale\)(?=.{0,400}?\.GIFS_TRENDING_GIFS\b)/,
+                    replace: "$self.useTrendingKey($&)"
+                },
+                {
+                    match: /await \i\.\i\.get\({url:\i\.\i\.GIFS_TRENDING_GIFS,/,
+                    replace: "$self.shouldReplace?{body:await $self.LoadGifs(null,50)}:$&"
+                }
+            ]
+        },
         {
             find: '"GIF_PICKER_TRENDING_FETCH_SUCCESS",trendingCategories:',
             replacement: [
@@ -224,12 +243,18 @@ export default definePlugin({
         return <Badge className={cl("badge")} text={provider.label} />;
     }, { noop: true }),
 
-    SearchWrapper: ErrorBoundary.wrap(({ Component, placeholder, "aria-label": ariaLabel, ref, ...restProps }) => {
+    useTrendingKey(locale: string) {
+        const { provider } = settings.use(["provider"]);
+        const selected = Array.isArray(provider) ? provider : [provider];
+        return selected.every(p => p === "klipy") ? locale : `${selected.join()}:${locale}`;
+    },
+
+    SearchWrapper: ErrorBoundary.wrap(({ Component, ...props }) => {
+        let { placeholder, "aria-label": ariaLabel } = props;
+        const { ref, query, onChange, onClear } = props;
         const { provider } = settings.use(["provider"]);
 
-        // restProps contains `autoFocus: true`, which should in theory focus the input automatically.
-        // However, for whatever reason it focuses our Select instead, despite that not having autoFocus.
-        // Discord is probably focusing it somewhere else for whatever reason, solved via this effect
+        // Discord focuses the provider dropdown instead of the search bar.
         useEffect(() => ref?.current?.focus(), [ref]);
 
         const selected = Array.isArray(provider) ? provider : [provider];
@@ -239,21 +264,15 @@ export default definePlugin({
 
         return (
             <div className="vc-tenorGifSearch-wrapper" onMouseDown={e => e.stopPropagation()}>
-                <Component placeholder={placeholder} aria-label={ariaLabel} ref={ref} {...restProps} />
+                <Component {...props} placeholder={placeholder} aria-label={ariaLabel} />
                 <ProviderSelect value={provider} onChange={v => {
                     settings.store.provider = v;
 
-                    const { query, onChange } = restProps;
-                    if (!query) return;
+                    if (!query) return onClear();
 
-                    // Discord memos it somewhere in a different place.
-                    // It already re-fetches the results internally, but doesn't re-render.
-                    // As a workaround we force a re-render by toggling a space at the start of the query
-                    onChange(
-                        query.startsWith(" ")
-                            ? query.slice(1)
-                            : " " + query
-                    );
+                    // GIFPickerViewStore ignores new results for the same query.
+                    FluxDispatcher.dispatch({ type: "GIF_PICKER_QUERY", query: "" });
+                    onChange(query);
                 }} />
             </div>
         );
@@ -274,6 +293,8 @@ export default definePlugin({
             return items.map(item => ({ ...item, id: `${provider}:${item.id}` }));
         }));
         const pages = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+        if (!pages.length) throw new Error("All GIF providers failed");
+
         const items: DiscordGif[] = [];
         for (let i = 0; i < limit; i++) {
             for (const page of pages) {
