@@ -7,11 +7,11 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
-import { BookCheckIcon, OpenExternalIcon, PencilIcon, StarFilled, StarOutlined, TrashIcon } from "@components/Icons";
+import { BookCheckIcon, OpenExternalIcon, PencilIcon, StarFilled, TrashIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import { Text } from "@components/Text";
-import { bookmarkFolderColors, bookmarkPlaceholderName, ChannelTabsStore, getDiscordFolderIcon, getDiscordFolderIconNames, getSavedPath, getTabPath, isBookmarkFolder, openInTab, settings, TabActions, toSavedTab, useBookmarks } from "@equicordplugins/channelTabs/util";
-import { Bookmark, BookmarkFolder, Bookmarks, Tab, UseBookmarkMethods } from "@equicordplugins/channelTabs/util/types";
+import { bookmarkFolderColors, bookmarkPlaceholderName, ChannelTabsStore, findBookmark, getDiscordFolderIcon, getDiscordFolderIconNames, getSavedPath, getTabPath, isBookmarkFolder, openInTab, settings, TabActions, toSavedTab, useBookmarks } from "@equicordplugins/channelTabs/util";
+import { Bookmark, BookmarkFolder, BookmarkProps, Bookmarks, Tab } from "@equicordplugins/channelTabs/util/types";
 import { getIntlMessage } from "@utils/discord";
 import { Margins } from "@utils/margins";
 import { RenderModalProps } from "@vencord/discord-types";
@@ -43,29 +43,6 @@ const intToColor = (value: number | null) =>
     value == null
         ? bookmarkFolderColors.Black
         : `#${value.toString(16).padStart(6, "0")}`;
-
-export function BasicContextMenu() {
-    const { showBookmarkBar } = settings.use(["showBookmarkBar"]);
-
-    return (
-        <Menu.Menu
-            navId="channeltabs-context"
-            onClose={() => FluxDispatcher.dispatch({ type: "CONTEXT_MENU_CLOSE" })}
-            aria-label="ChannelTabs Context Menu"
-        >
-            <Menu.MenuGroup>
-                <Menu.MenuCheckboxItem
-                    checked={showBookmarkBar}
-                    id="show-bookmark-bar"
-                    label="Bookmark Bar"
-                    action={() => {
-                        settings.store.showBookmarkBar = !settings.store.showBookmarkBar;
-                    }}
-                />
-            </Menu.MenuGroup>
-        </Menu.Menu>
-    );
-}
 
 function FolderGlyph({ color, iconName }: { color: string; iconName?: string; }) {
     const IconComponent = getDiscordFolderIcon(iconName);
@@ -329,7 +306,7 @@ function AddToFolderModal({ modalProps, modalKey, bookmarks, onSave }: {
         <Modal
             {...modalProps}
             size="sm"
-            title={<Text size="lg" weight="semibold">Add Bookmark to Folder</Text>}
+            title={<Text size="lg" weight="semibold">Move to Folder</Text>}
             actions={[
                 {
                     text: "Save",
@@ -402,9 +379,8 @@ function DeleteFolderConfirmationModal({ modalProps, modalKey, onConfirm }: {
     );
 }
 
-export function BookmarkContextMenu({ bookmarks, index, methods }: { bookmarks: Bookmarks, index: number, methods: UseBookmarkMethods; }) {
-    const { showBookmarkBar, bookmarkNotificationDot } = settings.use(["showBookmarkBar", "bookmarkNotificationDot"]);
-    const bookmark = bookmarks[index];
+export function BookmarkContextMenu({ bookmark, bookmarks, index, folderIndex, methods }: BookmarkProps) {
+    const { bookmarkNotificationDot } = settings.use(["bookmarkNotificationDot"]);
     const isFolder = isBookmarkFolder(bookmark);
 
     return (
@@ -427,7 +403,7 @@ export function BookmarkContextMenu({ bookmarks, index, methods }: { bookmarks: 
                 {isFolder
                     ? <Menu.MenuItem
                         id="open-all-in-folder"
-                        label={"Open All Bookmarks"}
+                        label="Open All in Tabs"
                         icon={StarFilled}
                         leadingAccessory={{ type: "icon", icon: StarFilled }}
                         action={() => bookmark.bookmarks.forEach(b => openInTab(getSavedPath(b), false))}
@@ -457,7 +433,7 @@ export function BookmarkContextMenu({ bookmarks, index, methods }: { bookmarks: 
                                     methods.editBookmark(index, {
                                         name,
                                         ...(isFolder && { iconColor: normalizeFolderColor(color), iconName })
-                                    });
+                                    }, folderIndex);
                                     closeModal(key);
                                 }
                                 }
@@ -482,12 +458,12 @@ export function BookmarkContextMenu({ bookmarks, index, methods }: { bookmarks: 
                                     }}
                                 />);
                         }
-                        else methods.deleteBookmark(index);
+                        else methods.deleteBookmark(index, folderIndex);
                     }}
                 />
                 <Menu.MenuItem
                     id="add-to-folder"
-                    label="Add Bookmark to Folder"
+                    label="Move to Folder"
                     icon={PencilIcon}
                     leadingAccessory={{ type: "icon", icon: PencilIcon }}
                     disabled={isFolder}
@@ -497,13 +473,13 @@ export function BookmarkContextMenu({ bookmarks, index, methods }: { bookmarks: 
                                 modalProps={modalProps}
                                 modalKey={key}
                                 bookmarks={bookmarks}
-                                onSave={(index, folderName, folderColor, iconName) => {
-                                    if (index === -1) {
-                                        const folderIndex = methods.addFolder(folderName, normalizeFolderColor(folderColor), iconName);
-                                        methods.addBookmark(bookmark as Bookmark, folderIndex);
-                                    }
-                                    else methods.addBookmark(bookmark as Bookmark, index);
-                                    methods.deleteBookmark(bookmarks.indexOf(bookmark));
+                                onSave={(targetIndex, folderName, folderColor, iconName) => {
+                                    methods.moveBookmark({ index, folderIndex }, {
+                                        index: Infinity,
+                                        folderIndex: targetIndex === -1
+                                            ? methods.addFolder(folderName, normalizeFolderColor(folderColor), iconName)
+                                            : targetIndex
+                                    });
                                     closeModal(key);
                                 }
                                 }
@@ -511,30 +487,23 @@ export function BookmarkContextMenu({ bookmarks, index, methods }: { bookmarks: 
                         );
                     }}
                 />
-            </Menu.MenuGroup>
-            <Menu.MenuGroup>
-                <Menu.MenuCheckboxItem
-                    checked={showBookmarkBar}
-                    id="show-bookmark-bar"
-                    label="Bookmark Bar"
-                    icon={StarOutlined}
-                    leadingAccessory={{ type: "icon", icon: StarOutlined }}
-                    action={() => {
-                        settings.store.showBookmarkBar = !settings.store.showBookmarkBar;
-                    }}
-                />
+                {folderIndex !== undefined &&
+                    <Menu.MenuItem
+                        id="remove-from-folder"
+                        label="Remove from Folder"
+                        action={() => methods.moveBookmark({ index, folderIndex }, { index: Infinity })}
+                    />
+                }
             </Menu.MenuGroup>
         </Menu.Menu>
     );
 }
 
 export const tabContextMenuPatch: NavContextMenuPatchCallback = (children, { tab }: { tab: Tab; }) => {
-    const { showBookmarkBar } = settings.use(["showBookmarkBar"]);
-    const [bookmarks, methods] = useBookmarks(UserStore.getCurrentUser().id);
+    const [bookmarks = [], methods] = useBookmarks(UserStore.getCurrentUser().id);
     const channel = tab.kind === "channel" && ChannelStore.getChannel(tab.channelId);
     const tabs = ChannelTabsStore.getTabs();
     const leftTabs = tabs.slice(0, tabs.findIndex(t => t.id === tab.id)).filter(t => !t.pinned);
-    const path = getTabPath(tab);
 
     children.push(
         <Menu.MenuGroup>
@@ -573,16 +542,8 @@ export const tabContextMenuPatch: NavContextMenuPatchCallback = (children, { tab
             <Menu.MenuItem
                 id="vc-channeltabs-add-bookmark"
                 label="Add to Bookmarks"
-                disabled={bookmarks?.some(b => !isBookmarkFolder(b) && getSavedPath(b) === path)}
+                disabled={!!findBookmark(bookmarks, getTabPath(tab))}
                 action={() => methods.addBookmark(toSavedTab(tab))}
-            />
-            <Menu.MenuCheckboxItem
-                checked={showBookmarkBar}
-                id="vc-channeltabs-bookmark-bar"
-                label="Bookmark Bar"
-                action={() => {
-                    settings.store.showBookmarkBar = !settings.store.showBookmarkBar;
-                }}
             />
         </Menu.MenuGroup>
     );

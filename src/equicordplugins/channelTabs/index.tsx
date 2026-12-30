@@ -15,8 +15,8 @@ import definePlugin from "@utils/types";
 import { Channel, Message, User } from "@vencord/discord-types";
 import { ChannelStore, Menu } from "@webpack/common";
 
+import BookmarkButton from "./components/BookmarkContainer";
 import { NotificationDot, TabAvatar, TabNumber } from "./components/ChannelTab";
-import BookmarkBar from "./components/ChannelTabsContainer";
 import { tabContextMenuPatch } from "./components/ContextMenus";
 import { cl, getMaxTabs, getServerTab, getStartupTabs, openInTab, settings, shouldUseOwnTab, Tab } from "./util";
 
@@ -123,12 +123,15 @@ export default definePlugin({
                 {
                     match: /(?<="aria-hidden":!0,children:)\(0,\i\.jsx\)\(\i\.\i,\{variant:"neutral",size:"sm"\}\)/,
                     replace: "$self.renderUnreadCount(arguments[0].tab)"
-                },
-                {
-                    match: /suppressed:\i,onOpenNewTab:\i\}\)\]\}\)(?=\]\}\))/,
-                    replace: "$&,$self.renderBookmarkBar()"
                 }
             ]
+        },
+        {
+            find: '?"BACK_FORWARD_NAVIGATION":',
+            replacement: {
+                match: /(?<=trailing:\(0,\i\.jsxs\)\(\i\.Fragment,\{children:\[)/,
+                replace: "$self.renderBookmarkButton(),"
+            }
         },
         {
             find: '"useOpenInNewTabItem"',
@@ -168,7 +171,7 @@ export default definePlugin({
         });
     },
 
-    renderBookmarkBar: () => <ErrorBoundary noop><BookmarkBar /></ErrorBoundary>,
+    renderBookmarkButton: () => <ErrorBoundary noop><BookmarkButton /></ErrorBoundary>,
     renderTabNumber: (tab: Tab) => <ErrorBoundary noop><TabNumber tabId={tab.id} /></ErrorBoundary>,
     renderTabAvatar: (user: User, src: string) => <ErrorBoundary noop><TabAvatar user={user} src={src} /></ErrorBoundary>,
     renderUnreadCount: (tab: Tab) => tab.kind === "channel"

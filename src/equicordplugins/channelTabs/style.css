@@ -52,7 +52,29 @@
     color: inherit;
 }
 
-.vc-channeltabs-container {
+.vc-channeltabs-bookmark-button {
+    position: relative;
+}
+
+.vc-channeltabs-unread-dot {
+    border-radius: 50%;
+    height: 8px;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 8px;
+}
+
+.vc-channeltabs-unread-dot-unread {
+    background-color: var(--main-color, var(--brand-experiment, var(--brand-500)));
+}
+
+.vc-channeltabs-unread-dot-mention {
+    background-color: var(--danger-color, var(--red-400));
+}
+
+.vc-channeltabs-popout {
     /* folders saved by older versions use these as their color */
     --channeltabs-red: var(--danger-color, #f23f42);
     --channeltabs-blue: #0052b6;
@@ -63,62 +85,76 @@
     --channeltabs-orange: #e67e22;
     --channeltabs-pink: #ff73fa;
 
-    align-items: center;
-    display: flex;
-    flex: 0 1 auto;
-    gap: var(--space-4);
-    margin-inline-start: auto;
-    max-width: 50%;
-    min-width: 72px;
-    -webkit-app-region: no-drag;
+    background: var(--background-surface-high);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-high);
+    box-sizing: border-box;
+    padding: var(--space-8);
+    width: 300px;
 }
 
-.vc-channeltabs-scroller {
-    align-items: center;
-    display: flex;
-    gap: var(--space-4);
-    overflow-x: auto;
+.vc-channeltabs-rows {
+    border-top: 1px solid var(--border-subtle);
+    max-height: 400px;
+    overflow-y: auto;
+    padding-top: var(--space-8);
 }
 
-.vc-channeltabs-scroller::-webkit-scrollbar {
-    display: none;
-}
-
-.vc-channeltabs-bookmarks {
-    flex: 0 1 auto;
-    min-width: 0;
-}
-
-.vc-channeltabs-bookmark-star-checked {
-    color: var(--main-color, var(--brand-experiment, var(--brand-500)));
-}
-
-.vc-channeltabs-bookmark {
+.vc-channeltabs-row {
     align-items: center;
     border-radius: var(--radius-sm);
-    box-sizing: border-box;
     color: var(--interactive-text-default);
     cursor: pointer;
     display: flex;
-    flex-shrink: 0;
-    gap: var(--space-8);
-    height: var(--size-32);
-    max-width: calc(8rem * var(--vc-channeltabs-width-scale, 1));
-    padding-inline: var(--space-8);
     position: relative;
 }
 
-.vc-channeltabs-bookmark:hover {
+.vc-channeltabs-row:hover {
     background-color: var(--interactive-background-hover);
     color: var(--interactive-text-hover);
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-wider {
-    max-width: calc(12rem * var(--vc-channeltabs-width-scale, 1));
+.vc-channeltabs-row-main {
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    gap: var(--space-8);
+    height: var(--size-32);
+    min-width: 0;
+    padding-inline: var(--space-8);
 }
 
-.vc-channeltabs-bookmark > :not(.vc-channeltabs-name-text) {
+.vc-channeltabs-row-main > :not(.vc-channeltabs-name-text) {
     flex-shrink: 0;
+}
+
+.vc-channeltabs-row-main > .vc-channeltabs-notification-badge {
+    margin-inline-start: auto;
+}
+
+.vc-channeltabs-row-nested {
+    margin-inline-start: var(--space-16);
+}
+
+.vc-channeltabs-toggle-current {
+    margin-block: var(--space-8);
+}
+
+.vc-channeltabs-open-all {
+    display: none;
+    padding: var(--space-8);
+}
+
+.vc-channeltabs-row:hover .vc-channeltabs-open-all,
+.vc-channeltabs-row:focus-within .vc-channeltabs-open-all {
+    display: flex;
+}
+
+.vc-channeltabs-empty {
+    color: var(--text-muted);
+    padding: var(--space-8);
 }
 
 .vc-channeltabs-bookmark-icon {
@@ -128,121 +164,30 @@
     text-align: center;
 }
 
-.vc-channeltabs-search {
-    background: var(--background-surface-high);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-high);
-    box-sizing: border-box;
-    padding: var(--space-8);
-    width: 280px;
+.vc-channeltabs-row-dragging {
+    opacity: 0.5;
 }
 
-.vc-channeltabs-search-results {
-    margin-top: var(--space-8);
-    max-height: 320px;
-    overflow-y: auto;
+.vc-channeltabs-row-drop-inside {
+    background-color: var(--interactive-background-hover);
+    outline: 1px solid var(--main-color, var(--brand-experiment, var(--brand-500)));
+    outline-offset: -1px;
 }
 
-.vc-channeltabs-search-result {
-    max-width: none;
-}
-
-.vc-channeltabs-search-empty {
-    color: var(--text-muted);
-    padding: var(--space-8);
-}
-
-/* Drag and drop visual feedback */
-.vc-channeltabs-bookmarks-drop-target {
-    background-color: color-mix(
-        in srgb,
-        var(--main-color, var(--brand-experiment, var(--brand-500))) 15%,
-        transparent
-    );
-    border: 1px dashed
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 65%,
-            transparent
-        );
-    border-radius: 6px;
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-dragging {
-    opacity: 0.55;
-    transform: scale(0.98);
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-target {
-    border-color: color-mix(
-        in srgb,
-        var(--main-color, var(--brand-experiment, var(--brand-500))) 70%,
-        var(--border-subtle)
-    );
-    box-shadow: inset 0 0 0 1px
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 35%,
-            transparent
-        );
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-before::before,
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-after::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    width: 2px;
-    border-radius: 999px;
+.vc-channeltabs-row-drop-before::before,
+.vc-channeltabs-row-drop-after::after {
     background-color: var(--main-color, var(--brand-experiment, var(--brand-500)));
-    box-shadow: 0 0 0 1px
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 30%,
-            transparent
-        );
+    content: "";
+    height: 2px;
+    left: 0;
+    position: absolute;
+    right: 0;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-before::before {
-    left: -3px;
+.vc-channeltabs-row-drop-before::before {
+    top: -1px;
 }
 
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-after::after {
-    right: -3px;
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-before {
-    transform: translateX(5px);
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-bookmark-drop-after {
-    transform: translateX(-5px);
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-folder-drop-target {
-    background-color: color-mix(
-        in srgb,
-        var(--main-color, var(--brand-experiment, var(--brand-500))) 22%,
-        transparent
-    );
-    border: 1px solid
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 80%,
-            var(--border-subtle)
-        );
-    transform: scale(1.03);
-    box-shadow: 0 0 0 2px
-        color-mix(
-            in srgb,
-            var(--main-color, var(--brand-experiment, var(--brand-500))) 20%,
-            transparent
-        );
-}
-
-.vc-channeltabs-bookmark.vc-channeltabs-folder-expanded {
-    background-color: var(--background-base-low);
-    color: var(--text-default);
+.vc-channeltabs-row-drop-after::after {
+    bottom: -1px;
 }

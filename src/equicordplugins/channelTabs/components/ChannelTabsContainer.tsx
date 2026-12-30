@@ -8,29 +8,9 @@ import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { bookmarkPlaceholderName, ChannelTabsStore, cl, SavedTab, settings, toSavedTab } from "@equicordplugins/channelTabs/util";
-import { ContextMenuApi, UserStore, useStateFromStores } from "@webpack/common";
-import { CSSProperties } from "react";
+import { UserStore } from "@webpack/common";
 
-import BookmarkContainer, { BookmarkIcon } from "./BookmarkContainer";
-import { BasicContextMenu } from "./ContextMenus";
-
-export default function BookmarkBar() {
-    const { showBookmarkBar, tabWidthScale } = settings.use(["showBookmarkBar", "tabWidthScale"]);
-    const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
-
-    if (!showBookmarkBar || !userId) return null;
-
-    return (
-        <div
-            className={cl("container")}
-            style={{ "--vc-channeltabs-width-scale": tabWidthScale / 100 } as CSSProperties}
-            onContextMenu={e => ContextMenuApi.openContextMenu(e, () => <BasicContextMenu />)}
-            onDoubleClick={e => e.stopPropagation()}
-        >
-            <BookmarkContainer userId={userId} />
-        </div>
-    );
-}
+import { BookmarkIcon } from "./BookmarkContainer";
 
 export function StartupTabs({ setValue }: { setValue: (value: Record<string, SavedTab[]>) => void; }) {
     const { id } = UserStore.getCurrentUser();

@@ -13,7 +13,7 @@ import { makeRange, OptionType } from "@utils/types";
 import { Bookmarks, SavedTab } from "./types";
 
 migratePluginSetting("ChannelTabs", "bookmarksOpenInNewTab", "bookmarksIndependentFromTabs");
-migratePluginSetting("ChannelTabs", "widerBookmarks", "widerTabsAndBookmarks");
+migratePluginSetting("ChannelTabs", "showBookmarks", "showBookmarkBar");
 
 export const cl = classNameFactory("vc-channeltabs-");
 export const logger = new Logger("ChannelTabs");
@@ -56,8 +56,8 @@ export const settings = definePluginSettings({
         default: {} as Record<string, Bookmarks>,
         hidden: true
     },
-    showBookmarkBar: {
-        description: "Show bookmarks next to your tabs",
+    showBookmarks: {
+        description: "Show the bookmarks button in the header bar",
         type: OptionType.BOOLEAN,
         default: true
     },
@@ -65,11 +65,6 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Open bookmarks in their own tab instead of replacing the current one",
         default: true
-    },
-    widerBookmarks: {
-        description: "Extend the length of bookmarks for larger monitors",
-        type: OptionType.BOOLEAN,
-        default: false
     },
     bookmarkNotificationDot: {
         description: "Show notification dot for bookmarks",
@@ -88,7 +83,7 @@ export const settings = definePluginSettings({
     },
     tabWidthScale: {
         type: OptionType.SLIDER,
-        description: "Tab and bookmark width (percentage)",
+        description: "Tab width (percentage)",
         markers: [50, 75, 100, 125, 150, 175, 200],
         default: 100,
         stickToMarkers: false

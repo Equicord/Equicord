@@ -5,16 +5,20 @@
  */
 
 import { HeaderBarButton } from "@api/HeaderBar";
-import { MagnifyingGlassIcon, StarFilled, StarOutlined } from "@components/Icons";
+import { ChevronSmallDownIcon, ChevronSmallRightIcon, OpenExternalIcon, StarFilled, StarOutlined } from "@components/Icons";
 import { Text } from "@components/Text";
-import { Bookmark, BookmarkFolder, BookmarkProps, Bookmarks, ChannelTabsStore, cl, getDiscordFolderIcon, getSavedPath, getTabPath, isBookmarkFolder, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
+import { Bookmark, BookmarkFolder, BookmarkPosition, BookmarkProps, Bookmarks, ChannelTabsStore, cl, findBookmark, getDiscordFolderIcon, getSavedPath, getTabPath, isBookmarkFolder, openInTab, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
 import { CircleQuestionIcon, DiscoveryIcon, EnvelopeIcon, FriendsIcon, NitroIcon, QuestIcon, ShopIcon } from "@equicordplugins/channelTabs/util/icons";
-import { getGuildAcronym, getIntlMessage } from "@utils/discord";
+import { getGuildAcronym } from "@utils/discord";
 import { classes } from "@utils/misc";
-import { Avatar, ChannelStore, Clickable, closeModal, ContextMenuApi, FluxDispatcher, GuildStore, Menu, openModal, Popout, React, ReadStateStore, ReadStateUtils, TextInput, useDrag, useDrop, useEffect, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
+import { ActiveJoinedThreadsStore, Avatar, ChannelStore, Clickable, ContextMenuApi, GuildStore, Popout, React, ReadStateStore, TextInput, Tooltip, useDrag, useDrop, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
-import { NotificationDot } from "./ChannelTab";
-import { BookmarkContextMenu, EditModal } from "./ContextMenus";
+import { getChannelUnreadState, NotificationDot } from "./ChannelTab";
+import { BookmarkContextMenu } from "./ContextMenus";
+
+interface DraggedBookmark extends BookmarkPosition {
+    isFolder: boolean;
+}
 
 function LibraryIcon({ height = 16, width = 16 }: { height?: number; width?: number; }) {
     return (
@@ -108,77 +112,47 @@ export function BookmarkIcon({ bookmark }: { bookmark: Bookmark | BookmarkFolder
     );
 }
 
-function FolderBookmarkItem({ bookmark, bookmarks, folderIndex, bookmarkIndex, methods }: {
-    bookmark: Bookmark;
-    bookmarks: (Bookmark | BookmarkFolder)[];
-    folderIndex: number;
-    bookmarkIndex: number;
-    methods: UseBookmarkMethods;
+function BookmarkRow({ isExpanded, onOpen, onOpenAll, onToggle, ...props }: BookmarkProps & {
+    isExpanded: boolean;
+    onOpen: (bookmark: Bookmark, inBackground: boolean) => void;
+    onOpenAll: (folder: BookmarkFolder) => void;
+    onToggle: (folder: BookmarkFolder) => void;
 }) {
+    const { bookmark, index, folderIndex, methods } = props;
+    const isFolder = isBookmarkFolder(bookmark);
     const { bookmarkNotificationDot } = settings.use(["bookmarkNotificationDot"]);
     const ref = useRef<HTMLDivElement>(null);
+    const [dropSpot, setDropSpot] = useState<"before" | "inside" | "after">("before");
 
-    // drag implementation for folder items
+    const getDropSpot = (item: DraggedBookmark, monitor: { getClientOffset(): { y: number; } | null; }) => {
+        const rect = ref.current?.getBoundingClientRect();
+        const offset = monitor.getClientOffset();
+        if (!rect || !offset) return "before";
+
+        const y = (offset.y - rect.top) / rect.height;
+        if (isFolder && !item.isFolder && y > 0.25 && (isExpanded || y < 0.75)) return "inside";
+        return y < 0.5 ? "before" : "after";
+    };
+
     const [{ isDragging }, drag] = useDrag(() => ({
         type: "vc_Bookmark",
-        item: () => ({
-            index: bookmarkIndex, // index within folder
-            folderIndex: folderIndex, // the folder its in
-            bookmark: bookmark,
-            isFromFolder: true
-        }),
-        collect: monitor => ({
-            isDragging: !!monitor.isDragging()
-        }),
-    }), [bookmark, folderIndex, bookmarkIndex]);
+        item: { index, folderIndex, isFolder } satisfies DraggedBookmark,
+        collect: monitor => ({ isDragging: monitor.isDragging() })
+    }), [index, folderIndex, isFolder]);
 
-    const [dropSide, setDropSide] = useState<"before" | "after" | null>(null);
-
-    const [{ isOver: isReorderOver, canDrop: canReorderDrop }, drop] = useDrop(() => ({
+    const [{ isDropTarget }, drop] = useDrop(() => ({
         accept: "vc_Bookmark",
-        canDrop: item => item.isFromFolder && item.folderIndex === folderIndex,
-        hover: (item, monitor) => {
-            if (!ref.current || !item.isFromFolder || item.folderIndex !== folderIndex) return;
-
-            const dragIndex = item.index;
-            const hoverIndex = bookmarkIndex;
-            if (dragIndex === hoverIndex) {
-                setDropSide(null);
-                return;
-            }
-
-            const hoverBoundingRect = ref.current.getBoundingClientRect();
-            const hoverMiddleX = (hoverBoundingRect.right - hoverBoundingRect.left) / 2;
-            const clientOffset = monitor.getClientOffset();
-            if (!clientOffset) return;
-
-            const hoverClientX = clientOffset.x - hoverBoundingRect.left;
-            const nextDropSide = hoverClientX < hoverMiddleX ? "before" : "after";
-            setDropSide(nextDropSide);
-
-            if (dragIndex < hoverIndex && hoverClientX < hoverMiddleX
-                || dragIndex > hoverIndex && hoverClientX > hoverMiddleX) {
-                return;
-            }
-
-            const folder = bookmarks[folderIndex];
-            if (!isBookmarkFolder(folder)) return;
-
-            const newBookmarks = [...folder.bookmarks];
-            const moved = newBookmarks.splice(dragIndex, 1)[0];
-            newBookmarks.splice(hoverIndex, 0, moved);
-            methods.editBookmark(folderIndex, { bookmarks: newBookmarks });
-            item.index = hoverIndex;
+        canDrop: (item: DraggedBookmark) => !item.isFolder || folderIndex === undefined,
+        hover: (item: DraggedBookmark, monitor) => setDropSpot(getDropSpot(item, monitor)),
+        drop: (item: DraggedBookmark, monitor) => {
+            const spot = getDropSpot(item, monitor);
+            methods.moveBookmark(item, spot === "inside"
+                ? { index: Infinity, folderIndex: index }
+                : { index: spot === "before" ? index : index + 1, folderIndex }
+            );
         },
-        collect: monitor => ({
-            isOver: monitor.isOver({ shallow: true }),
-            canDrop: monitor.canDrop()
-        })
-    }), [bookmarkIndex, bookmarks, folderIndex, methods]);
-
-    useEffect(() => {
-        if (!isReorderOver && dropSide) setDropSide(null);
-    }, [dropSide, isReorderOver]);
+        collect: monitor => ({ isDropTarget: monitor.isOver() && monitor.canDrop() })
+    }), [index, folderIndex, isFolder, isExpanded, methods]);
 
     drag(drop(ref));
 
@@ -186,275 +160,76 @@ function FolderBookmarkItem({ bookmark, bookmarks, folderIndex, bookmarkIndex, m
         <div
             ref={ref}
             className={classes(
-                cl("bookmark"),
-                isDragging && cl("bookmark-dragging"),
-                isReorderOver && canReorderDrop && cl("bookmark-drop-target"),
-                isReorderOver && canReorderDrop && dropSide === "before" && cl("bookmark-drop-before"),
-                isReorderOver && canReorderDrop && dropSide === "after" && cl("bookmark-drop-after")
+                cl("row", { "row-nested": folderIndex !== undefined, "row-dragging": isDragging }),
+                isDropTarget && cl(`row-drop-${dropSpot}`)
             )}
-            onClick={e => openSaved(bookmark, e.ctrlKey || e.metaKey)}
-            onAuxClick={e => e.button === 1 && openSaved(bookmark, true)}
-            onContextMenu={e => {
-                e.stopPropagation();
-                ContextMenuApi.openContextMenu(e, () => (
-                    <Menu.Menu
-                        navId="folder-item-context"
-                        onClose={() => FluxDispatcher.dispatch({ type: "CONTEXT_MENU_CLOSE" })}
-                    >
-                        <Menu.MenuItem
-                            key="edit-bookmark"
-                            id="edit-bookmark"
-                            label="Edit Bookmark"
-                            action={() => {
-                                const key = openModal(modalProps =>
-                                    <EditModal
-                                        modalProps={modalProps}
-                                        modalKey={key}
-                                        bookmark={bookmark}
-                                        onSave={name => {
-                                            const folder = bookmarks[folderIndex];
-                                            if (!isBookmarkFolder(folder)) return;
-
-                                            const newBookmarks = [...folder.bookmarks];
-                                            newBookmarks[bookmarkIndex].name = name;
-                                            methods.editBookmark(folderIndex, { bookmarks: newBookmarks });
-                                            closeModal(key);
-                                        }}
-                                    />
-                                );
-                            }}
-                        />
-                        <Menu.MenuItem
-                            key="delete-bookmark"
-                            id="delete-bookmark"
-                            label="Delete Bookmark"
-                            action={() => methods.deleteBookmark(bookmarkIndex, folderIndex)}
-                        />
-                        <Menu.MenuItem
-                            key="remove-from-folder"
-                            id="remove-from-folder"
-                            label="Remove from Folder"
-                            action={() => {
-                                methods.addBookmark(bookmark);
-                                methods.deleteBookmark(bookmarkIndex, folderIndex);
-                            }}
-                        />
-                        {bookmarkNotificationDot && ReadStateStore.hasUnread(bookmark.channelId) && (
-                            <Menu.MenuItem
-                                key="mark-as-read"
-                                id="mark-as-read"
-                                label={getIntlMessage("MARK_AS_READ")}
-                                action={() => ReadStateUtils.ackChannel(ChannelStore.getChannel(bookmark.channelId))}
-                            />
-                        )}
-                    </Menu.Menu>
-                ));
-            }}
+            onContextMenu={e => ContextMenuApi.openContextMenu(e, () => <BookmarkContextMenu {...props} />)}
         >
-            <BookmarkIcon bookmark={bookmark} />
-            <Text size="sm" className={cl("name-text")}>
-                {bookmark.name}
-            </Text>
-            {bookmarkNotificationDot && <NotificationDot channelIds={[bookmark.channelId]} />}
+            <Clickable
+                className={cl("row-main")}
+                onClick={e => isFolder ? onToggle(bookmark) : onOpen(bookmark, e.ctrlKey || e.metaKey)}
+                onAuxClick={e => e.button === 1 && !isFolder && onOpen(bookmark, true)}
+            >
+                <BookmarkIcon bookmark={bookmark} />
+                <Text size="sm" className={cl("name-text")}>{bookmark.name}</Text>
+                {isFolder && (isExpanded
+                    ? <ChevronSmallDownIcon width={12} height={12} />
+                    : <ChevronSmallRightIcon width={12} height={12} />
+                )}
+                {bookmarkNotificationDot && <NotificationDot channelIds={isFolder
+                    ? bookmark.bookmarks.map(b => b.channelId)
+                    : [bookmark.channelId]
+                } />}
+            </Clickable>
+            {isFolder && bookmark.bookmarks.length > 0 && (
+                <Tooltip text="Open All in Tabs">
+                    {tooltipProps => (
+                        <Clickable
+                            {...tooltipProps}
+                            className={cl("open-all")}
+                            aria-label="Open All in Tabs"
+                            onClick={() => onOpenAll(bookmark)}
+                        >
+                            <OpenExternalIcon width={16} height={16} />
+                        </Clickable>
+                    )}
+                </Tooltip>
+            )}
         </div>
     );
 }
 
-function Bookmark(props: BookmarkProps & { isExpanded?: boolean; onToggleFolder?: () => void; }) {
-    const { bookmarks, index, methods, isExpanded, onToggleFolder } = props;
-    const bookmark = bookmarks[index];
-    const { bookmarkNotificationDot, widerBookmarks } = settings.use(["bookmarkNotificationDot", "widerBookmarks"]);
-
-    const ref = useRef<HTMLDivElement>(null);
-    const [dropSide, setDropSide] = useState<"before" | "after" | null>(null);
-
-    const [{ isDragging }, drag] = useDrag(() => ({
-        type: "vc_Bookmark",
-        canDrag: () => !isBookmarkFolder(bookmark),
-        item: () => {
-            // find current index dynamically instead of using stale closure
-            const currentIndex = bookmarks.findIndex(b =>
-                isBookmarkFolder(b) ?
-                    (isBookmarkFolder(bookmark) && b.bookmarks === bookmark.bookmarks) :
-                    (!isBookmarkFolder(bookmark) && b.channelId === bookmark.channelId && b.guildId === bookmark.guildId)
-            );
-            return {
-                index: currentIndex !== -1 ? currentIndex : index,
-                folderIndex: undefined, // not in a folder (bar)
-                bookmark: bookmark, // include full bookmark data
-                isFromFolder: false
-            };
-        },
-        collect: monitor => ({
-            isDragging: !!monitor.isDragging()
-        }),
-    }), [bookmarks, bookmark, index]);
-
-    const [{ isOver: isReorderOver, canDrop: canReorderDrop }, drop] = useDrop(() => ({
-        accept: "vc_Bookmark",
-        canDrop: item => !item.isFromFolder,
-        hover: (item, monitor) => {
-            if (!ref.current || item.isFromFolder) return;
-
-            const dragIndex = item.index;
-            const hoverIndex = index;
-            if (dragIndex === hoverIndex) {
-                setDropSide(null);
-                return;
-            }
-
-            const hoverBoundingRect = ref.current.getBoundingClientRect();
-            const hoverMiddleX = (hoverBoundingRect.right - hoverBoundingRect.left) / 2;
-            const clientOffset = monitor.getClientOffset();
-            if (!clientOffset) return;
-
-            const hoverClientX = clientOffset.x - hoverBoundingRect.left;
-            const nextDropSide = hoverClientX < hoverMiddleX ? "before" : "after";
-            setDropSide(nextDropSide);
-
-            if (dragIndex < hoverIndex && hoverClientX < hoverMiddleX
-                || dragIndex > hoverIndex && hoverClientX > hoverMiddleX) {
-                return;
-            }
-
-            methods.moveDraggedBookmarks(dragIndex, hoverIndex);
-            item.index = hoverIndex;
-        },
-        collect: monitor => ({
-            isOver: monitor.isOver({ shallow: true }),
-            canDrop: monitor.canDrop()
-        }),
-    }), [index, methods]);
-
-    useEffect(() => {
-        if (!isReorderOver && dropSide) setDropSide(null);
-    }, [dropSide, isReorderOver]);
-
-    // separate drop zone for folders to accept bookmarks (prevents duplicates)
-    const [{ isOver: isFolderDropTarget }, folderDrop] = useDrop(() => ({
-        accept: "vc_Bookmark",
-        canDrop: () => isBookmarkFolder(bookmark),
-        drop: (item: any) => {
-            if (!isBookmarkFolder(bookmark)) return;
-
-            const sourceBookmark = item.bookmark || bookmarks[item.index];
-
-            // skip if source is a folder
-            if (isBookmarkFolder(sourceBookmark)) return;
-
-            // skip if already in this folder
-            if (item.isFromFolder && item.folderIndex === index) return;
-
-            // remove from original location
-            if (item.isFromFolder) {
-                // coming from a folder
-                methods.deleteBookmark(item.index, item.folderIndex);
-                methods.addBookmark(sourceBookmark, index);
-            } else {
-                methods.deleteBookmark(item.index);
-                methods.addBookmark(sourceBookmark, item.index < index ? index - 1 : index);
-            }
-        },
-        collect: monitor => ({
-            isOver: monitor.isOver({ shallow: true }) && monitor.canDrop()
-        })
-    }), [bookmarks, index, methods]);
-
-    // combine refs differently based on bookmark type
-    if (isBookmarkFolder(bookmark)) {
-        drag(folderDrop(drop(ref)));
-    } else {
-        drag(drop(ref));
-    }
-
-    return (
-        <div
-            className={classes(
-                cl("bookmark", { wider: widerBookmarks }),
-                isFolderDropTarget && cl("folder-drop-target"),
-                isExpanded && cl("folder-expanded"),
-                isDragging && cl("bookmark-dragging"),
-                isReorderOver && canReorderDrop && cl("bookmark-drop-target"),
-                isReorderOver && canReorderDrop && dropSide === "before" && cl("bookmark-drop-before"),
-                isReorderOver && canReorderDrop && dropSide === "after" && cl("bookmark-drop-after")
-            )}
-            ref={ref}
-            onClick={e => {
-                if (isBookmarkFolder(bookmark)) {
-                    onToggleFolder?.();
-                } else {
-                    openSaved(bookmark, e.ctrlKey || e.metaKey);
-                }
-            }}
-            onAuxClick={e => e.button === 1 && !isBookmarkFolder(bookmark) && openSaved(bookmark, true)}
-            onContextMenu={e => ContextMenuApi.openContextMenu(e, () =>
-                <BookmarkContextMenu {...props} />
-            )}
-        >
-            <BookmarkIcon bookmark={bookmark} />
-            {isBookmarkFolder(bookmark) && (
-                <svg width="12" height="12" viewBox="0 0 24 24">
-                    <path
-                        fill="currentColor"
-                        d={isExpanded ? "M7 10l5 5 5-5z" : "M10 17l5-5-5-5z"}
-                    />
-                </svg>
-            )}
-            <Text size="sm" className={cl("name-text")}>
-                {bookmark.name}
-            </Text>
-            {bookmarkNotificationDot && <NotificationDot channelIds={isBookmarkFolder(bookmark)
-                ? bookmark.bookmarks.map(b => b.channelId)
-                : [bookmark.channelId]
-            } />}
-        </div>
-    );
-}
-
-export function HorizontalScroller({ children, className, customRef }: React.PropsWithChildren<{ className?: string; customRef?: (node: HTMLDivElement) => void; }>) {
-    const internalRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const element = internalRef.current;
-        if (!element) return;
-
-        const handleWheel = (e: WheelEvent) => {
-            e.preventDefault();
-            element.scrollLeft += e.deltaX + e.deltaY;
-        };
-
-        element.addEventListener("wheel", handleWheel);
-        return () => element.removeEventListener("wheel", handleWheel);
-    }, []);
-
-    // Combine refs
-    const combinedRef = (node: HTMLDivElement) => {
-        internalRef.current = node;
-        if (customRef) customRef(node);
-    };
-
-    return (
-        <div className={classes(cl("scroller"), className)} ref={combinedRef}>
-            {children}
-        </div>
-    );
-}
-
-function BookmarkSearch({ bookmarks, closePopout }: { bookmarks: Bookmarks; closePopout: () => void; }) {
+function BookmarkPopout({ bookmarks, methods, expandedFolders, onToggleFolder, closePopout }: {
+    bookmarks: Bookmarks;
+    methods: UseBookmarkMethods;
+    expandedFolders: BookmarkFolder[];
+    onToggleFolder: (folder: BookmarkFolder) => void;
+    closePopout: () => void;
+}) {
     const [query, setQuery] = useState("");
-    const matches = (name: string) => name.toLowerCase().includes(query.trim().toLowerCase());
-    const results = bookmarks.flatMap(bookmark => {
-        if (!isBookmarkFolder(bookmark)) return matches(bookmark.name) ? [bookmark] : [];
-        return matches(bookmark.name) ? bookmark.bookmarks : bookmark.bookmarks.filter(b => matches(b.name));
+    const activeTab = useStateFromStores([ChannelTabsStore], () => ChannelTabsStore.getActiveTab());
+    const saved = activeTab && findBookmark(bookmarks, getTabPath(activeTab));
+
+    const search = query.trim().toLowerCase();
+    const matches = (bookmark: Bookmark | BookmarkFolder) => bookmark.name.toLowerCase().includes(search);
+    const rows = bookmarks.flatMap((bookmark, index): (BookmarkPosition & { bookmark: Bookmark | BookmarkFolder; })[] => {
+        if (!isBookmarkFolder(bookmark)) return matches(bookmark) ? [{ bookmark, index }] : [];
+
+        const children = bookmark.bookmarks.map((child, i) => ({ bookmark: child, index: i, folderIndex: index }));
+        if (!search) return [{ bookmark, index }, ...expandedFolders.includes(bookmark) ? children : []];
+        if (matches(bookmark)) return [{ bookmark, index }, ...children];
+
+        const results = children.filter(child => matches(child.bookmark));
+        return results.length ? [{ bookmark, index }, ...results] : [];
     });
 
     const open = (bookmark: Bookmark, inBackground: boolean) => {
-        closePopout();
+        if (!inBackground) closePopout();
         openSaved(bookmark, inBackground);
     };
 
     return (
-        <div className={cl("search")} onContextMenu={e => e.stopPropagation()}>
+        <div className={cl("popout")}>
             <TextInput
                 autoFocus
                 size="sm"
@@ -462,154 +237,101 @@ function BookmarkSearch({ bookmarks, closePopout }: { bookmarks: Bookmarks; clos
                 onChange={setQuery}
                 placeholder="Search bookmarks"
                 onKeyDown={e => {
-                    if (e.key === "Enter" && results.length) open(results[0], e.ctrlKey || e.metaKey);
+                    if (e.key !== "Enter" || !search) return;
+                    const result = rows.map(row => row.bookmark).find(bookmark => !isBookmarkFolder(bookmark));
+                    if (result && !isBookmarkFolder(result)) open(result, e.ctrlKey || e.metaKey);
                 }}
             />
-            <div className={cl("search-results")}>
-                {results.map((bookmark, i) => (
-                    <Clickable
-                        key={i}
-                        className={cl("bookmark", "search-result")}
-                        onClick={e => open(bookmark, e.ctrlKey || e.metaKey)}
-                    >
-                        <BookmarkIcon bookmark={bookmark} />
-                        <Text size="sm" className={cl("name-text")}>{bookmark.name}</Text>
-                    </Clickable>
+            {activeTab && (
+                <Clickable
+                    className={cl("row", "row-main", "toggle-current")}
+                    onClick={() => saved
+                        ? methods.deleteBookmark(saved.index, saved.folderIndex)
+                        : methods.addBookmark(toSavedTab(activeTab))
+                    }
+                >
+                    {saved ? <StarFilled width={16} height={16} /> : <StarOutlined width={16} height={16} />}
+                    <Text size="sm" className={cl("name-text")}>{saved ? "Remove from Bookmarks" : "Add to Bookmarks"}</Text>
+                </Clickable>
+            )}
+            <div className={cl("rows")}>
+                {rows.map(row => (
+                    <BookmarkRow
+                        key={`${row.folderIndex}-${row.index}`}
+                        {...row}
+                        bookmarks={bookmarks}
+                        methods={methods}
+                        isExpanded={isBookmarkFolder(row.bookmark) && (!!search || expandedFolders.includes(row.bookmark))}
+                        onOpen={open}
+                        onOpenAll={folder => {
+                            closePopout();
+                            folder.bookmarks.forEach(b => openInTab(getSavedPath(b), false));
+                        }}
+                        onToggle={onToggleFolder}
+                    />
                 ))}
-                {!results.length && <Text size="sm" className={cl("search-empty")}>No bookmarks found</Text>}
+                {!rows.length && <Text size="sm" className={cl("empty")}>{search ? "No bookmarks found" : "No bookmarks yet"}</Text>}
             </div>
         </div>
     );
 }
 
-export default function BookmarkContainer({ userId }: { userId: string; }) {
-    const [bookmarks, methods] = useBookmarks(userId);
-    const [expandedFolders, setExpandedFolders] = useState<Set<number>>(new Set());
-    const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const searchRef = useRef<HTMLDivElement>(null);
+export default function BookmarkButton() {
+    const { showBookmarks, bookmarkNotificationDot } = settings.use(["showBookmarks", "bookmarkNotificationDot"]);
+    const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
+    const [bookmarks = [], methods] = useBookmarks(userId);
+    const [expandedFolders, setExpandedFolders] = useState<BookmarkFolder[]>([]);
+    const [isOpen, setIsOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
 
-    const activeTab = useStateFromStores([ChannelTabsStore], () => ChannelTabsStore.getActiveTab());
-    const activePath = activeTab && getTabPath(activeTab);
-
-    const toggleFolder = (folderIndex: number) => {
-        setExpandedFolders(prev => {
-            const next = new Set(prev);
-            if (next.has(folderIndex)) {
-                next.delete(folderIndex);
-            } else {
-                next.add(folderIndex);
-            }
-            return next;
-        });
-    };
-
-    let isCurrentChannelBookmarked = false, currentChannelFolderIndex = -1;
-    bookmarks?.forEach((bookmark, i) => {
-        if (isBookmarkFolder(bookmark)) {
-            if (bookmark.bookmarks.some(b => getSavedPath(b) === activePath)) {
-                isCurrentChannelBookmarked = true;
-                currentChannelFolderIndex = i;
-            }
-        }
-        else if (getSavedPath(bookmark) === activePath) isCurrentChannelBookmarked = true;
+    const isSaved = useStateFromStores([ChannelTabsStore], () => {
+        const activeTab = ChannelTabsStore.getActiveTab();
+        return !!activeTab && !!findBookmark(bookmarks, getTabPath(activeTab));
+    });
+    const unread = useStateFromStores([ActiveJoinedThreadsStore, ReadStateStore], () => {
+        const states = bookmarks
+            .flatMap(b => isBookmarkFolder(b) ? b.bookmarks : [b])
+            .map(b => getChannelUnreadState(b.channelId));
+        if (states.some(state => state.mentionCount > 0)) return "mention";
+        return states.some(state => state.hasUnread) ? "unread" : null;
     });
 
-    const [{ isOver }, dropRef] = useDrop(() => ({
-        accept: "vc_Bookmark",
-        drop: (item: any, monitor) => {
-            if (!bookmarks) return;
-
-            // check if a nested drop zone (like a folder) already handled this
-            if (monitor.didDrop()) {
-                return;
-            }
-
-            if (item.isFromFolder && item.folderIndex !== undefined) {
-                // moving from folder to bar (aka root level)
-                const folder = bookmarks[item.folderIndex];
-                if (isBookmarkFolder(folder)) {
-                    const sourceBookmark = item.bookmark || folder.bookmarks[item.index];
-                    methods.deleteBookmark(item.index, item.folderIndex);
-                    methods.addBookmark(sourceBookmark);
-                }
-            }
-            // if moving from bar to bar, that's just reordering (handled by hover logic)
-        },
-        collect: monitor => ({
-            isOver: monitor.isOver({ shallow: true })
-        })
-    }), [bookmarks, methods]);
+    if (!showBookmarks) return null;
 
     return (
-        <>
-            <HorizontalScroller className={classes(cl("bookmarks"), isOver && cl("bookmarks-drop-target"))} customRef={dropRef}>
-                {bookmarks?.flatMap((bookmark, i) => [
-                    <Bookmark
-                        key={i}
-                        index={i}
+        <div className={cl("bookmark-button")}>
+            <Popout
+                position="bottom"
+                align="right"
+                animation={Popout.Animation.NONE}
+                shouldShow={isOpen}
+                onRequestClose={() => setIsOpen(false)}
+                targetElementRef={ref}
+                renderPopout={() => (
+                    <BookmarkPopout
                         bookmarks={bookmarks}
                         methods={methods}
-                        isExpanded={expandedFolders.has(i)}
-                        onToggleFolder={() => toggleFolder(i)}
-                    />,
-                    ...isBookmarkFolder(bookmark) && expandedFolders.has(i)
-                        ? bookmark.bookmarks.map((childBookmark, childIndex) => (
-                            <FolderBookmarkItem
-                                key={`${i}-${childIndex}`}
-                                bookmark={childBookmark}
-                                bookmarks={bookmarks}
-                                folderIndex={i}
-                                bookmarkIndex={childIndex}
-                                methods={methods}
-                            />
-                        ))
-                        : []
-                ])}
-            </HorizontalScroller>
-
-            {!!bookmarks?.length && (
-                <Popout
-                    position="bottom"
-                    align="right"
-                    animation={Popout.Animation.NONE}
-                    shouldShow={isSearchOpen}
-                    onRequestClose={() => setIsSearchOpen(false)}
-                    targetElementRef={searchRef}
-                    renderPopout={() => <BookmarkSearch bookmarks={bookmarks} closePopout={() => setIsSearchOpen(false)} />}
-                >
-                    {(_, { isShown }) => (
-                        <HeaderBarButton
-                            ref={searchRef}
-                            icon={MagnifyingGlassIcon}
-                            tooltip={isShown ? null : "Search Bookmarks"}
-                            aria-label="Search Bookmarks"
-                            selected={isShown}
-                            onClick={() => setIsSearchOpen(open => !open)}
-                        />
-                    )}
-                </Popout>
-            )}
-
-            <HeaderBarButton
-                icon={isCurrentChannelBookmarked ? StarFilled : StarOutlined}
-                className={isCurrentChannelBookmarked ? cl("bookmark-star-checked") : undefined}
-                tooltip={isCurrentChannelBookmarked ? "Remove from Bookmarks" : "Add to Bookmarks"}
-                onClick={() => {
-                    if (isCurrentChannelBookmarked) {
-                        if (currentChannelFolderIndex === -1)
-                            methods.deleteBookmark(
-                                bookmarks!.findIndex(b => !(isBookmarkFolder(b)) && getSavedPath(b) === activePath)
-                            );
-
-                        else methods.deleteBookmark(
-                            (bookmarks![currentChannelFolderIndex] as BookmarkFolder).bookmarks
-                                .findIndex(b => getSavedPath(b) === activePath),
-                            currentChannelFolderIndex
-                        );
-                    }
-                    else if (activeTab) methods.addBookmark(toSavedTab(activeTab));
-                }}
-            />
-        </>
+                        expandedFolders={expandedFolders}
+                        onToggleFolder={folder => setExpandedFolders(folders => folders.includes(folder)
+                            ? folders.filter(f => f !== folder)
+                            : [...folders, folder]
+                        )}
+                        closePopout={() => setIsOpen(false)}
+                    />
+                )}
+            >
+                {(_, { isShown }) => (
+                    <HeaderBarButton
+                        ref={ref}
+                        icon={isSaved ? StarFilled : StarOutlined}
+                        tooltip={isShown ? null : "Bookmarks"}
+                        aria-label="Bookmarks"
+                        selected={isShown}
+                        onClick={() => setIsOpen(open => !open)}
+                    />
+                )}
+            </Popout>
+            {bookmarkNotificationDot && unread && <div className={cl("unread-dot", `unread-dot-${unread}`)} />}
+        </div>
     );
 }
