@@ -4,19 +4,23 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "./style.css";
+
 import { ApplicationCommandInputType, sendBotMessage } from "@api/Commands";
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { HeaderBarButton } from "@api/HeaderBar";
 import { addMessagePreSendListener, removeMessagePreSendListener } from "@api/MessageEvents";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings, migratePluginSettings, migratePluginToSettings } from "@api/Settings";
-import { ShieldIcon, WarningIcon } from "@components/Icons";
+import { Heading } from "@components/Heading";
+import { ChevronSmallDownIcon, ChevronSmallUpIcon, ShieldIcon, WarningIcon } from "@components/Icons";
 import customRPC from "@plugins/customRPC";
 import { Devs, EquicordDevs } from "@utils/constants";
+import { classNameFactory } from "@utils/css";
 import definePlugin, { OptionType } from "@utils/types";
 import { StandingState } from "@vencord/discord-types/enums";
 import { findByCodeLazy } from "@webpack";
-import { ApplicationCommandIndexStore, Constants, ExpressionPickerStore, Menu, React, RestAPI, SafetyHubStore, SettingsRouter, UserGuildSettingsStore, UserStore, useStateFromStores, VoiceStateStore } from "@webpack/common";
+import { ApplicationCommandIndexStore, Clickable, Constants, ExpressionPickerStore, Menu, React, RestAPI, SafetyHubStore, SettingsRouter, UserGuildSettingsStore, UserStore, useStateFromStores, VoiceStateStore } from "@webpack/common";
 import { ComponentType } from "react";
 
 migratePluginSettings("EquiTweaks", "EquicordHelper");
@@ -26,6 +30,7 @@ migratePluginToSettings(true, "EquiTweaks", "GuildTagSettings", "disableAdoptTag
 migratePluginToSettings(true, "EquiTweaks", "ShowAllBadges", "showAllBadges");
 migratePluginToSettings(true, "EquiTweaks", "GifPickerTyping", "gifPickerTyping");
 
+const cl = classNameFactory("vc-equitweaks-");
 const fetchSafetyHub: () => Promise<void> = findByCodeLazy("SAFETY_HUB_FETCH_START");
 
 const StandingConfig: Record<number, { label: string; hoverColor: string; Icon: ComponentType<any>; }> = {
@@ -59,6 +64,22 @@ function StandingButton() {
     );
 }
 
+function SettingsGroup({ id, name }: { id: string; name: string; }) {
+    const [isOpen, setIsOpen] = React.useState(true);
+    const Arrow = isOpen ? ChevronSmallUpIcon : ChevronSmallDownIcon;
+
+    return (
+        <Clickable
+            className={cl("group", `group-${id}`, { "group-collapsed": !isOpen })}
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen(!isOpen)}
+        >
+            <Heading tag="h4">{name}</Heading>
+            <Arrow width={16} height={16} />
+        </Clickable>
+    );
+}
+
 const addAutoCorrectMenuItem: NavContextMenuPatchCallback = children => {
     const { enableAutoCorrect, autoCorrect } = settings.use(["enableAutoCorrect", "autoCorrect"]);
     if (!enableAutoCorrect) return;
@@ -83,40 +104,15 @@ const listener = async (channelId, msg) => {
 };
 
 const settings = definePluginSettings({
-    noMirroredCamera: {
-        type: OptionType.BOOLEAN,
-        description: "Prevents the camera from being mirrored on your screen",
-        restartNeeded: true,
-        default: false,
-    },
-    removeActivitySection: {
-        type: OptionType.BOOLEAN,
-        description: "Removes the activity section above member list",
-        restartNeeded: true,
-        default: false,
-    },
-    showYourOwnActivityButtons: {
-        type: OptionType.BOOLEAN,
-        description: "Discord hides your own activity buttons for some reason",
-        restartNeeded: true,
-        default: false,
-    },
-    refreshSlashCommands: {
-        type: OptionType.BOOLEAN,
-        description: "Refreshes Slash Commands to show newly added commands without restarting your client.",
-        default: false,
+    chatGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="chat" name="Chat" />,
     },
     forceRoleIcon: {
         type: OptionType.BOOLEAN,
         description: "Forces role icons to display next to messages in compact mode",
         restartNeeded: true,
         default: false
-    },
-    accountStandingButton: {
-        type: OptionType.BOOLEAN,
-        description: "Show an account standing button in the header bar",
-        restartNeeded: true,
-        default: false,
     },
     restoreFileDownloadButton: {
         type: OptionType.BOOLEAN,
@@ -130,58 +126,15 @@ const settings = definePluginSettings({
         restartNeeded: true,
         default: false
     },
-    noModalAnimation: {
-        type: OptionType.BOOLEAN,
-        description: "Remove the 300ms long animation when opening or closing modals",
-        restartNeeded: true,
-        default: false
-    },
-    disableAdoptTagPrompt: {
-        type: OptionType.BOOLEAN,
-        description: "Disable the prompt to adopt tags",
-        restartNeeded: true,
-        default: false,
-    },
-    disableHolidayNotifications: {
-        type: OptionType.BOOLEAN,
-        description: "Always use Discord's default notification sounds",
-        restartNeeded: true,
-        default: false,
-    },
-    jsonGateway: {
-        type: OptionType.BOOLEAN,
-        description: "Forces JSON on gateway reconnect",
-        restartNeeded: true,
-        default: false,
-    },
-    hideVoiceIndicatorForMutedChannels: {
-        type: OptionType.BOOLEAN,
-        description: "Hide voice indicator in server list when only active channels are muted",
-        restartNeeded: true,
-        default: false,
-    },
-    noOnboarding: {
-        type: OptionType.BOOLEAN,
-        description: "Skips the server onboarding by gaslighting it",
-        restartNeeded: true,
-        default: false,
-    },
-    removeChannelSuggestions: {
-        type: OptionType.BOOLEAN,
-        description: "Removes the Suggested channels category from the server sidebar",
-        restartNeeded: true,
-        default: false,
-    },
-    showAllBadges: {
-        type: OptionType.BOOLEAN,
-        description: "Shows every profile badge instead of collapsing the rest behind +n",
-        restartNeeded: true,
-        default: false,
-    },
     gifPickerTyping: {
         type: OptionType.BOOLEAN,
         description: "Shows you as typing while the GIF picker is open",
         restartNeeded: true,
+        default: false,
+    },
+    refreshSlashCommands: {
+        type: OptionType.BOOLEAN,
+        description: "Refreshes Slash Commands to show newly added commands without restarting your client.",
         default: false,
     },
     enableAutoCorrect: {
@@ -195,6 +148,90 @@ const settings = definePluginSettings({
         description: "Use native autocorrection and text replacements in message editors",
         hidden: true,
         default: false
+    },
+    serversGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="servers" name="Servers" />,
+    },
+    removeActivitySection: {
+        type: OptionType.BOOLEAN,
+        description: "Removes the activity section above member list",
+        restartNeeded: true,
+        default: false,
+    },
+    hideVoiceIndicatorForMutedChannels: {
+        type: OptionType.BOOLEAN,
+        description: "Hide voice indicator in server list when only active channels are muted",
+        restartNeeded: true,
+        default: false,
+    },
+    removeChannelSuggestions: {
+        type: OptionType.BOOLEAN,
+        description: "Removes the Suggested channels category from the server sidebar",
+        restartNeeded: true,
+        default: false,
+    },
+    noOnboarding: {
+        type: OptionType.BOOLEAN,
+        description: "Skips the server onboarding by gaslighting it",
+        restartNeeded: true,
+        default: false,
+    },
+    disableAdoptTagPrompt: {
+        type: OptionType.BOOLEAN,
+        description: "Disable the prompt to adopt tags",
+        restartNeeded: true,
+        default: false,
+    },
+    profilesGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="profiles" name="Profiles" />,
+    },
+    showAllBadges: {
+        type: OptionType.BOOLEAN,
+        description: "Shows every profile badge instead of collapsing the rest behind +n",
+        restartNeeded: true,
+        default: false,
+    },
+    showYourOwnActivityButtons: {
+        type: OptionType.BOOLEAN,
+        description: "Discord hides your own activity buttons for some reason",
+        restartNeeded: true,
+        default: false,
+    },
+    miscGroup: {
+        type: OptionType.COMPONENT,
+        component: () => <SettingsGroup id="misc" name="Misc" />,
+    },
+    accountStandingButton: {
+        type: OptionType.BOOLEAN,
+        description: "Show an account standing button in the header bar",
+        restartNeeded: true,
+        default: false,
+    },
+    noMirroredCamera: {
+        type: OptionType.BOOLEAN,
+        description: "Prevents the camera from being mirrored on your screen",
+        restartNeeded: true,
+        default: false,
+    },
+    noModalAnimation: {
+        type: OptionType.BOOLEAN,
+        description: "Remove the 300ms long animation when opening or closing modals",
+        restartNeeded: true,
+        default: false
+    },
+    disableHolidayNotifications: {
+        type: OptionType.BOOLEAN,
+        description: "Always use Discord's default notification sounds",
+        restartNeeded: true,
+        default: false,
+    },
+    jsonGateway: {
+        type: OptionType.BOOLEAN,
+        description: "Forces JSON on gateway reconnect",
+        restartNeeded: true,
+        default: false,
     }
 });
 

@@ -1,0 +1,22 @@
+.vc-equitweaks-group {
+    align-items: center;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-strong);
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--space-8);
+}
+
+.vc-equitweaks-group:not(.vc-equitweaks-group-chat) {
+    margin-top: var(--space-8);
+}
+
+.vc-equitweaks-group-chat.vc-equitweaks-group-collapsed
+    ~ :not(.vc-equitweaks-group-servers, .vc-equitweaks-group-servers ~ *),
+.vc-equitweaks-group-servers.vc-equitweaks-group-collapsed
+    ~ :not(.vc-equitweaks-group-profiles, .vc-equitweaks-group-profiles ~ *),
+.vc-equitweaks-group-profiles.vc-equitweaks-group-collapsed
+    ~ :not(.vc-equitweaks-group-misc, .vc-equitweaks-group-misc ~ *),
+.vc-equitweaks-group-misc.vc-equitweaks-group-collapsed ~ * {
+    display: none !important;
+}
