@@ -7,8 +7,8 @@
 import { findComponentByCodeLazy } from "@webpack";
 
 // icons n shi
-export const QuestIcon = findComponentByCodeLazy("10.47a.76.76");
-export const ShopIcon = findComponentByCodeLazy("M2.63 4.19A3");
+export const QuestIcon = findComponentByCodeLazy("M7.5 21.7a8.95");
+export const ShopIcon = findComponentByCodeLazy("1-.3 1.35A2.97");
 export const EnvelopeIcon = findComponentByCodeLazy("M1.16 5.02c-.1.28");
 export const DiscoveryIcon = findComponentByCodeLazy("M7.74 9.3A2 2 0 0 1 9.3 7.75l7.22");
 export const NitroIcon = findComponentByCodeLazy("M16.23 12c0 1.29-.95 2.25");
