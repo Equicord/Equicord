@@ -121,7 +121,7 @@ export default definePlugin({
                 replace: "$self.wrapMessageColorProps($1, arguments[0]),"
             },
             predicate: () => !Settings.plugins.IrcColors.enabled,
-            noWarn: true
+            noWarn: IS_REPORTER
         },
         {
             find: "PrivateChannel.renderAvatar",

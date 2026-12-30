@@ -76,16 +76,16 @@ export default definePlugin({
         },
         {
             find: ".USE_OSX_NATIVE_TRAFFIC_LIGHTS",
-            noWarn: true,
+            noWarn: IS_REPORTER,
             replacement: {
                 match: /case \i\.\i\.WINDOWS:/,
                 replace: 'case "WEB":'
             },
-            predicate: () => Settings.nativeTitleBar,
+            predicate: () => IS_DISCORD_DESKTOP && Settings.nativeTitleBar,
         },
         {
             find: '"refresh-title-bar-small"',
-            noWarn: true,
+            noWarn: IS_REPORTER,
             replacement: [
                 {
                     match: /\i===\i\.\i\.WINDOWS/g,
@@ -96,7 +96,7 @@ export default definePlugin({
                     replace: "true"
                 }
             ],
-            predicate: () => Settings.nativeTitleBar,
+            predicate: () => IS_DISCORD_DESKTOP && Settings.nativeTitleBar,
         },
         // gif-picker context menu doesnt get full context so give it
         {

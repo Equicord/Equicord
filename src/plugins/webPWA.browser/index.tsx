@@ -172,7 +172,7 @@ export default definePlugin({
         // Vesktop/blob/main/src/renderer/patches/enableNotificationsByDefault.ts
         {
             find: '"NotificationSettingsStore',
-            noWarn: true,
+            noWarn: IS_REPORTER,
             replacement: {
                 match: /\.isPlatformEmbedded(?=\?\i\.\i\.ALL)/g,
                 replace: "$&||true"

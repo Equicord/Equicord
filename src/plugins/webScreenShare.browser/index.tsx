@@ -334,7 +334,7 @@ export default definePlugin({
         },
         {
             find: "getDefaultGoliveQuality(){",
-            noWarn: true,
+            noWarn: IS_REPORTER,
             replacement: {
                 // When viewers want a smaller resolution, Discord lowers the bitrate but keeps the full encode resolution.
                 // Lower the encode resolution too, like the native client does
@@ -345,7 +345,7 @@ export default definePlugin({
         {
             // Discord shows the Stream Settings submenu only in the native client
             find: '"stream-settings-audio-enable"',
-            noWarn: true,
+            noWarn: IS_REPORTER,
             replacement: {
                 match: /\i\.isPlatformEmbedded(?=\?\(0,\i\.jsx\)\(\i\.\i,\{id:"stream-settings")/,
                 replace: "true"
