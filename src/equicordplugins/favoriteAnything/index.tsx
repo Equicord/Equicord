@@ -4,23 +4,31 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { ChatBarProps } from "@api/ChatButtons";
 import { definePluginSettings, migratePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
+import { DraftType, PermissionsBits } from "@webpack/common";
 import { ComponentType, ReactNode } from "react";
 
 import { AttachmentAccessory, AttachmentContextProvider, EmbedAccessory, EmbedContext, EmbedMosaicContext, FilePicker } from "./components";
 import { SignedUrlsStore } from "./stores";
 import managedStyle from "./style.css?managed";
 import { AttachmentContextProviderProps, EmbedComponent, ExpressionPickerTabProps, ExpressionPickerView, FavoriteItem, FavoriteItemFormat, FullFavoriteItem } from "./types";
+import { hasPermission, isAllowedHost, refreshUrl, sendAttachment } from "./utils";
 
 export const settings = definePluginSettings({
     localThumbnails: {
         type: OptionType.BOOLEAN,
         default: false,
         description: "Generate file thumbnails locally instead of using an external service (placeholder.nin0.dev). Not compatible with mobile. Toggling this option will not affect existing favorites.",
+    },
+    uploadMedia: {
+        type: OptionType.BOOLEAN,
+        default: false,
+        description: "Upload images and videos picked from the Media tab as files instead of sending a link. Only applies to media hosted on Discord.",
     }
 });
 
@@ -112,6 +120,13 @@ export default definePlugin({
                 replace: "$&.filter($self.filterGifs)"
             }
         },
+        {
+            find: ".insertGIF(",
+            replacement: {
+                match: /(\i)\.current\?\.insertGIF\((\i)\);else(?=\{)/,
+                replace: "$& if(!$1.current||!$self.sendMedia($2,$1.current.props))"
+            }
+        },
         // PROTOBUF
         {
             find: "#{intl::FAVORITE_GIFS_LIMIT_REACHED_BODY}",
@@ -163,6 +178,20 @@ export default definePlugin({
     EmbedMosaicContext,
     renderAttachmentAccessory: () => <ErrorBoundary noop><AttachmentAccessory /></ErrorBoundary>,
     renderEmbedAccessory: () => <ErrorBoundary noop><EmbedAccessory /></ErrorBoundary>,
+    sendMedia({ url }: { url: string; }, { channel, type }: ChatBarProps) {
+        const parsed = URL.parse(url);
+        if (!settings.store.uploadMedia || !parsed || !isAllowedHost(parsed.hostname)) return false;
+
+        // Thread creation uses a different draft type, uploading there would post to the parent channel
+        if (!type.attachments || type.drafts.type !== DraftType.ChannelMessage || !hasPermission(PermissionsBits.ATTACH_FILES, channel)) return false;
+
+        const filename = parsed.pathname.slice(parsed.pathname.lastIndexOf("/") + 1);
+        void refreshUrl(url)
+            .catch(() => url)
+            .then(url => sendAttachment({ id: "0", filename, size: 0, spoiler: false, url, proxy_url: url }, channel));
+
+        return true;
+    },
     filterGifs: (item: FavoriteItem) => item.format !== FavoriteItemFormat.NONE,
     fixFavItem: async (item: FullFavoriteItem | string) => {
         if (typeof item === "string") {

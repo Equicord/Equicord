@@ -27,6 +27,7 @@ export const cl = classNameFactory("vc-favoriteAnything-");
 export const useResizeObserver: ResizeObserverHook = findByCodeLazy("borderBoxSize", "blockSize", "inlineSize");
 export const ImageUtils: ImageUtils_ = findByPropsLazy("isAnimated", "getFormatQuality");
 export const transformAttachment: AttachmentTransformer = findByCodeLazy("return{uniqueId", ".IS_ANIMATED");
+export const refreshUrl: (url: string) => Promise<string> = findByCodeLazy("refreshed_urls[0].refreshed");
 
 const encoder = new TextEncoder(), decoder = new TextDecoder();
 
