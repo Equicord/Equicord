@@ -37,9 +37,10 @@ const settings = definePluginSettings({
 
 export default definePlugin({
     name: "SpotifyCrack",
-    description: "Free listen along, no auto-pausing in voice chat, and allows activity to continue playing when idling",
+    description: "Skips Discord's Spotify Premium check for listen along (playback still needs Premium), no auto-pausing in voice chat, and allows activity to continue playing when idling.",
     tags: ["Media", "Utility", "Activity"],
     authors: [Devs.Cyn, Devs.Nuckyz],
+    isModified: true,
     settings,
 
     patches: [
