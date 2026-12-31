@@ -28,6 +28,15 @@ export interface Gif {
     attachmentId?: string;
 }
 
+export interface FavoriteGif {
+    src: string;
+    format: number;
+    width: number;
+    height: number;
+    order: number;
+    categoryIds: string[];
+}
+
 type WithRequired<T, K extends keyof T> = T & { [P in K]-?: T[P] };
 
 export type Collection = WithRequired<Category, "gifs">;

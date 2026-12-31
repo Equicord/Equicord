@@ -9,6 +9,7 @@ import { chooseFile, saveFile } from "@utils/web";
 import { showToast } from "@webpack/common";
 
 import { DATA_COLLECTION_NAME, getCollections, refreshCacheCollection } from "./collectionManager";
+import { localFavorites, saveLocalFavorites } from "./localFavorites";
 import { logger } from "./misc";
 
 export async function downloadCollections() {
@@ -24,7 +25,7 @@ export async function downloadCollections() {
 
 export async function exportCollections() {
     const collections = await getCollections();
-    return JSON.stringify({ collections }, null, 4);
+    return JSON.stringify({ collections, favorites: localFavorites }, null, 4);
 }
 
 export async function importCollections(data: string) {
@@ -33,6 +34,7 @@ export async function importCollections(data: string) {
     if ("collections" in parsed) {
         await DataStore.set(DATA_COLLECTION_NAME, parsed.collections);
         await refreshCacheCollection();
+        await saveLocalFavorites({ ...localFavorites, ...parsed.favorites });
     } else {
         throw new Error("Invalid collections format");
     }

@@ -17,6 +17,7 @@ import { settings, SortingOptions } from "./settings";
 import { Category, Collection, Gif, GifPickerInstance, GifPickerView } from "./types";
 import { cache_collections, getGifById, refreshCacheCollection, updateGif, useCollections } from "./utils/collectionManager";
 import { getFormat } from "./utils/getFormat";
+import { addLocalFavorite, loadLocalFavorites, localFavorites, refreshLocalFavorites, removeLocalFavorite, setLocalFavoriteCategory, useFavorites } from "./utils/localFavorites";
 import { logger, stripPrefix } from "./utils/misc";
 import { batchRefreshAttachmentUrls, isCdnUrlExpired } from "./utils/refreshUrl";
 
@@ -47,13 +48,16 @@ const gifPickerContextMenuPatch: NavContextMenuPatchCallback = (children, props)
 
 export default definePlugin({
     name: "GifCollections",
-    description: "Allows you to create collections of gifs.",
+    description: "Allows you to create collections of gifs and keep favoriting past Discord's limit.",
     tags: ["Chat", "Emotes"],
     authors: [Devs.creations],
     settings,
     contextMenus: {
         "message": addCollectionContextMenuPatch,
         "gif-picker": gifPickerContextMenuPatch,
+    },
+    flux: {
+        GIF_PICKER_INITIALIZE: refreshLocalFavorites,
     },
 
     patches: [
@@ -90,6 +94,38 @@ export default definePlugin({
                 match: /(function \i\(.{1,10}\){)(.{1,200}.GIFS_SEARCH,query:)/,
                 replace: "$1if($self.shouldStopFetch(arguments[0])) return;$2",
             },
+        },
+        // Favorites past the limit
+        {
+            find: ".GIF_UNFAVORITED,",
+            replacement: [
+                {
+                    match: /(?<=\.map\(\i=>\i\.order\))(?=\)\?\?0)/,
+                    replace: ".concat($self.getLocalOrders())"
+                },
+                {
+                    match: /\((\i),(\i),\i,!0\),\i\.\i\.toBinary\(\i\)\.length>762880\)return /,
+                    replace: "$&$self.addLocalFavorite($2,$1.gifs[$2])||"
+                },
+                {
+                    match: /(\i) in (\i)\.gifs\?delete \2\.gifs\[\1\]:delete \2\.gifs\[(\i\(\1\))\]/,
+                    replace: "if($self.removeLocalFavorite($3)&&!($3 in $2.gifs))return!1;$&"
+                }
+            ]
+        },
+        {
+            find: ".favoriteGifs?.categories??",
+            replacement: {
+                match: /(?<=return )\i\.favoriteGifs\?\.gifs\?\?\i/,
+                replace: "$self.useFavorites($&)"
+            }
+        },
+        {
+            find: ".categoryIds.length>=100",
+            replacement: {
+                match: /function\(\i,(\i),(\i),(\i)\)\{let (\i)=\i\.gifs\[\1\];/,
+                replace: "$&if(null==$4)return $self.setLocalFavoriteCategory($1,$2,$3);"
+            }
         },
         // Redesigned picker
         {
@@ -142,6 +178,7 @@ export default definePlugin({
 
     start() {
         refreshCacheCollection();
+        loadLocalFavorites();
         GIF_COLLECTION_PREFIX = settings.store.collectionPrefix;
         GIF_ITEM_PREFIX = settings.store.itemPrefix;
     },
@@ -166,6 +203,11 @@ export default definePlugin({
     },
 
     useCollections,
+    useFavorites,
+    addLocalFavorite,
+    removeLocalFavorite,
+    setLocalFavoriteCategory,
+    getLocalOrders: () => Object.values(localFavorites).map(g => g.order),
 
     useCategories(categories: Category[]) {
         useCollections();
