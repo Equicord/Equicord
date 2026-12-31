@@ -29,6 +29,8 @@ export type GenericStore = t.FluxStore & Record<string, any>;
 
 export const DraftType: ConstEnumToRuntimeEnum<typeof enums.DraftType> = findByPropsLazy("ChannelMessage", "SlashCommand");
 
+export const IncomingCallStore: t.IncomingCallStore = findStoreLazy("IncomingCallStore");
+
 export let MessageStore: t.MessageStore;
 
 export let PermissionStore: t.PermissionStore;
@@ -124,7 +126,6 @@ export let FriendRequestsStore: t.FriendRequestsStore;
 export let FriendRowStore: t.FriendRowStore;
 export let GameStore: t.GameStore;
 export let IdleStore: t.IdleStore;
-export const IncomingCallStore: t.IncomingCallStore = findStoreLazy("IncomingCallStore");
 export let KeybindsStore: t.KeybindsStore;
 export let LayerStore: t.LayerStore;
 export let MessageReactionsStore: t.MessageReactionsStore;
