@@ -14,6 +14,7 @@ import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings, migratePluginSettings, migratePluginToSettings } from "@api/Settings";
 import { Heading } from "@components/Heading";
 import { ChevronSmallDownIcon, ChevronSmallUpIcon, ShieldIcon, WarningIcon } from "@components/Icons";
+import channelTabs from "@equicordplugins/channelTabs";
 import customRPC from "@plugins/customRPC";
 import { Devs, EquicordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
@@ -217,6 +218,12 @@ const settings = definePluginSettings({
     accountStandingButton: {
         type: OptionType.BOOLEAN,
         description: "Show an account standing button in the header bar",
+        restartNeeded: true,
+        default: false,
+    },
+    removeChannelTabs: {
+        type: OptionType.BOOLEAN,
+        description: "Removes Discord's channel tabs",
         restartNeeded: true,
         default: false,
     },
@@ -433,6 +440,38 @@ export default definePlugin({
                 replace: "return false;$&"
             },
             predicate: () => settings.store.removeChannelSuggestions
+        },
+        {
+            find: "desktop-channel-tabs",
+            replacement: {
+                match: /enabled:!0(?=,newTabExperience:)/g,
+                replace: "enabled:!1"
+            },
+            predicate: () => settings.store.removeChannelTabs
+        },
+        {
+            find: '"data-channel-tab-id":',
+            replacement: {
+                match: /(?<=function \i\(\)\{)(?=let\{tabs:\i,activeTabId:)/,
+                replace: "return null;"
+            },
+            predicate: () => settings.store.removeChannelTabs && !isPluginEnabled(channelTabs.name)
+        },
+        {
+            find: 'displayName="ChannelTabsStore"',
+            replacement: {
+                match: /(?<=function \i\(\)\{)(?=return.{0,80}\}let \i=\[\],\i=null,)/,
+                replace: "return 1;"
+            },
+            predicate: () => settings.store.removeChannelTabs && !isPluginEnabled(channelTabs.name)
+        },
+        {
+            find: '"middle_click":0===',
+            replacement: {
+                match: /(?<=return )(?=null!=\i&&)/,
+                replace: "!1&&"
+            },
+            predicate: () => settings.store.removeChannelTabs && !isPluginEnabled(channelTabs.name)
         },
         {
             find: '"UserProfileBadgeList"',
