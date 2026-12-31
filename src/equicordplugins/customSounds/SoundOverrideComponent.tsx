@@ -31,6 +31,7 @@ type FileInput = ComponentType<{
 const AUDIO_EXTENSIONS = ["mp3", "wav", "ogg", "m4a", "aac", "flac", "webm", "wma", "mp4"];
 const cl = classNameFactory("vc-custom-sounds-");
 const FileInput: FileInput = findLazy(m => m.prototype?.activateUploadDialogue && m.prototype.setRef);
+const fileListeners = new Set<(files: Record<string, StoredAudioFile>) => void>();
 
 const capitalizeWords = (str: string) =>
     str.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
@@ -47,6 +48,8 @@ export function SoundOverrideComponent({ type, override, onChange }: {
 
     React.useEffect(() => {
         getAllAudio().then(setFiles);
+        fileListeners.add(setFiles);
+        return () => void fileListeners.delete(setFiles);
     }, []);
 
     const saveAndNotify = async () => {
@@ -104,7 +107,7 @@ export function SoundOverrideComponent({ type, override, onChange }: {
             const id = await saveAudio(file);
 
             const savedFiles = await getAllAudio();
-            setFiles(savedFiles);
+            fileListeners.forEach(listener => listener(savedFiles));
 
             override.selectedFileId = id;
             override.selectedSound = "custom";
@@ -125,7 +128,7 @@ export function SoundOverrideComponent({ type, override, onChange }: {
         try {
             await deleteAudio(id);
             const updated = await getAllAudio();
-            setFiles(updated);
+            fileListeners.forEach(listener => listener(updated));
 
             if (override.selectedFileId === id) {
                 override.selectedFileId = undefined;
