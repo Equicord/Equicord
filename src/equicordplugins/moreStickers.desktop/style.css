@@ -1,11 +1,3 @@
-.vc-more-stickers-icon {
-    fill: var(--interactive-icon-default);
-    display: block;
-    margin: auto;
-}
-
-.vc-more-stickers-icon:hover,
-.vc-more-stickers-icon:focus-visible,
 .vc-more-stickers-icon-active {
     fill: var(--interactive-icon-active);
 }
