@@ -1,0 +1,517 @@
+/**
+ * @name Hacker
+ * @description A terminal-inspired Discord theme with Matrix green on pure black. Features high contrast, modern design, and AMOLED support.
+ * @author refact0r (based on midnight theme)
+ * @version 1.0.0
+ * @invite nz87hXyvcy
+ * @website https://github.com/refact0r/midnight-discord
+ * @source https://github.com/refact0r/midnight-discord/blob/master/themes/flavors/midnight-auto.theme.css
+ * @authorId 508863359777505290
+ * @authorLink https://www.refact0r.dev
+ */
+
+/* import theme modules */
+@import url("https://refact0r.github.io/midnight-discord/build/midnight.css");
+
+body {
+  /* font options */
+  --font:
+    "Consolas", "Courier New", monospace; /* terminal-inspired monospace font */
+  --code-font: "Consolas", "Courier New", monospace; /* code font */
+  font-weight: 400; /* normal text font weight. DOES NOT AFFECT BOLD TEXT */
+
+  /* sizes */
+  --gap: 12px; /* spacing between panels */
+  --divider-thickness: 4px; /* thickness of unread messages divider and highlighted message borders */
+  --border-thickness: 1px; /* thickness of borders around main panels. DOES NOT AFFECT OTHER BORDERS */
+
+  /* animation/transition options */
+  --animations: on; /* off: disable animations/transitions, on: enable animations/transitions */
+  --list-item-transition: 0.2s ease; /* transition for list items */
+  --dms-icon-svg-transition: 0.4s ease; /* transition for the dms icon */
+  --border-hover-transition: 0.2s ease; /* transition for borders when hovered */
+
+  /* top bar options */
+  --top-bar-height: var(
+    --gap
+  ); /* height of the top bar (discord default is 36px, old discord style is 24px, var(--gap) recommended if button position is set to titlebar) */
+  --top-bar-button-position: titlebar; /* off: default position, hide: hide buttons completely, serverlist: move inbox button to server list, titlebar: move inbox button to channel titlebar (will hide title) */
+  --top-bar-title-position: off; /* off: default centered position, hide: hide title completely, left: left align title (like old discord) */
+  --subtle-top-bar-title: off; /* off: default, on: hide the icon and use subtle text color (like old discord) */
+
+  /* window controls */
+  --custom-window-controls: on; /* off: default window controls, on: custom window controls */
+  --window-control-size: 14px; /* size of custom window controls */
+
+  /* dms button options */
+  --custom-dms-icon: custom; /* off: use default discord icon, hide: remove icon entirely, custom: use custom icon */
+  --dms-icon-svg-url: url("https://refact0r.github.io/midnight-discord/assets/Font_Awesome_5_solid_moon.svg"); /* icon svg url. MUST BE A SVG. */
+  --dms-icon-svg-size: 90%; /* size of the svg (css mask-size property) */
+  --dms-icon-color-before: var(--icon-subtle); /* normal icon color */
+  --dms-icon-color-after: var(
+    --white
+  ); /* icon color when button is hovered/selected */
+  --custom-dms-background: off; /* off to disable, image to use a background image (must set url variable below), color to use a custom color/gradient */
+  --dms-background-image-url: url(""); /* url of the background image */
+  --dms-background-image-size: cover; /* size of the background image (css background-size property) */
+  --dms-background-color: linear-gradient(
+    70deg,
+    #00ff41,
+    #0066ff,
+    #9933ff
+  ); /* hacker gradient - green, blue, purple */
+
+  /* background image options */
+  --background-image: off; /* off: no background image, on: enable background image (must set url variable below) */
+  --background-image-url: url(""); /* url of the background image */
+
+  /* transparency/blur options */
+  /* NOTE: TO USE TRANSPARENCY/BLUR, YOU MUST HAVE TRANSPARENT BG COLORS. FOR EXAMPLE: --bg-4: hsla(220, 15%, 10%, 0.7); */
+  --transparency-tweaks: off; /* off: no changes, on: remove some elements for better transparency */
+  --remove-bg-layer: off; /* off: no changes, on: remove the base --bg-3 layer for use with window transparency (WILL OVERRIDE BACKGROUND IMAGE) */
+  --panel-blur: off; /* off: no changes, on: blur the background of panels */
+  --blur-amount: 12px; /* amount of blur */
+  --bg-floating: var(
+    --bg-3
+  ); /* set this to a more opaque color if floating panels look too transparent. only applies if panel blur is on  */
+
+  /* chatbar options */
+  --custom-chatbar: off; /* off: default chatbar, separated: chatbar separated from chat */
+  --chatbar-height: 47px; /* height of the chatbar (56px by default, 47px to align with user panel, 56px recommended for separated) */
+
+  /* other options */
+  --small-user-panel: on; /* off: default user panel, on: smaller user panel like in old discord */
+}
+
+/* dark color options (default) - AMOLED optimized */
+:root {
+  color-scheme: dark;
+  --colors: on; /* off: discord default colors, on: midnight custom colors */
+
+  /* text colors - Matrix Green Spectrum */
+  --text-0: #000000; /* text on colored elements - black on green */
+  --text-1: #00ff41; /* primary - headings, important text (Matrix Green) */
+  --text-2: #00dd38; /* secondary - normal text */
+  --text-3: #00bb2f; /* tertiary - less important text */
+  --text-4: #009926; /* quaternary - icon buttons and channels */
+  --text-5: #00771d; /* quinary - muted channels/chats and timestamps */
+
+  /* background and dark colors - Pure Black for AMOLED */
+  --bg-1: #0d0d0d; /* dark buttons when clicked */
+  --bg-2: #0a0a0a; /* dark buttons */
+  --bg-3: #050505; /* spacing, secondary elements */
+  --bg-4: #000000; /* main background color - pure black */
+  --hover: rgba(0, 255, 65, 0.1); /* channels and buttons when hovered */
+  --active: rgba(
+    0,
+    255,
+    65,
+    0.2
+  ); /* channels and buttons when clicked or selected */
+  --active-2: rgba(0, 255, 65, 0.3); /* extra state for transparent buttons */
+  --message-hover: rgba(0, 255, 65, 0.05); /* messages when hovered */
+
+  /* accent colors - Mixed for Readability */
+  --accent-1: #00ff41; /* links and other accent text - Matrix Green */
+  --accent-2: #00dd38; /* small accent elements */
+  --accent-3: #00bb2f; /* accent buttons */
+  --accent-4: #009926; /* accent buttons when hovered */
+  --accent-5: #00771d; /* accent buttons when clicked */
+  --accent-new: #ff3333; /* stuff that's normally red like mute/deafen buttons */
+  --mention: linear-gradient(
+    to right,
+    rgba(153, 51, 255, 0.2) 40%,
+    transparent
+  ); /* background of messages that mention you - deep purple */
+  --mention-hover: linear-gradient(
+    to right,
+    rgba(153, 51, 255, 0.3) 40%,
+    transparent
+  ); /* background of messages that mention you when hovered */
+  --reply: linear-gradient(
+    to right,
+    rgba(0, 136, 255, 0.2) 40%,
+    transparent
+  ); /* background of messages that reply to you - deep blue */
+  --reply-hover: linear-gradient(
+    to right,
+    rgba(0, 136, 255, 0.3) 40%,
+    transparent
+  ); /* background of messages that reply to you when hovered */
+
+  /* status indicator colors */
+  --online: #00ff00; /* online status - pure green */
+  --dnd: #ff3333; /* do not disturb - red */
+  --idle: #ffcc00; /* idle status - amber */
+  --streaming: #9933ff; /* streaming status - deep purple */
+  --offline: #00771d; /* offline status - dim green */
+
+  /* border colors */
+  --border-light: rgba(0, 255, 65, 0.1); /* general light border color */
+  --border: rgba(0, 255, 65, 0.2); /* general normal border color */
+  --border-hover: rgba(
+    0,
+    255,
+    65,
+    0.3
+  ); /* border color of panels when hovered */
+  --button-border: rgba(0, 255, 65, 0.15); /* neutral border color of buttons */
+
+  /* base colors - HSL format for midnight compatibility */
+  --red-1: #ff6666;
+  --red-2: #ff3333;
+  --red-3: #cc2929;
+  --red-4: #991f1f;
+  --red-5: #661414;
+
+  --green-1: #00ff41;
+  --green-2: #00dd38;
+  --green-3: #00bb2f;
+  --green-4: #009926;
+  --green-5: #00771d;
+
+  --blue-1: #66a3ff;
+  --blue-2: #3388ff;
+  --blue-3: #0066ff;
+  --blue-4: #0052cc;
+  --blue-5: #003d99;
+
+  --yellow-1: #ffdd66;
+  --yellow-2: #ffcc33;
+  --yellow-3: #ffcc00;
+  --yellow-4: #cc9900;
+  --yellow-5: #996600;
+
+  --purple-1: #bb66ff;
+  --purple-2: #aa33ff;
+  --purple-3: #9933ff;
+  --purple-4: #7700cc;
+  --purple-5: #550099;
+}
+
+/* light color options - Fallback for light mode (though this is a dark theme) */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    /* text colors */
+    --text-0: #000000;
+    --text-1: #006600; /* dark green for light mode */
+    --text-2: #005500;
+    --text-3: #004400;
+    --text-4: #003300;
+    --text-5: #002200;
+
+    /* background and light colors */
+    --bg-1: #ccffcc; /* light green tint */
+    --bg-2: #ddffdd;
+    --bg-3: #eeffee;
+    --bg-4: #f5fff5; /* off-white with green tint */
+    --hover: rgba(0, 102, 0, 0.1);
+    --active: rgba(0, 102, 0, 0.2);
+    --active-2: rgba(0, 102, 0, 0.3);
+    --message-hover: rgba(0, 102, 0, 0.05);
+
+    /* accent colors */
+    --accent-1: #006600;
+    --accent-new: #cc0000;
+    --mention: linear-gradient(
+      to right,
+      rgba(102, 0, 153, 0.2) 40%,
+      transparent
+    );
+    --mention-hover: linear-gradient(
+      to right,
+      rgba(102, 0, 153, 0.3) 40%,
+      transparent
+    );
+
+    /* status indicator colors */
+    --online: #00aa00;
+    --dnd: #cc0000;
+    --idle: #ccaa00;
+    --streaming: #6600aa;
+    --offline: #003300;
+  }
+}
+
+/* additional hacker-themed styling */
+.message-group:hover {
+  background: var(--message-hover) !important;
+}
+
+/* code blocks styling */
+code,
+pre {
+  background: rgba(0, 255, 65, 0.1) !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+  color: #00ff41 !important;
+}
+
+/* inline code */
+code.inline {
+  background: rgba(0, 255, 65, 0.15) !important;
+  padding: 0.1em 0.3em !important;
+  border-radius: 3px !important;
+}
+
+/* mentions styling */
+.mention {
+  background: rgba(153, 51, 255, 0.2) !important;
+  color: #bb66ff !important;
+}
+
+.mention:hover {
+  background: rgba(153, 51, 255, 0.3) !important;
+}
+
+/* links styling */
+a {
+  color: #00ff41 !important;
+}
+
+a:hover {
+  color: #00dd38 !important;
+  text-decoration: underline !important;
+}
+
+/* scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000 !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.3) !important;
+  border-radius: 4px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 65, 0.5) !important;
+}
+
+/* selection styling */
+::selection {
+  background: rgba(0, 255, 65, 0.3) !important;
+  color: #000000 !important;
+}
+
+/* input fields */
+input,
+textarea {
+  background: rgba(0, 255, 65, 0.1) !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+  color: #00ff41 !important;
+}
+
+input:focus,
+textarea:focus {
+  border-color: rgba(0, 255, 65, 0.4) !important;
+  outline: none !important;
+}
+
+/* buttons */
+button.primary {
+  background: #00bb2f !important;
+  color: #000000 !important;
+}
+
+button.primary:hover {
+  background: #009926 !important;
+}
+
+/* tooltips */
+.tooltip {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+  color: #00ff41 !important;
+}
+
+/* context menus */
+.context-menu {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+.context-menu-item:hover {
+  background: rgba(0, 255, 65, 0.1) !important;
+}
+
+/* modals */
+.modal {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+.modal-header {
+  border-bottom: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* tabs */
+.tab-selected {
+  border-bottom-color: #00ff41 !important;
+  color: #00ff41 !important;
+}
+
+/* notifications */
+.notification {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+  border-left: 3px solid #00ff41 !important;
+}
+
+/* badges */
+.badge {
+  background: #00ff41 !important;
+  color: #000000 !important;
+}
+
+/* avatars - subtle green glow effect */
+.avatar-wrapper {
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.3) !important;
+}
+
+.avatar-wrapper:hover {
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.5) !important;
+}
+
+/* server icons */
+.listItem:hover .pill {
+  background: #00ff41 !important;
+}
+
+/* channel list */
+.channelItem:hover {
+  background: rgba(0, 255, 65, 0.1) !important;
+}
+
+.channelItem.selected {
+  background: rgba(0, 255, 65, 0.15) !important;
+  color: #00ff41 !important;
+}
+
+/* user panel */
+.userPanel {
+  background: #050505 !important;
+  border-top: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* member list */
+.member {
+  color: #00bb2f !important;
+}
+
+.member:hover {
+  background: rgba(0, 255, 65, 0.1) !important;
+}
+
+/* typing indicator */
+.typingIndicator {
+  color: #00ff41 !important;
+}
+
+/* emoji picker */
+.emojiPicker {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* sticker picker */
+.stickerPicker {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* GIF picker */
+.gifPicker {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* search */
+.searchBar {
+  background: rgba(0, 255, 65, 0.1) !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+.searchBar:focus {
+  border-color: rgba(0, 255, 65, 0.4) !important;
+}
+
+/* popout */
+.popout {
+  background: #0a0a0a !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* voice status */
+.voiceStatus {
+  background: rgba(0, 255, 65, 0.1) !important;
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+/* stream preview */
+.streamPreview {
+  border: 2px solid rgba(0, 255, 65, 0.3) !important;
+}
+
+.streamPreview:hover {
+  border-color: rgba(0, 255, 65, 0.5) !important;
+}
+
+/* thread */
+.thread {
+  border-left: 2px solid rgba(0, 255, 65, 0.3) !important;
+}
+
+.thread:hover {
+  border-left-color: rgba(0, 255, 65, 0.5) !important;
+}
+
+/* forum */
+.forumPost {
+  border: 1px solid rgba(0, 255, 65, 0.2) !important;
+}
+
+.forumPost:hover {
+  border-color: rgba(0, 255, 65, 0.4) !important;
+  background: rgba(0, 255, 65, 0.05) !important;
+}
+
+/* role colors - keep Discord's default role colors for better readability */
+.roleColor {
+  /* Role colors are kept as-is from Discord for better distinction */
+}
+
+/* scrollbar gutter */
+::-webkit-scrollbar-gutter {
+  background: #000000 !important;
+}
+
+/* focus rings */
+*:focus-visible {
+  outline: 2px solid rgba(0, 255, 65, 0.5) !important;
+  outline-offset: 2px !important;
+}
+
+/* transitions for smooth interactions */
+* {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease !important;
+}
+
+/* disable transitions for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
