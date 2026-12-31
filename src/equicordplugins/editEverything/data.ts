@@ -7,9 +7,10 @@
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
-import { IconUtils } from "@webpack/common";
+import { Guild } from "@vencord/discord-types";
+import { GuildProfileStore, GuildStore, IconUtils } from "@webpack/common";
 
-export const logger = new Logger("EditUsers");
+export const logger = new Logger("EditEverything");
 
 export const enum OverrideFlags {
     None = 0,
@@ -63,9 +64,22 @@ export const emptyOverride: UserOverride = Object.freeze({
     flags: OverrideFlags.None,
 });
 
+export interface GuildOverride {
+    name: string;
+    iconUrl: string;
+}
+
+export const emptyGuildOverride: GuildOverride = Object.freeze({ name: "", iconUrl: "" });
+
+export const originalGuild = Symbol("EditEverything.originalGuild");
+
+type GuildIdentity = Pick<Guild, "id" | "name" | "icon">;
+export type EditableGuild = GuildIdentity & { [originalGuild]?: GuildIdentity; };
+
 export const settings = definePluginSettings({})
     .withPrivateSettings<{
         users?: Record<string, Partial<UserOverride>>;
+        guilds?: Record<string, GuildOverride>;
     }>();
 
 export function getUserOverride(userId?: string) {
@@ -91,10 +105,44 @@ export function saveUserOverride(userId: string, override: UserOverride) {
     }
 }
 
+export function getGuildOverride(guildId: string) {
+    return settings.plain.guilds?.[guildId] ?? emptyGuildOverride;
+}
+
+export function getOriginalGuild<T extends EditableGuild | null | undefined>(guild: T): T {
+    const original = guild?.[originalGuild];
+    if (!original) {
+        return guild;
+    }
+
+    const { [originalGuild]: _, ...rest } = guild;
+    return Object.assign(rest, { name: original.name, icon: original.icon }) as T;
+}
+
+export function refreshGuild(guildId: string) {
+    const guild = GuildStore?.database.get(guildId);
+    if (guild) {
+        // Setting the record again clears the store's memoized guild lists.
+        GuildStore.database.set(guildId, guild);
+        GuildStore.emitChange();
+        GuildProfileStore?.emitChange();
+    }
+}
+
+export function saveGuildOverride(guildId: string, override: GuildOverride) {
+    const guilds = settings.store.guilds ??= {};
+    if (override.name || override.iconUrl) {
+        guilds[guildId] = override;
+    } else {
+        delete guilds[guildId];
+    }
+    refreshGuild(guildId);
+}
+
 export const hasFlag = (field: OverrideFlags | undefined, flag: OverrideFlags) => Boolean((field ?? 0) & flag);
 
 export function getNameColor(userId: string | undefined, roleColor?: string | null) {
-    if (!isPluginEnabled("EditUsers")) {
+    if (!isPluginEnabled("EditEverything")) {
         return;
     }
 

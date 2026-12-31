@@ -9,7 +9,7 @@ import "./styles.css";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { useUserAvatarURL } from "@plugins/editUsers/images";
+import { useUserAvatarURL } from "@equicordplugins/editEverything/images";
 import showMeYourName from "@plugins/showMeYourName";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";

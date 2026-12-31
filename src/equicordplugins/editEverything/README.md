@@ -1,8 +1,10 @@
-# EditUsers
+# EditEverything
 
-Customize how any user appears in your Discord client. All changes are local and only visible to you.
+Customize how any user or server appears in your Discord client. All changes are local and only visible to you.
 
 Right-click a user or open the three-dot menu on their profile and select **Edit User** to customize them.
+
+Right-click a server or open the menu on its name and select **Edit Server Locally** to change its name and icon.
 
 ## Features
 
@@ -10,7 +12,8 @@ Right-click a user or open the three-dot menu on their profile and select **Edit
 - **Avatar:** Set a custom avatar from a local image or URL, or use Discord's default avatar. You can also hide server avatars or prefer them over your override.
 - **Banner:** Set a custom profile banner from a local image or URL, or pick a custom banner colour. You can also hide server banners or prefer them over your override.
 - **Profile:** Set custom pronouns, change or hide message tags (App, Official, Server, or Original Poster), and apply cosmetics (avatar decoration, profile effect, nameplate, and profile frame) from a Discord Shop share link or by copying them from another user.
-- **Image Backups:** Export and import your local avatar and banner images in the plugin settings.
+- **Servers:** Set a custom name and an icon from a local image or URL. They also show on invites, forwards and server profiles. Server Settings still shows the real ones, and quest ads still report the real ones to Discord.
+- **Image Backups:** Export and import your local avatar, banner and server icon images in the plugin settings.
 
 ## Screenshots
 

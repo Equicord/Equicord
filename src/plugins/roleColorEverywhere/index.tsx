@@ -19,7 +19,7 @@
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import customUserColors, { getCustomColorString } from "@equicordplugins/customUserColors";
-import { getNameColor } from "@plugins/editUsers/data";
+import { getNameColor } from "@equicordplugins/editEverything/data";
 import { Devs } from "@utils/constants";
 import { hasGuildFeature } from "@utils/discord";
 import { Logger } from "@utils/Logger";

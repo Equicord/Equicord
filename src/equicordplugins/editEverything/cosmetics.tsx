@@ -13,7 +13,7 @@ import { SelectedGuildStore, TextInput, useState } from "@webpack/common";
 import { CosmeticOverride, getDecorationUrl, logger, UserOverride } from "./data";
 import { CosmeticType, getShopProduct } from "./shop";
 
-const cl = classNameFactory("vc-editUsers-");
+const cl = classNameFactory("vc-editEverything-");
 
 const cosmeticTypes = [
     { key: "decoration", label: "Avatar Decoration", type: CosmeticType.AvatarDecoration },

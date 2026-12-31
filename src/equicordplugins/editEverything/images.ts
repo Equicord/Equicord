@@ -8,7 +8,7 @@ import * as DataStore from "@api/DataStore";
 import { User } from "@vencord/discord-types";
 import { React, useCallback } from "@webpack/common";
 
-import { logger, settings } from "./data";
+import { logger, refreshGuild, settings } from "./data";
 
 export type ImageKind = "avatar" | "banner";
 export type UserImages = Partial<Record<ImageKind, Blob>>;
@@ -76,6 +76,7 @@ function updateImages(userId: string, changes: ImageChanges) {
     }
 
     imageListeners.get(userId)?.forEach(listener => listener());
+    refreshGuild(userId);
 }
 
 export function getLocalImage(userId: string | undefined, kind: ImageKind) {

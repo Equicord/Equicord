@@ -6,21 +6,26 @@
 
 import "./styles.css";
 
-import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { migratePluginSettings } from "@api/Settings";
 import { ErrorBoundary, PencilIcon } from "@components/index";
 import { Devs } from "@utils/constants";
 import definePlugin, { StartAt } from "@utils/types";
-import { Channel, DisplayProfile, Message, ReferencedMessage, User } from "@vencord/discord-types";
+import { Channel, DisplayProfile, Guild, Message, ReferencedMessage, User } from "@vencord/discord-types";
 import { Menu, React, useEffect, useMemo } from "@webpack/common";
 
 import {
     CosmeticOverride,
+    EditableGuild,
     getDecorationUrl,
+    getGuildOverride,
     getName,
     getNameColor,
+    getOriginalGuild,
     getUserOverride,
     hasFlag,
     logger,
+    originalGuild,
     OverrideFlags,
     settings,
     UserOverride,
@@ -28,7 +33,7 @@ import {
     useUserOverride
 } from "./data";
 import { getLocalImage, loadImages, useLocalImage, useUserAvatarURL } from "./images";
-import { ImageBackup, openUserEditModal } from "./modal";
+import { ImageBackup, openGuildEditModal, openUserEditModal } from "./modal";
 import { getShopProduct } from "./shop";
 
 const addEditUser: NavContextMenuPatchCallback = (children, { user }: { user?: User; }) => {
@@ -47,7 +52,23 @@ const addEditUser: NavContextMenuPatchCallback = (children, { user }: { user?: U
     );
 };
 
-export const customColorOverride = Symbol("EditUsers.customColor");
+const addEditServer: NavContextMenuPatchCallback = (children, { guild }: { guild?: Guild; }) => {
+    if (!guild) {
+        return;
+    }
+
+    findGroupChildrenByChildId("privacy", children)?.push(
+        <Menu.MenuItem
+            id="vc-edit-server"
+            label="Edit Server Locally"
+            action={() => openGuildEditModal(guild)}
+            icon={PencilIcon}
+            leadingAccessory={{ type: "icon", icon: PencilIcon }}
+        />
+    );
+};
+
+export const customColorOverride = Symbol("EditEverything.customColor");
 
 interface NameColors {
     colorString?: string | null;
@@ -94,11 +115,16 @@ const profileCache = new WeakMap<DisplayProfile, {
     profile: DisplayProfile;
 }>();
 
+const editedGuilds = new WeakMap<EditableGuild, EditableGuild>();
+
+migratePluginSettings("EditEverything", "EditUsers");
+
 export default definePlugin({
-    name: "EditUsers",
-    description: "Customize how users appear in your Discord client.",
+    name: "EditEverything",
+    description: "Customize how users and servers appear in your Discord client.",
     authors: [Devs.Ven],
     tags: ["Appearance", "Customisation"],
+    searchTerms: ["EditUsers", "EditServers", "EditServersLocally"],
 
     settings,
     settingsAboutComponent: ErrorBoundary.wrap(ImageBackup, { noop: false }),
@@ -109,7 +135,9 @@ export default definePlugin({
 
     contextMenus: {
         "user-context": addEditUser,
-        "user-profile-overflow-menu": addEditUser
+        "user-profile-overflow-menu": addEditUser,
+        "guild-context": addEditServer,
+        "guild-header-popout": addEditServer
     },
 
     patches: [
@@ -187,10 +215,16 @@ export default definePlugin({
         },
         {
             find: "getUserAvatarURL:",
-            replacement: {
-                match: /\i\((\i)(?:,\i)+\)(?=\?\?\i\(\1\.id,\1\.discriminator)/,
-                replace: "$self.getAvatarUrl($1,$&)"
-            }
+            replacement: [
+                {
+                    match: /\i\((\i)(?:,\i)+\)(?=\?\?\i\(\1\.id,\1\.discriminator)/,
+                    replace: "$self.getAvatarUrl($1,$&)"
+                },
+                {
+                    match: /return \i\(\{endpoint:\i\.\i\.GUILD_ICON,path:"icons",id:\i,hash:(\i)/,
+                    replace: "if(/^(?:https?|blob):/.test($1))return $1;$&"
+                }
+            ]
         },
         {
             find: /avatarOverride:\i\}=.{0,50}?shouldAnimate:/,
@@ -248,8 +282,110 @@ export default definePlugin({
                 match: /(?<=(\i\.\i\.Types)\.ORIGINAL_POSTER\),)\i/,
                 replace: "$self.getTag(arguments[0]?.user?.id,$1,$&)"
             }
+        },
+        {
+            find: '"GuildStore"',
+            group: true,
+            replacement: [
+                {
+                    match: /(?<=getGuild=.{0,150}?)this\.database\.get\(\i\)/,
+                    replace: "$self.applyGuild($&)"
+                },
+                {
+                    match: /(?<=getGuilds=this\.database\.memoized\(\i=>\(\{\.\.\.)\i/,
+                    replace: "$self.applyGuilds($&)"
+                },
+                {
+                    match: /(?<=getGuildsArray=this\.database\.memoized\(\i=>Object\.values\()\i/,
+                    replace: "$self.applyGuilds($&)"
+                }
+            ]
+        },
+        {
+            // Server Settings submits this record, so local edits must not reach it.
+            find: '"GuildSettingsStore"',
+            replacement: {
+                match: /\i\.\i\.get(?:Guild|Profile)\([^)]+\)/g,
+                replace: "$self.getOriginalGuild($&)"
+            }
+        },
+        {
+            find: '"If guild.properties is null, existingGuild must be passed in"',
+            replacement: [
+                {
+                    // Discord's disk cache would keep local edits after they are removed.
+                    match: /(?<=function \i\((\i),\i,\i\)\{)(?=return\{\.\.\.\1,joinedAt:)/,
+                    replace: "$1=$self.getOriginalGuild($1);"
+                },
+                {
+                    match: /(?<=function \i\(\i\)\{return )\i\(\{\.\.\.\i\.\i,\.\.\.\i\}\)(?=\})/,
+                    replace: "$self.applyGuild($&)"
+                }
+            ]
+        },
+        {
+            find: '"GuildProfileStore"',
+            replacement: {
+                match: /(?<=getProfile\(\i\)\{return null==\i\?null:)\i\.get\(\i\)\?\.profile\?\?null/,
+                replace: "$self.applyGuild($&)"
+            }
+        },
+        {
+            find: '"BasicGuildStore"',
+            replacement: {
+                match: /(?<=getGuild\(\i\)\{let \i=.{0,50}?return )\i(?=\})/,
+                replace: "$self.applyGuild($&)"
+            }
+        },
+        {
+            find: "static createFromDiscoverableGuild",
+            replacement: {
+                match: /(?<=emojis;constructor\((\i)\)\{super\(\),)/,
+                replace: "$1=$self.applyGuild($1),"
+            }
+        },
+        {
+            find: "custom_banner_hash,onlineCount",
+            replacement: {
+                match: /(null!=(\i)\?\i\(\2\):null);(?=return null!=\i\?\i:null==(\i)\?null:\{id:\3\.id)/,
+                replace: "$self.applyGuild($1);$3=$self.applyGuild($3);"
+            }
+        },
+        {
+            // Quest ads report server names and icons to Discord.
+            find: "brand_safety_context",
+            replacement: {
+                match: /\i\[\i\](?=;if\(void 0===\i\)return null;let \i=\{id:\i\.id,name:\i\.name\};)/,
+                replace: "$self.getOriginalGuild($&)"
+            }
         }
     ],
+
+    getOriginalGuild,
+    applyGuild<T extends EditableGuild | null | undefined>(guild: T): T {
+        if (!guild) {
+            return guild;
+        }
+
+        const override = getGuildOverride(guild.id);
+        const name = override.name || guild.name;
+        const icon = getLocalImage(guild.id, "avatar") ?? (override.iconUrl || guild.icon);
+        if (name === guild.name && icon === guild.icon) {
+            return guild;
+        }
+
+        const cached = editedGuilds.get(guild);
+        if (cached?.name === name && cached.icon === icon) {
+            return cached as T;
+        }
+
+        const edited = Object.assign({}, guild, { name, icon, [originalGuild]: guild });
+        editedGuilds.set(guild, edited);
+        return edited;
+    },
+    applyGuilds(guilds: Record<string, Guild>) {
+        return Object.fromEntries(Object.entries(guilds).map(([id, guild]) => [id, this.applyGuild(guild)]));
+    },
 
     getName,
     useProfileOverride(userId?: string) {
