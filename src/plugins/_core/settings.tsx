@@ -5,12 +5,13 @@
  */
 
 import { definePluginSettings, Settings } from "@api/Settings";
-import { BackupRestoreIcon, CloudIcon, LogIcon, MainSettingsIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, UpdaterIcon } from "@components/Icons";
+import { BackupRestoreIcon, BookCheckIcon, CloudIcon, LogIcon, MainSettingsIcon, PaintbrushIcon, PatchHelperIcon, PluginsIcon, UpdaterIcon } from "@components/Icons";
 import {
     BackupAndRestoreTab,
     ChangelogTab,
     CloudTab,
     PatchHelperTab,
+    PluginPresetsTab,
     PluginsTab,
     ThemesTab,
     UpdaterTab,
@@ -255,6 +256,12 @@ export default definePlugin({
                 Component: () => <PluginsTab query={usePluginQuery()} />,
                 Icon: PluginsIcon,
                 useSearchTerms: () => [usePluginQuery()]
+            }),
+            buildEntry({
+                key: "equicord_plugin_presets",
+                title: "Plugin Presets",
+                Component: PluginPresetsTab,
+                Icon: BookCheckIcon
             }),
             buildEntry({
                 key: "equicord_themes",

@@ -1,0 +1,41 @@
+.vc-plugin-presets-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+}
+
+.vc-plugin-presets-header,
+.vc-plugin-presets-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.vc-plugin-presets-row {
+    padding: 0.75em 0;
+
+    & + & {
+        border-top: 1px solid var(--border-subtle);
+    }
+}
+
+.vc-plugin-presets-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.vc-plugin-presets-name {
+    overflow-wrap: anywhere;
+}
+
+.vc-plugin-presets-plugins {
+    color: var(--text-muted);
+}
+
+.vc-plugin-presets-menu {
+    color: var(--interactive-icon-default);
+
+    &:hover {
+        color: var(--interactive-icon-hover);
+    }
+}
