@@ -197,7 +197,7 @@ export function getOriginalGuild<T extends EditableGuild | null | undefined>(gui
 
 const originalRole = Symbol("EditEverything.originalRole");
 
-type EditableRole = Role & { [originalRole]?: Role; };
+export type EditableRole = Role & { [originalRole]?: Role; };
 
 const editedRoles = new WeakMap<Role, { override: Partial<EntityOverride>; icon?: string; role: EditableRole; }>();
 const editedGradients = new WeakSet<object>();
