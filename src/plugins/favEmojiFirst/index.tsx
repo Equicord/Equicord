@@ -645,14 +645,7 @@ function getAliasMapEntries(): Array<[string, StoredEmojiRef]> {
     return Object.entries(aliasMap).sort(([left], [right]) => left.localeCompare(right));
 }
 
-function getExistingAliasForEmoji(ref: StoredEmojiRef): string {
-    for (const [alias, current] of Object.entries(aliasMap)) {
-        if (isSameEmoji(current, ref)) return alias;
-    }
-    return "";
-}
-
-async function saveAlias(aliasInput: string, ref: StoredEmojiRef): Promise<{ ok: true; } | { ok: false; error: string; }> {
+async function saveAlias(aliasInput: string, ref: StoredEmojiRef, previousAlias?: string): Promise<{ ok: true; } | { ok: false; error: string; }> {
     const validationError = getAliasValidationError(aliasInput);
     if (validationError) return { ok: false, error: validationError };
 
@@ -672,11 +665,7 @@ async function saveAlias(aliasInput: string, ref: StoredEmojiRef): Promise<{ ok:
         : ref;
 
     const nextMap = { ...aliasMap };
-    for (const [existingAlias, existingRef] of Object.entries(nextMap)) {
-        if (existingAlias === alias) continue;
-        if (!isSameEmoji(existingRef, normalizedRef)) continue;
-        delete nextMap[existingAlias];
-    }
+    if (previousAlias) delete nextMap[previousAlias];
     nextMap[alias] = normalizedRef;
 
     try {
@@ -686,10 +675,6 @@ async function saveAlias(aliasInput: string, ref: StoredEmojiRef): Promise<{ ok:
         logger.error("Failed to save emoji alias.", error);
         return { ok: false, error: "Failed to save alias." };
     }
-}
-
-function getAliasMenuLabel(ref: StoredEmojiRef): string {
-    return getExistingAliasForEmoji(ref) ? "Edit alias" : "Set alias";
 }
 
 async function removeAlias(alias: string) {
@@ -724,7 +709,6 @@ function openSetAliasModal(ref: StoredEmojiRef) {
         <SetAliasModal
             modalProps={props}
             emojiDisplayName={getEmojiDisplayName(ref)}
-            initialAlias={getExistingAliasForEmoji(ref)}
             getValidationError={getAliasValidationError}
             isDuplicateAlias={input => {
                 const normalized = normalizeAlias(input);
@@ -734,7 +718,7 @@ function openSetAliasModal(ref: StoredEmojiRef) {
             onSave={async input => {
                 const result = await saveAlias(input, ref);
                 if (!result.ok) return result;
-                showToast({ text: `Alias set for ${getEmojiDisplayName(ref)}.`, variant: "success" });
+                showToast({ text: `Alias added for ${getEmojiDisplayName(ref)}.`, variant: "success" });
                 return result;
             }}
         />
@@ -892,7 +876,7 @@ function insertSetAliasMenuItem(children: Array<React.ReactElement<any> | null>,
     const menuItem = (
         <Menu.MenuItem
             id="vc-emoji-alias-set"
-            label={getAliasMenuLabel(emojiRef)}
+            label="Add alias"
             action={() => openSetAliasModal(emojiRef)}
         />
     );
@@ -943,7 +927,7 @@ function AliasRow({ alias, emojiRef }: { alias: string; emojiRef: StoredEmojiRef
     }, [alias]);
 
     const saveEdit = async () => {
-        const result = await saveAlias(draftAlias, emojiRef);
+        const result = await saveAlias(draftAlias, emojiRef, alias);
         if (!result.ok) {
             setError(result.error);
             return;
@@ -1046,7 +1030,7 @@ const expressionPickerPatch: NavContextMenuPatchCallback = (children, { target }
     children.push(
         <Menu.MenuItem
             id="vc-emoji-alias-set"
-            label={getAliasMenuLabel(emojiRef)}
+            label="Add alias"
             action={() => openSetAliasModal(emojiRef)}
         />
     );
@@ -1066,7 +1050,7 @@ const messageContextMenuPatch: NavContextMenuPatchCallback = (children, ...args:
 const messageSendListener = (_channelId: string, messageObj: { content: string; }) => {
     if (!messageObj.content || !Object.keys(aliasMap).length) return;
 
-    messageObj.content = messageObj.content.replace(/:([a-z0-9_]{2,32}):/gi, (match, aliasName) => {
+    messageObj.content = messageObj.content.replace(/(?<!<a?):([a-z0-9_]{2,32}):/gi, (match, aliasName) => {
         const ref = aliasMap[aliasName.toLowerCase()];
         if (!ref) return match;
 
@@ -1124,12 +1108,53 @@ export default definePlugin({
                 {
                     match: /(\i)\.slice\(0,(Math\.max\(\d+?,\i(?:-\i\.length){2}\))\)/,
                     replace: "($1.sliceTo = $2, $1)"
+                },
+                {
+                    match: /`:\$\{(\i)\.name\}:`/g,
+                    replace: "($self.getPickedSurrogates($1)??$&)"
                 }
             ]
+        },
+        {
+            find: "Cannot replace inline input of type",
+            replacement: {
+                match: /`:\$\{(\i)\.name\}:`/g,
+                replace: "($self.getPickedSurrogates($1)??$&)"
+            }
+        },
+        {
+            find: "?.getCustomEmoji(),",
+            replacement: {
+                match: /function\(\i,(\i)\)\{(?=let \i=arguments\.length>2)/,
+                replace: "$&const vcAlias=$self.resolveAlias($1);if(vcAlias!==undefined)return vcAlias;"
+            }
+        },
+        {
+            find: ".EMOJI_NAME_AND_DIVERSITY_RE.exec(",
+            replacement: {
+                match: /(?<=let\[\i,(\i)\]=\i,\i=)\i\.\i\.convertNameToSurrogate\(\1\)/,
+                replace: "$self.resolveTypedSurrogates($1,$&)"
+            }
         }
     ],
 
     injectAliasResults,
+
+    resolveAlias(name: string) {
+        const ref = aliasMap[name.toLowerCase()];
+        if (ref?.kind === "unicode") return null;
+        return ref?.id ? EmojiStore.getCustomEmojiById(ref.id) : undefined;
+    },
+
+    resolveTypedSurrogates(name: string, surrogates: string) {
+        const ref = aliasMap[name.toLowerCase()];
+        if (ref?.kind === "custom") return "";
+        return ref?.kind === "unicode" ? getUnicodeSurrogate(ref) ?? surrogates : surrogates;
+    },
+
+    getPickedSurrogates(emoji: { name: string; optionallyDiverseSequence?: string; }) {
+        return aliasMap[emoji.name.split("::")[0].toLowerCase()] ? emoji.optionallyDiverseSequence : null;
+    },
 
     async start() {
         await loadAliases();
@@ -1188,6 +1213,7 @@ export default definePlugin({
         }
 
         const exact: EmojiResult[] = [];
+        const favorites: EmojiResult[] = [];
         const prefix: EmojiResult[] = [];
         const rest: EmojiResult[] = [];
         const seen = new Set<string>();
@@ -1208,7 +1234,7 @@ export default definePlugin({
             } else if (priority === 1) {
                 prefix.push(emoji);
             } else if (isFavorite) {
-                exact.push(emoji);
+                favorites.push(emoji);
             } else {
                 rest.push(emoji);
             }
@@ -1230,6 +1256,6 @@ export default definePlugin({
             }
         }
 
-        state.query.results.emojis = [...exact, ...prefix, ...rest].slice(0, state.query.results.emojis.sliceTo ?? Infinity) as EmojiResult[] & { sliceTo?: number; };
+        state.query.results.emojis = [...exact, ...favorites, ...prefix, ...rest].slice(0, state.query.results.emojis.sliceTo ?? Infinity) as EmojiResult[] & { sliceTo?: number; };
     }
 });

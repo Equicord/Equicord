@@ -13,12 +13,11 @@ import { SetAliasModalProps } from "./types";
 export function SetAliasModal({
     modalProps,
     emojiDisplayName,
-    initialAlias,
     getValidationError,
     isDuplicateAlias,
     onSave
 }: SetAliasModalProps) {
-    const [input, setInput] = useState(initialAlias);
+    const [input, setInput] = useState("");
     const [error, setError] = useState<string | null>(null);
 
     const validationError = getValidationError(input);
@@ -30,7 +29,7 @@ export function SetAliasModal({
         <Modal
             {...modalProps}
             size="sm"
-            title="Set alias"
+            title="Add alias"
             actions={[
                 {
                     text: "Save",
@@ -47,7 +46,7 @@ export function SetAliasModal({
                 }
             ]}
         >
-            <Paragraph style={{ margin: 0, marginBottom: 8 }}>Set an alias for {emojiDisplayName}</Paragraph>
+            <Paragraph style={{ margin: 0, marginBottom: 8 }}>Add an alias for {emojiDisplayName}</Paragraph>
             <TextInput
                 value={input}
                 onChange={value => {
