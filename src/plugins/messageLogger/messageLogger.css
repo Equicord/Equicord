@@ -41,6 +41,16 @@
     cursor: pointer;
 }
 
+.messagelogger-edits-toggle {
+    width: fit-content;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.messagelogger-edits-toggle:hover {
+    text-decoration: underline;
+}
+
 .vc-ml-modal-timestamp {
     cursor: unset;
     height: unset;

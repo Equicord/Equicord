@@ -23,7 +23,7 @@ import { classes } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
 import { Message, MessageAttachment } from "@vencord/discord-types";
 import { findCssClassesLazy } from "@webpack";
-import { AuthenticationStore, ChannelStore, FluxDispatcher, Menu, MessageStore, Parser, SelectedChannelStore, Timestamp, UserStore, useStateFromStores } from "@webpack/common";
+import { AuthenticationStore, ChannelStore, Clickable, FluxDispatcher, Menu, MessageStore, Parser, SelectedChannelStore, Timestamp, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 import overlayStyle from "./deleteStyleOverlay.css?managed";
 import textStyle from "./deleteStyleText.css?managed";
@@ -419,6 +419,11 @@ export const settings = definePluginSettings({
         description: "Whether to display edit history as part of message content",
         default: true,
     },
+    collapseEdits: {
+        type: OptionType.BOOLEAN,
+        description: "Only show the latest edit of messages with multiple edits until expanded",
+        default: false,
+    },
     ignoreBots: {
         type: OptionType.BOOLEAN,
         description: "Whether to ignore messages by bots",
@@ -539,7 +544,8 @@ export default definePlugin({
                     (oldMsg?.editedTimestamp?.valueOf?.() ?? 0) === (newMsg?.editedTimestamp?.valueOf?.() ?? 0),
             );
 
-            const { showEditDiffs, inlineEdits, separatedDiffs } = settings.use(["showEditDiffs", "inlineEdits", "separatedDiffs"]);
+            const { showEditDiffs, inlineEdits, separatedDiffs, collapseEdits } = settings.use(["showEditDiffs", "inlineEdits", "separatedDiffs", "collapseEdits"]);
+            const [expanded, setExpanded] = useState(false);
             const history = message.editHistory ?? [];
             const useAggregatedDiff = inlineEdits && showEditDiffs && separatedDiffs && history.length > 0
                 && !diffWouldBreakMarkdown(history[0].content, message.content);
@@ -609,7 +615,14 @@ export default definePlugin({
 
             return inlineEdits && (
                 <div key={disabledDiffMessages.has(messageId) ? `diff-off-${messageId}` : `diff-on-${messageId}`}>
+                    {collapseEdits && history.length > 1 && (
+                        <Clickable className="messagelogger-edits-toggle" onClick={() => setExpanded(!expanded)}>
+                            {expanded ? "Hide older edits" : `Show older edits (${history.length - 1})`}
+                        </Clickable>
+                    )}
                     {history.map((edit, idx) => {
+                        if (collapseEdits && !expanded && idx < history.length - 1) return null;
+
                         const nextContent = idx === history.length - 1
                             ? message.content
                             : history[idx + 1]?.content;
