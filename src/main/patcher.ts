@@ -87,7 +87,7 @@ if (!IS_VANILLA) {
                 return;
             }
 
-            const { frameless, mainWindowFrameless, nativeTitleBar, disableMinSize, noRoundCorners, transparent, macosVibrancyStyle, windowsMaterial } = settings;
+            const { frameless, mainWindowFrameless, nativeTitleBar, disableMinSize, noRoundCorners, transparent, macosVibrancyStyle, windowsMaterial, minimizeOnClose } = settings;
 
             const original = options.webPreferences.preload;
             const isMainWindow = options.title === "Discord";
@@ -131,6 +131,36 @@ if (!IS_VANILLA) {
             if (disableMinSize) {
                 // Disable the Electron call entirely so that Discord can't dynamically change the size
                 this.setMinimumSize = (_width: number, _height: number) => { };
+            }
+
+            if (process.platform === "win32" && minimizeOnClose && isMainWindow) {
+                let closing = false;
+                let inTray = false;
+                let wasMaximized = false;
+
+                this.on("close", () => { closing = true; });
+                this.on("restore", () => {
+                    inTray = false;
+                    this.setSkipTaskbar(false);
+                });
+
+                this.hide = () => {
+                    // Discord also calls this on display changes, which would hide a window reopened with Alt+Tab
+                    if (!closing) return;
+                    closing = false;
+                    if (inTray) return;
+
+                    wasMaximized = super.isMaximized();
+                    inTray = true;
+                    super.minimize();
+                };
+                this.show = () => {
+                    if (inTray) super.restore();
+                    super.show();
+                };
+                this.setSkipTaskbar = skip => super.setSkipTaskbar(skip && !super.isVisible());
+                this.isMinimized = () => !inTray && super.isMinimized();
+                this.isMaximized = () => inTray ? wasMaximized : super.isMaximized();
             }
         }
     }

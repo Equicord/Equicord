@@ -126,6 +126,12 @@ export function getSwitches() {
             description: "Add Ctrl+Q as a keyboard shortcut to close Discord. This provides an alternative to Alt+F4 for quickly closing the application.",
             restartRequired: true,
         },
+        IS_DISCORD_DESKTOP && IS_WINDOWS && {
+            key: "minimizeOnClose",
+            title: "Minimize When Closing to Tray",
+            description: "Minimizes Discord instead of hiding it when you close it to the tray, which can lower background CPU usage. Discord will still show up in Alt+Tab.",
+            restartRequired: true
+        },
         !IS_WEB && {
             key: "enableReactDevtools",
             title: "Enable React Developer Tools",
@@ -156,6 +162,7 @@ function Switches() {
         "noRoundCorners",
         "transparent",
         "winCtrlQ",
+        "minimizeOnClose",
         "disableMinSize"
     ]);
     NoTrack.settings.use(["disableAnalytics"]);
