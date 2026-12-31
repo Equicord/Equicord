@@ -169,3 +169,8 @@
     object-fit: cover;
     border-radius: 4px;
 }
+
+.vc-editEverything-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

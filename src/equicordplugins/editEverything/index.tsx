@@ -11,7 +11,7 @@ import { migratePluginSettings } from "@api/Settings";
 import { ErrorBoundary, Paragraph, PencilIcon } from "@components/index";
 import { Devs } from "@utils/constants";
 import definePlugin, { StartAt } from "@utils/types";
-import { Channel, DisplayProfile, Guild, Message, ReferencedMessage, Role, User } from "@vencord/discord-types";
+import { Channel, ClanData, DisplayProfile, Guild, Message, ReferencedMessage, Role, User } from "@vencord/discord-types";
 import { Menu, React, useEffect, useMemo } from "@webpack/common";
 
 import {
@@ -27,12 +27,15 @@ import {
     getNameColor,
     getOriginalGuild,
     getOriginalRole,
+    getServerTag,
     getUserOverride,
+    hasEditedGradient,
     hasFlag,
     logger,
     originalGuild,
     OverrideFlags,
     settings,
+    topicHeaders,
     useOriginals,
     UserOverride,
     UserTag,
@@ -150,6 +153,7 @@ function useDecorationUrl(userId: string | undefined, size: number, canAnimate =
 interface EditableProfile extends DisplayProfile {
     profileFrame?: CosmeticOverride;
     getPreviewPronouns(pending?: string | null): string | undefined;
+    getPreviewBio(pending?: string | null): string | undefined;
 }
 
 const profileCache = new WeakMap<DisplayProfile, {
@@ -398,7 +402,7 @@ export default definePlugin({
             find: "GuildTooltip - ",
             replacement: {
                 match: /(?<=children:(\i)\.name\}\)\]\}\),)(?=\i\?)/,
-                replace: "$self.renderOriginalName($1),"
+                replace: "$self.renderServerDetails($1),"
             }
         },
         {
@@ -496,6 +500,88 @@ export default definePlugin({
             ]
         },
         {
+            // The profile editor would otherwise start from, and could save, the local bio and pronouns.
+            find: "?._guildMemberProfile?.bio:",
+            replacement: {
+                match: /(?<=\?\._guildMemberProfile\?\.(bio|pronouns):\i\?\.)(?=(?:bio|pronouns)\b)/g,
+                replace: "_userProfile?."
+            }
+        },
+        {
+            find: "/role-icons`",
+            replacement: [
+                {
+                    match: /(\i)\.startsWith\("data:"\)/,
+                    replace: "/^(?:data|https?|blob):/.test($1)"
+                },
+                {
+                    match: /(?<=return )(?=(\i)\?\.tags\?\.subscription_listing_id!=null\|\|)/,
+                    replace: "/^(?:https?|blob):/.test($1?.icon)||"
+                }
+            ]
+        },
+        {
+            find: /null!=\i\.primaryColor&&null!=\i\.secondaryColor;return \i&&\i\?\i:null/,
+            replacement: {
+                match: /(?<=return )(\i)&&(\i)\?(\i):null/g,
+                replace: "($1||$self.hasEditedGradient($3))&&$2?$3:null"
+            }
+        },
+        {
+            find: /\.ENHANCED_ROLE_COLORS\)\}\)\},\i:function/,
+            replacement: {
+                match: /(?<=\},\i:function\(\i,(\i)\)\{return)(\(0,\i\.\i\)\(\[\i\.\i\],\(\)=>\{.{0,120}?ENHANCED_ROLE_COLORS\)\}\))/,
+                replace: " $2||$self.hasEditedGradient($1?.colorStrings)"
+            }
+        },
+        {
+            find: "/clan-badges/",
+            replacement: {
+                match: /(?<=if\(null==(\i)\)return;)(?=let\{CDN_HOST:)/,
+                replace: "if(/^https?:/.test($1))return $1;"
+            }
+        },
+        {
+            find: /void 0!==\i\?\i:\i\?\.primaryGuild,\{tag:\i,badge:/,
+            replacement: [
+                {
+                    match: /void 0!==\i\?\i:\i\?\.primaryGuild(?=,\{tag:\i,badge:)/,
+                    replace: "$self.useServerTag(arguments[0]?.userId,$&)"
+                },
+                {
+                    match: /(?<=\)&&null!=\i\?)\i(?=\?\(0,\i\.jsx\)\(\i,\{guildId:)/,
+                    replace: "($&||$self.hasServerTag(arguments[0]?.userId))"
+                }
+            ]
+        },
+        {
+            find: "handleOpenTopicFromControl",
+            replacement: [
+                {
+                    match: /(?=handleOpenTopicFromControl=)/,
+                    replace: "componentDidMount(){$self.topicHeaders.add(this)}componentWillUnmount(){$self.topicHeaders.delete(this)}"
+                },
+                {
+                    match: /(?<![.\w$])(\i)\.topic\b/g,
+                    replace: "$self.getChannelTopic($1)"
+                }
+            ]
+        },
+        {
+            find: /selectable:!0,.{0,60}?children:\i\.\i\.parseTopic\(\i\.topic/,
+            replacement: {
+                match: /(?<=parseTopic\()(\i)\.topic/,
+                replace: "$self.getChannelTopic($1)"
+            }
+        },
+        {
+            find: /parseForumPostGuidelines\(\i\.topic/,
+            replacement: {
+                match: /(?<![.\w$])(\i)\.topic\b/g,
+                replace: "$self.getChannelTopic($1)"
+            }
+        },
+        {
             find: ".isObfuscated()||!",
             replacement: {
                 match: /(?<=arguments\[4\],\i=)(\i)\.name(?=;if\(\1\.isObfuscated)/,
@@ -576,6 +662,10 @@ export default definePlugin({
                 {
                     match: /(?<=(\i)\.recipients\.length>=2&&)(?=null==\i\.icon\))/,
                     replace: "!$self.getChannelIcon($1.id)&&"
+                },
+                {
+                    match: /(?<=\.DM,\i=\i&&)(\i)\?\.primaryGuild!=null/,
+                    replace: "($&||$self.hasServerTag($1?.id))"
                 }
             ]
         },
@@ -606,11 +696,25 @@ export default definePlugin({
     getOriginalRole,
     applyRoles: (roles: Record<string, Role>) =>
         Object.fromEntries(Object.entries(roles).map(([id, role]) => [id, applyRole(role)])),
-    renderOriginalName(guild: Guild) {
+    renderServerDetails(guild: Guild) {
         const { name } = getOriginalGuild(guild);
-        return name === guild.name ? null : <Paragraph size="xs">{name}</Paragraph>;
+        const { note } = getEntityOverride("guild", guild.id);
+        return (
+            <>
+                {name !== guild.name && <Paragraph size="xs">{name}</Paragraph>}
+                {note && <Paragraph size="xs" className="vc-editEverything-note">{note}</Paragraph>}
+            </>
+        );
     },
     getChannelName,
+    getChannelTopic: (channel: Channel) => getEntityOverride("channel", channel.id).topic || channel.topic,
+    topicHeaders,
+    hasEditedGradient,
+    hasServerTag: (userId?: string) => Boolean(getUserOverride(userId).serverTag),
+    useServerTag(userId?: string, original?: ClanData | null) {
+        settings.use(["users"]);
+        return getServerTag(userId, original);
+    },
     withOriginals,
     getChannelIcon(channelId: string) {
         if (!useOriginals) {
@@ -668,9 +772,9 @@ export default definePlugin({
     applyProfile(original: EditableProfile) {
         try {
             const override = getUserOverride(original.userId);
-            const { pronouns, profileEffect, profileFrame, bannerColor, bannerUrl, flags } = override;
+            const { pronouns, bio, profileEffect, profileFrame, bannerColor, bannerUrl, flags } = override;
             const disableGuildBanner = hasFlag(flags, OverrideFlags.DisableServerBanners);
-            if (!(pronouns || profileEffect || profileFrame || bannerColor || bannerUrl || disableGuildBanner)) {
+            if (!(pronouns || bio || profileEffect || profileFrame || bannerColor || bannerUrl || disableGuildBanner)) {
                 return original;
             }
 
@@ -693,6 +797,10 @@ export default definePlugin({
                         return pending ?? undefined;
                     }
                 };
+            }
+            if (bio) {
+                profile.bio = bio;
+                profile.getPreviewBio = pending => pending === undefined ? bio : original.getPreviewBio(pending);
             }
             if (profileEffect) {
                 profile.profileEffect = getCosmeticOverride(profileEffect);

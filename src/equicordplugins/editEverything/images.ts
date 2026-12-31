@@ -223,7 +223,7 @@ export async function importImages(file: File) {
     const legacyKind = file.name.toLowerCase().startsWith("edit-users-banners") ? "banner" : "avatar";
     const changes = new Map<string, ImageChanges>();
     for (const [userId, data] of Object.entries(backup)) {
-        if (!/^(?:channel:)?\d{17,20}$/.test(userId)) {
+        if (!/^(?:(?:channel|role):)?\d{17,20}$/.test(userId)) {
             throw new Error("The backup contains an invalid user ID.");
         }
 

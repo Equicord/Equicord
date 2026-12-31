@@ -285,7 +285,7 @@ export function CosmeticsEditor({ cosmetics, onSelect, onError, onOpenShop, busy
                 </Card>
             </section>
 
-            <section className={cl("section")}>
+            <section className={cl("section")} onKeyDown={event => event.key === "Enter" && event.stopPropagation()}>
                 <Heading>Add From the Shop</Heading>
                 <Paragraph size="sm" className={cl("description")}>
                     Use Share on a shop item to copy its link, or enter its SKU ID.
@@ -296,6 +296,7 @@ export function CosmeticsEditor({ cosmetics, onSelect, onError, onOpenShop, busy
                         placeholder="Shop link or SKU ID"
                         value={link}
                         onChange={setLink}
+                        onKeyDown={({ key }) => key === "Enter" && link.trim() && void addShopItem()}
                         disabled={busy}
                     />
                     <Button variant="secondary" disabled={busy || !link.trim()} onClick={addShopItem}>Apply Item</Button>
@@ -310,7 +311,7 @@ export function CosmeticsEditor({ cosmetics, onSelect, onError, onOpenShop, busy
                 </Button>
             </section>
 
-            <section className={cl("section")}>
+            <section className={cl("section")} onKeyDown={event => event.key === "Enter" && event.stopPropagation()}>
                 <Heading>Copy From a User</Heading>
                 <Paragraph size="sm" className={cl("description")}>
                     Copy someone's cosmetics. Will prefer decorations from the currently selected server's profile if available.
@@ -321,6 +322,7 @@ export function CosmeticsEditor({ cosmetics, onSelect, onError, onOpenShop, busy
                         placeholder="User ID"
                         value={userId}
                         onChange={setUserId}
+                        onKeyDown={({ key }) => key === "Enter" && userId.trim() && void copyProfile()}
                         disabled={busy}
                     />
                     <Button variant="secondary" disabled={busy || !userId.trim()} onClick={copyProfile}>Copy Cosmetics</Button>

@@ -9,10 +9,11 @@ import { Button, Divider, ErrorBoundary, Flex, FormSwitch, Paragraph } from "@co
 import { classNameFactory } from "@utils/css";
 import { saveFile } from "@utils/web";
 import { RenderModalProps, User } from "@vencord/discord-types";
-import { ChannelStore, ColorPicker, DisplayProfileUtils, GuildRoleStore, GuildStore, IconUtils, loadUserSettingsModal, Modal, NavigationRouter, openModalLazy, SearchableSelect, Select, showToast, TabBar, TextInput, useEffect, useLayoutEffect, useRef, useState } from "@webpack/common";
+import { ChannelType } from "@vencord/discord-types/enums";
+import { ChannelStore, ColorPicker, DisplayProfileUtils, GuildRoleStore, GuildStore, IconUtils, loadUserSettingsModal, Modal, NavigationRouter, openModalLazy, SearchableSelect, Select, showToast, TabBar, TextArea, TextInput, useEffect, useLayoutEffect, useRef, useState } from "@webpack/common";
 
 import { CosmeticsEditor } from "./cosmetics";
-import { emptyEntityOverride, emptyOverride, EntityKind, getEntityOverride, getImageKey, getUserOverride, hasFlag, logger, OverrideFlags, saveEntityOverride, saveUserOverride, tagOptions, UserOverride, withOriginals } from "./data";
+import { emptyEntityOverride, emptyOverride, EntityKind, findRole, formatChannelName, getEntityOverride, getImageKey, getUserOverride, hasFlag, logger, OverrideFlags, saveEntityOverride, saveUserOverride, tagOptions, UserOverride, withOriginals } from "./data";
 import { exportImages, getImages, ImageChanges, ImageKind, imageTypes, importImages, saveImageChanges, UserImages, validateImage } from "./images";
 import { getChanges, getOriginalName, logEdit } from "./log";
 
@@ -32,6 +33,17 @@ const guildOptions = {
     avatar: [OverrideFlags.DisableServerAvatars, OverrideFlags.KeepServerAvatar, "avatars"],
     banner: [OverrideFlags.DisableServerBanners, OverrideFlags.KeepServerBanner, "banners"],
 } as const;
+
+function submitOnEnter(submit: () => unknown) {
+    return (event: React.KeyboardEvent<HTMLElement>) => {
+        const { currentTarget, key, nativeEvent, target } = event;
+        const isTextInput = target instanceof HTMLInputElement && target.type !== "checkbox" && currentTarget.contains(target);
+        if (key === "Enter" && isTextInput && !nativeEvent.isComposing) {
+            event.preventDefault();
+            submit();
+        }
+    };
+}
 
 function errorMessage(error: unknown) {
     return error instanceof Error ? error.message : String(error);
@@ -224,7 +236,7 @@ function EditModal({ user, modalProps }: { user: User; modalProps: RenderModalPr
 
     async function save() {
         const next = { ...override };
-        for (const key of ["username", "pronouns", "avatarUrl", "bannerUrl"] as const) {
+        for (const key of ["username", "pronouns", "bio", "serverTag", "serverTagBadgeUrl", "avatarUrl", "bannerUrl"] as const) {
             next[key] = next[key].trim();
         }
 
@@ -236,6 +248,11 @@ function EditModal({ user, modalProps }: { user: User; modalProps: RenderModalPr
                 setTab(kind);
                 return false;
             }
+        }
+        if (next.serverTagBadgeUrl && !/^https?:\/\//i.test(next.serverTagBadgeUrl)) {
+            setError({ tab: "profile", message: "Image URLs must start with http:// or https://." });
+            setTab("profile");
+            return false;
         }
 
         setBusy(true);
@@ -370,6 +387,31 @@ function EditModal({ user, modalProps }: { user: User; modalProps: RenderModalPr
                                 onChange={value => setField("pronouns", value)}
                             />
                         </section>
+                        <section className={cl("section")}>
+                            <Heading>Bio</Heading>
+                            <TextArea
+                                aria-label="Bio"
+                                placeholder={DisplayProfileUtils.getDisplayProfile(user.id)?._userProfile.bio || "Enter a bio"}
+                                value={override.bio}
+                                onChange={value => setField("bio", value)}
+                            />
+                        </section>
+                        <section className={cl("section")}>
+                            <Heading>Server Tag</Heading>
+                            <TextInput
+                                aria-label="Server tag"
+                                placeholder={user.primaryGuild?.tag ?? "Enter a tag"}
+                                maxLength={4}
+                                value={override.serverTag}
+                                onChange={value => setField("serverTag", value)}
+                            />
+                            <TextInput
+                                aria-label="Server tag badge URL"
+                                placeholder="Optional badge URL"
+                                value={override.serverTagBadgeUrl}
+                                onChange={value => setField("serverTagBadgeUrl", value)}
+                            />
+                        </section>
                         <Divider />
                         <ErrorBoundary noop={false}>
                             <CosmeticsEditor
@@ -448,7 +490,7 @@ function EditModal({ user, modalProps }: { user: User; modalProps: RenderModalPr
                 }
             ]}
         >
-            <div className={cl("modal")}>
+            <div className={cl("modal")} onKeyDown={submitOnEnter(() => !busy && save())}>
                 {renderTab()}
                 {guildOption && (
                     <>
@@ -493,7 +535,9 @@ const entityLabels = { guild: "Server", channel: "Channel", role: "Role", group:
 function EntityEditModal({ kind, id, modalProps }: { kind: EntityKind; id: string; modalProps: RenderModalProps; }) {
     const channel = kind === "channel" ? ChannelStore.getChannel(id) : undefined;
     const guild = kind === "guild" ? GuildStore.database.get(id) : undefined;
+    const role = kind === "role" ? findRole(id) : undefined;
     const isGroup = channel?.isGroupDM();
+    const hasTopic = channel && [ChannelType.GUILD_TEXT, ChannelType.GUILD_ANNOUNCEMENT, ChannelType.GUILD_FORUM, ChannelType.GUILD_MEDIA].includes(channel.type);
     const label = entityLabels[isGroup ? "group" : kind];
     const imageKey = getImageKey(kind, id);
     const name = getOriginalName(kind, id);
@@ -542,7 +586,7 @@ function EntityEditModal({ kind, id, modalProps }: { kind: EntityKind; id: strin
         try {
             const before = getChanges(kind, id);
             await saveImageChanges(new Map([[imageKey, { avatar: images.avatar ?? null, banner: images.banner ?? null }]]));
-            saveEntityOverride(kind, id, { ...override, name: override.name.trim(), iconUrl, bannerUrl });
+            saveEntityOverride(kind, id, { ...override, name: override.name.trim(), topic: override.topic.trim(), note: override.note.trim(), iconUrl, bannerUrl });
             logEdit(kind, id, before);
             modalProps.onClose();
             showToast({ text: `${label} edits saved.`, variant: "success" });
@@ -578,32 +622,67 @@ function EntityEditModal({ kind, id, modalProps }: { kind: EntityKind; id: strin
                 }
             ]}
         >
-            <div className={cl("modal")}>
+            <div className={cl("modal")} onKeyDown={submitOnEnter(() => !busy && save())}>
                 <section className={cl("section")}>
                     <Heading>{label} Name</Heading>
                     <TextInput
                         aria-label={`${label} name`}
                         placeholder={name}
                         value={override.name}
-                        onChange={name => setOverride(override => ({ ...override, name }))}
+                        onChange={value => {
+                            const name = channel ? formatChannelName(channel, value) : value;
+                            setOverride(override => ({ ...override, name }));
+                        }}
                     />
                 </section>
-                {kind === "role" && (
-                    <ColorField
-                        label="Role Colour"
-                        value={override.color}
-                        disabled={busy}
-                        onChange={color => setOverride(override => ({ ...override, color }))}
+                <section className={cl("section")}>
+                    <Heading>Private Note</Heading>
+                    <TextArea
+                        aria-label="Private note"
+                        placeholder="Enter a note"
+                        value={override.note}
+                        onChange={note => setOverride(override => ({ ...override, note }))}
                     />
+                </section>
+                {hasTopic && (
+                    <section className={cl("section")}>
+                        <Heading>Channel Topic</Heading>
+                        <TextArea
+                            aria-label="Channel topic"
+                            placeholder={channel?.topic || "Enter a topic"}
+                            value={override.topic}
+                            onChange={topic => setOverride(override => ({ ...override, topic }))}
+                        />
+                    </section>
                 )}
-                {(guild || isGroup) && (
+                {role && (
+                    <>
+                        <ColorField
+                            label="Role Colour"
+                            value={override.color}
+                            disabled={busy}
+                            onChange={color => setOverride(override => ({ ...override, color }))}
+                        />
+                        {(override.color || role.color !== 0) && (
+                            <ColorField
+                                label="Second Colour"
+                                value={override.secondaryColor}
+                                disabled={busy}
+                                onChange={secondaryColor => setOverride(override => ({ ...override, secondaryColor }))}
+                            />
+                        )}
+                    </>
+                )}
+                {(guild || role || isGroup) && (
                     <ImageEditor
                         kind="icon"
                         image={images.avatar}
                         url={override.iconUrl}
                         placeholder={channel
                             ? withOriginals(() => IconUtils.getChannelIconURL({ id, icon: channel.icon, size: 80 }))
-                            : IconUtils.getGuildIconURL({ id, icon: guild?.icon, size: 80, canAnimate: true })}
+                            : role
+                                ? role.icon && `https://${window.GLOBAL_ENV.CDN_HOST}/role-icons/${id}/${role.icon}.webp?size=80`
+                                : IconUtils.getGuildIconURL({ id, icon: guild?.icon, size: 80, canAnimate: true })}
                         disabled={busy}
                         onFile={file => selectImage("avatar", file)}
                         onUrl={iconUrl => setOverride(override => ({ ...override, iconUrl }))}
@@ -630,7 +709,7 @@ function EntityEditModal({ kind, id, modalProps }: { kind: EntityKind; id: strin
                                 setError(undefined);
                             }}
                         />
-                        <section className={cl("section")}>
+                        <section className={cl("section")} onKeyDown={event => event.key === "Enter" && event.stopPropagation()}>
                             <Heading>Roles</Heading>
                             <SearchableSelect
                                 placeholder="Edit a role"

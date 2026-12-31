@@ -7,8 +7,11 @@
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
-import { Channel, Guild, Role } from "@vencord/discord-types";
+import { Channel, ClanData, Guild, Role } from "@vencord/discord-types";
+import { ChannelType } from "@vencord/discord-types/enums";
 import { ChannelStore, GuildMemberStore, GuildProfileStore, GuildRoleStore, GuildStore, IconUtils, RelationshipStore } from "@webpack/common";
+
+import { getLocalImage } from "./images";
 
 export const logger = new Logger("EditEverything");
 
@@ -50,6 +53,9 @@ export interface UserOverride {
     bannerUrl: string;
     bannerColor: string;
     pronouns: string;
+    bio: string;
+    serverTag: string;
+    serverTagBadgeUrl: string;
     decoration: string | CosmeticOverride;
     profileEffect: string | CosmeticOverride;
     nameplate: string | CosmeticOverride;
@@ -65,6 +71,9 @@ export const emptyOverride: UserOverride = Object.freeze({
     bannerUrl: "",
     bannerColor: "",
     pronouns: "",
+    bio: "",
+    serverTag: "",
+    serverTagBadgeUrl: "",
     decoration: "",
     profileEffect: "",
     nameplate: "",
@@ -81,6 +90,9 @@ export interface EntityOverride {
     iconUrl: string;
     bannerUrl: string;
     color: string;
+    secondaryColor: string;
+    topic: string;
+    note: string;
 }
 
 export interface LogEntry {
@@ -91,7 +103,7 @@ export interface LogEntry {
     changes: { label: string; from?: string; to?: string; }[];
 }
 
-export const emptyEntityOverride: EntityOverride = Object.freeze({ name: "", iconUrl: "", bannerUrl: "", color: "" });
+export const emptyEntityOverride: EntityOverride = Object.freeze({ name: "", iconUrl: "", bannerUrl: "", color: "", secondaryColor: "", topic: "", note: "" });
 
 export const originalGuild = Symbol("EditEverything.originalGuild");
 
@@ -135,7 +147,7 @@ export function getEntityOverride(kind: EntityKind, id: string): Partial<EntityO
     return settings.plain[`${kind}s`]?.[id] ?? emptyEntityOverride;
 }
 
-export const getImageKey = (kind: EditKind, id: string) => kind === "channel" ? `channel:${id}` : id;
+export const getImageKey = (kind: EditKind, id: string) => kind === "channel" || kind === "role" ? `${kind}:${id}` : id;
 
 export let useOriginals = false;
 
@@ -148,7 +160,30 @@ export function withOriginals<T>(callback: () => T) {
     }
 }
 
-export const getChannelName = (channel: Channel) => !useOriginals && getEntityOverride("channel", channel.id).name || channel.name;
+const dashedChannelTypes = [ChannelType.GUILD_TEXT, ChannelType.GUILD_ANNOUNCEMENT, ChannelType.GUILD_FORUM, ChannelType.GUILD_MEDIA];
+
+export const formatChannelName = (channel: Channel, name: string) =>
+    dashedChannelTypes.includes(channel.type) ? name.toLowerCase().replace(/\s+/g, "-") : name;
+
+export function getChannelName(channel: Channel) {
+    const { name } = getEntityOverride("channel", channel.id);
+    return name && !useOriginals ? formatChannelName(channel, name) : channel.name;
+}
+
+export const topicHeaders = new Set<React.Component>();
+
+export function getServerTag(userId: string | undefined, original?: ClanData | null) {
+    const { serverTag, serverTagBadgeUrl } = getUserOverride(userId);
+    if (!serverTag && !(serverTagBadgeUrl && original?.tag)) {
+        return original;
+    }
+    return {
+        identityEnabled: true,
+        identityGuildId: original?.identityGuildId ?? "0",
+        tag: serverTag || original?.tag,
+        badge: serverTagBadgeUrl || original?.badge
+    };
+}
 
 export function getOriginalGuild<T extends EditableGuild | null | undefined>(guild: T): T {
     const original = guild?.[originalGuild];
@@ -164,35 +199,56 @@ const originalRole = Symbol("EditEverything.originalRole");
 
 type EditableRole = Role & { [originalRole]?: Role; };
 
-const editedRoles = new WeakMap<Role, { override: Partial<EntityOverride>; role: EditableRole; }>();
+const editedRoles = new WeakMap<Role, { override: Partial<EntityOverride>; icon?: string; role: EditableRole; }>();
+const editedGradients = new WeakSet<object>();
+
+export const hasEditedGradient = (colorStrings?: object | null) => colorStrings != null && editedGradients.has(colorStrings);
 
 export function applyRole(role: Role) {
-    const override = role && settings.plain.roles?.[role.id];
-    if (!override) {
+    if (!role) {
+        return role;
+    }
+
+    const override = getEntityOverride("role", role.id);
+    const icon = getLocalImage(getImageKey("role", role.id), "avatar") ?? override.iconUrl;
+    if (override === emptyEntityOverride && !icon) {
         return role;
     }
 
     const cached = editedRoles.get(role);
-    if (cached?.override === override) {
+    if (cached?.override === override && cached.icon === icon) {
         return cached.role;
     }
 
     const edited: EditableRole = { ...role, name: override.name || role.name, [originalRole]: role };
-    if (override.color) {
-        const primaryColor = `#${override.color}`;
-        edited.color = Number.parseInt(override.color, 16);
-        edited.colorString = primaryColor;
-        edited.colors = Object.assign({}, role.colors, { primary_color: edited.color, secondary_color: null, tertiary_color: null });
-        edited.colorStrings = Object.assign({}, role.colorStrings, { primaryColor, secondaryColor: null, tertiaryColor: null });
+    if (icon) {
+        edited.icon = icon;
+        edited.unicodeEmoji = undefined;
     }
-    editedRoles.set(role, { override, role: edited });
+
+    const primaryColor = override.color ? `#${override.color}` : role.colorString;
+    if (primaryColor && (override.color || override.secondaryColor)) {
+        const secondaryColor = override.secondaryColor ? `#${override.secondaryColor}` : null;
+        edited.color = Number.parseInt(primaryColor.slice(1), 16);
+        edited.colorString = primaryColor;
+        edited.colors = Object.assign({}, role.colors, {
+            primary_color: edited.color,
+            secondary_color: secondaryColor && Number.parseInt(secondaryColor.slice(1), 16),
+            tertiary_color: null
+        });
+        edited.colorStrings = Object.assign({}, role.colorStrings, { primaryColor, secondaryColor, tertiaryColor: null });
+        if (secondaryColor) {
+            editedGradients.add(edited.colorStrings);
+        }
+    }
+    editedRoles.set(role, { override, icon, role: edited });
     return edited;
 }
 
 export const getOriginalRole = (role: EditableRole) => role?.[originalRole] ?? role;
 
 export function findRole(roleId: string) {
-    for (const guildId of GuildStore.getGuildIds()) {
+    for (const guildId of GuildStore?.getGuildIds() ?? []) {
         const role = GuildRoleStore.getUnsafeMutableRoles(guildId)?.[roleId];
         if (role) {
             return role;
@@ -211,7 +267,7 @@ function refreshRole(roleId: string) {
     GuildRoleStore.database.setRecord(guildId, roleId, role);
     GuildRoleStore.emitChange();
 
-    // Members keep a copy of their role colour.
+    // Members keep a copy of their role colour and icon role.
     const roles = GuildRoleStore.getSortedRoles(guildId);
     const members = GuildMemberStore.getMutableAllGuildsAndMembers()[guildId] ?? {};
     for (const [userId, member] of Object.entries(members)) {
@@ -220,7 +276,8 @@ function refreshRole(roleId: string) {
             members[userId] = Object.assign({}, member, {
                 colorString: colorRole?.colorString ?? null,
                 colorStrings: colorRole?.colorStrings ?? null,
-                colorRoleId: colorRole?.id
+                colorRoleId: colorRole?.id,
+                iconRoleId: roles.find(({ id, icon, unicodeEmoji }) => (icon || unicodeEmoji) && member.roles.includes(id))?.id
             });
         }
     }
@@ -232,6 +289,11 @@ export function refresh(imageKey: string) {
         ChannelStore?.emitChange();
         // Discord's channel name hook listens to this store, not ChannelStore.
         RelationshipStore?.emitChange();
+        topicHeaders.forEach(header => header.forceUpdate());
+        return;
+    }
+    if (imageKey.startsWith("role:")) {
+        refreshRole(imageKey.replace("role:", ""));
         return;
     }
 
@@ -252,11 +314,7 @@ export function saveEntityOverride(kind: EntityKind, id: string, override: Entit
         delete overrides[id];
     }
 
-    if (kind === "role") {
-        refreshRole(id);
-    } else {
-        refresh(getImageKey(kind, id));
-    }
+    refresh(getImageKey(kind, id));
 }
 
 export const hasFlag = (field: OverrideFlags | undefined, flag: OverrideFlags) => Boolean((field ?? 0) & flag);

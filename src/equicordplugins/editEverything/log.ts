@@ -19,12 +19,18 @@ const fieldLabels = {
     name: "Name",
     iconUrl: "Icon",
     color: "Colour",
+    secondaryColor: "Second Colour",
+    topic: "Topic",
+    note: "Note",
     username: "Display Name",
     usernameColor: "Username Colour",
     avatarUrl: "Avatar",
     bannerUrl: "Banner",
     bannerColor: "Banner Colour",
     pronouns: "Pronouns",
+    bio: "Bio",
+    serverTag: "Server Tag",
+    serverTagBadgeUrl: "Server Tag Badge",
     decoration: "Avatar Decoration",
     profileEffect: "Profile Effect",
     nameplate: "Nameplate",
@@ -112,8 +118,8 @@ export function getEditedIds(kind: EditKind) {
     const { users = {}, guilds = {}, channels = {}, roles = {} } = settings.plain;
     const ids = new Set(Object.keys({ user: users, guild: guilds, channel: channels, role: roles }[kind]));
     for (const key of getImageKeys()) {
-        const imageId = key.replace("channel:", "");
-        const imageKind = key !== imageId ? "channel" : imageId in guilds || GuildStore.database.get(imageId) ? "guild" : "user";
+        const [imageId, prefix] = key.split(":").reverse();
+        const imageKind = prefix ?? (imageId in guilds || GuildStore.database.get(imageId) ? "guild" : "user");
         if (imageKind === kind) {
             ids.add(imageId);
         }
