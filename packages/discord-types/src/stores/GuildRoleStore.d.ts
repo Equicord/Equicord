@@ -1,6 +1,9 @@
 import { FluxStore, Guild, Role } from "..";
 
 export class GuildRoleStore extends FluxStore {
+    database: {
+        setRecord(guildId: string, roleId: string, role: Role): void;
+    };
     getRolesSnapshot(guildId: string): Record<string, Role>;
     getSortedRoles(guildId: string): Role[];
 

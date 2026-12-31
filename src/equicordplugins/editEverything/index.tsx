@@ -8,32 +8,40 @@ import "./styles.css";
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { migratePluginSettings } from "@api/Settings";
-import { ErrorBoundary, PencilIcon } from "@components/index";
+import { ErrorBoundary, Paragraph, PencilIcon } from "@components/index";
 import { Devs } from "@utils/constants";
 import definePlugin, { StartAt } from "@utils/types";
-import { Channel, DisplayProfile, Guild, Message, ReferencedMessage, User } from "@vencord/discord-types";
+import { Channel, DisplayProfile, Guild, Message, ReferencedMessage, Role, User } from "@vencord/discord-types";
 import { Menu, React, useEffect, useMemo } from "@webpack/common";
 
 import {
+    applyRole,
     CosmeticOverride,
     EditableGuild,
+    findRole,
+    getChannelName,
     getDecorationUrl,
-    getGuildOverride,
+    getEntityOverride,
+    getImageKey,
     getName,
     getNameColor,
     getOriginalGuild,
+    getOriginalRole,
     getUserOverride,
     hasFlag,
     logger,
     originalGuild,
     OverrideFlags,
     settings,
+    useOriginals,
     UserOverride,
     UserTag,
-    useUserOverride
+    useUserOverride,
+    withOriginals
 } from "./data";
+import { openEditsModal, PluginSettings } from "./edits";
 import { getLocalImage, loadImages, useLocalImage, useUserAvatarURL } from "./images";
-import { ImageBackup, openGuildEditModal, openUserEditModal } from "./modal";
+import { openEntityEditModal, openUserEditModal } from "./modal";
 import { getShopProduct } from "./shop";
 
 const addEditUser: NavContextMenuPatchCallback = (children, { user }: { user?: User; }) => {
@@ -61,7 +69,41 @@ const addEditServer: NavContextMenuPatchCallback = (children, { guild }: { guild
         <Menu.MenuItem
             id="vc-edit-server"
             label="Edit Server Locally"
-            action={() => openGuildEditModal(guild)}
+            action={() => openEntityEditModal("guild", guild.id)}
+            icon={PencilIcon}
+            leadingAccessory={{ type: "icon", icon: PencilIcon }}
+        />
+    );
+};
+
+const addEditChannel: NavContextMenuPatchCallback = (children, { channel }: { channel?: Channel; }) => {
+    if (!channel) {
+        return;
+    }
+
+    children.push(
+        <Menu.MenuItem
+            id="vc-edit-channel"
+            label={channel.isGroupDM() ? "Edit Group Locally" : "Edit Channel Locally"}
+            action={() => openEntityEditModal("channel", channel.id)}
+            icon={PencilIcon}
+            leadingAccessory={{ type: "icon", icon: PencilIcon }}
+        />
+    );
+};
+
+const addEditRole: NavContextMenuPatchCallback = (children, props: { id?: string; roleId?: string; role?: Role; }) => {
+    const roleId = props.role?.id ?? props.roleId ?? props.id;
+    const role = roleId && findRole(roleId);
+    if (!role || role.id === role.guildId) {
+        return;
+    }
+
+    children.push(
+        <Menu.MenuItem
+            id="vc-edit-role-locally"
+            label="Edit Role Locally"
+            action={() => openEntityEditModal("role", role.id)}
             icon={PencilIcon}
             leadingAccessory={{ type: "icon", icon: PencilIcon }}
         />
@@ -121,13 +163,14 @@ migratePluginSettings("EditEverything", "EditUsers");
 
 export default definePlugin({
     name: "EditEverything",
-    description: "Customize how users and servers appear in your Discord client.",
-    authors: [Devs.Ven],
+    description: "Customize how users, servers, roles, channels and group DMs appear in your Discord client.",
+    authors: [Devs.Ven, Devs.thororen],
     tags: ["Appearance", "Customisation"],
-    searchTerms: ["EditUsers", "EditServers", "EditServersLocally"],
+    searchTerms: ["EditUsers", "EditServers", "EditServersLocally", "EditChannels", "EditRoles"],
 
     settings,
-    settingsAboutComponent: ErrorBoundary.wrap(ImageBackup, { noop: false }),
+    settingsAboutComponent: ErrorBoundary.wrap(PluginSettings, { noop: false }),
+    toolboxActions: { "View Edits": openEditsModal },
     startAt: StartAt.Init,
     async start() {
         await loadImages();
@@ -137,7 +180,13 @@ export default definePlugin({
         "user-context": addEditUser,
         "user-profile-overflow-menu": addEditUser,
         "guild-context": addEditServer,
-        "guild-header-popout": addEditServer
+        "guild-header-popout": addEditServer,
+        "channel-context": addEditChannel,
+        "thread-context": addEditChannel,
+        "gdm-context": addEditChannel,
+        "dev-context": addEditRole,
+        "role-mention-context": addEditRole,
+        "guild-settings-role-context": addEditRole
     },
 
     patches: [
@@ -160,10 +209,16 @@ export default definePlugin({
         },
         {
             find: '"GuildMemberStore"',
-            replacement: {
-                match: /(?<=getNick\(\i,(\i)\)\{.{0,150})return null!=\i\?(\i)\.nick:null/,
-                replace: "return $self.getName($1,$2?.nick)??null"
-            }
+            replacement: [
+                {
+                    match: /(?<=getNick\(\i,(\i)\)\{.{0,150})return null!=\i\?(\i)\.nick:null/,
+                    replace: "return $self.getName($1,$2?.nick)??null"
+                },
+                {
+                    match: /(?<=let \i=)\i\[\i\](?=;null!=\i&&\(\(null==\i\|\|)/,
+                    replace: "$self.applyRole($&)"
+                }
+            ]
         },
         {
             find: '"Result cannot be null because the message is not null"',
@@ -223,6 +278,14 @@ export default definePlugin({
                 {
                     match: /return \i\(\{endpoint:\i\.\i\.GUILD_ICON,path:"icons",id:\i,hash:(\i)/,
                     replace: "if(/^(?:https?|blob):/.test($1))return $1;$&"
+                },
+                {
+                    match: /(?<=function \i\(\i\)\{let\{id:(\i),icon:\i,applicationId:\i,size:\i\}=\i;)(?=return null!=)/,
+                    replace: "const vcIcon=$self.getChannelIcon($1);if(vcIcon)return vcIcon;"
+                },
+                {
+                    match: /(?<=let \i,\{id:\i,banner:(\i)\}=\i,.{0,80}?)(?=if\(null==\1\)return null;)/,
+                    replace: "if(/^(?:https?|blob):/.test($1))return $1;"
                 }
             ]
         },
@@ -302,6 +365,43 @@ export default definePlugin({
             ]
         },
         {
+            find: '"GuildRoleStore"',
+            group: true,
+            replacement: [
+                {
+                    match: /(?<=getSortedRoles=.{0,80}?)Object\.values\(\i\)/,
+                    replace: "$&.map($self.applyRole)"
+                },
+                {
+                    match: /(?<=getRolesSnapshot=.{0,80}?\(\{\.\.\.)\i/,
+                    replace: "$self.applyRoles($&)"
+                },
+                {
+                    match: /(?<=getManyRoles\(\i,\i\)\{return )this\.database\.getManyRecords\(\i,\i\)/,
+                    replace: "$&.map($self.applyRole)"
+                },
+                {
+                    match: /(?<=getRole\(\i,\i\)\{return )this\.database\.getRecord\(\i,\i\)/,
+                    replace: "$self.applyRole($&)"
+                }
+            ]
+        },
+        {
+            // Role settings submit these records, so local edits must not reach them.
+            find: '"GuildSettingsRolesStore"',
+            replacement: {
+                match: /\i\.\i\.getSortedRoles\(\i\.id\)/g,
+                replace: "$&.map($self.getOriginalRole)"
+            }
+        },
+        {
+            find: "GuildTooltip - ",
+            replacement: {
+                match: /(?<=children:(\i)\.name\}\)\]\}\),)(?=\i\?)/,
+                replace: "$self.renderOriginalName($1),"
+            }
+        },
+        {
             // Server Settings submits this record, so local edits must not reach it.
             find: '"GuildSettingsStore"',
             replacement: {
@@ -352,34 +452,195 @@ export default definePlugin({
             }
         },
         {
-            // Quest ads report server names and icons to Discord.
+            // Quest ads report server and channel names and icons to Discord.
             find: "brand_safety_context",
+            replacement: [
+                {
+                    match: /\i\[\i\](?=;if\(void 0===\i\)return null;let \i=\{id:\i\.id,name:\i\.name\};)/,
+                    replace: "$self.getOriginalGuild($&)"
+                },
+                {
+                    match: /(?<=\{id:\i\.id,name:)\(0,\i\.\i\)\(\i,\i\.default,\i\.\i\)/,
+                    replace: "$self.withOriginals(()=>$&)"
+                },
+                {
+                    match: /\i\.\i\.getGuild\(\i\)(?=:null,\i=\{guilds:)/,
+                    replace: "$self.getOriginalGuild($&)"
+                }
+            ]
+        },
+        {
+            // Programs connected over RPC get the real server and role details.
+            find: "Request to get guild timed out.",
+            replacement: [
+                {
+                    match: /\i\.\i\.getGuildsArray\(\)(?=\.map\(\i=>\(\{id:\i\.id,name:\i\.name,icon_url:)/,
+                    replace: "$&.map($self.getOriginalGuild)"
+                },
+                {
+                    match: /return(?=\{id:(\i)\.id,name:\1\.name,icon_url:.{0,40}?,members:)/,
+                    replace: "$1=$self.getOriginalGuild($1);return"
+                },
+                {
+                    match: /\i\.\i\.getGuild\(\i\)(?=;if\(null!=(\i)\)return null!=(\i)&&\2\.name===\1\.name)/,
+                    replace: "$self.getOriginalGuild($&)"
+                },
+                {
+                    match: /(?<=\{roles:)\i\.\i\.getSortedRoles\(\i\)/,
+                    replace: "$&.map($self.getOriginalRole)"
+                },
+                {
+                    match: /(?<=handleGuildCreate=.{0,50}?)\i\.\i\.getGuild\(\i\)(?=;0!==this\.rpcServer)/,
+                    replace: "$self.getOriginalGuild($&)"
+                }
+            ]
+        },
+        {
+            find: ".isObfuscated()||!",
             replacement: {
-                match: /\i\[\i\](?=;if\(void 0===\i\)return null;let \i=\{id:\i\.id,name:\i\.name\};)/,
-                replace: "$self.getOriginalGuild($&)"
+                match: /(?<=arguments\[4\],\i=)(\i)\.name(?=;if\(\1\.isObfuscated)/,
+                replace: "$self.getChannelName($1)"
             }
+        },
+        {
+            // Mentions are matched back to channels and roles by name when a message is sent.
+            find: "parsePreprocessor:",
+            replacement: [
+                {
+                    match: /\(0,\i\.\i\)\(\i(?:\.channel)?,\i\.default,\i\.\i(?:,!0,!0)?\)/g,
+                    replace: "$self.withOriginals(()=>$&)"
+                },
+                {
+                    match: /\i\.\i\.getRole\(\i\.id,\i\[1\]\)/,
+                    replace: "$self.getOriginalRole($&)"
+                },
+                {
+                    match: /\i\.\i\.getSortedRoles\(\i\.id\)/,
+                    replace: "$&.map($self.getOriginalRole)"
+                }
+            ]
+        },
+        {
+            find: 'case"channelMention":{let',
+            replacement: [
+                {
+                    match: /(?<=case"channelMention":.{0,150}?return)\(0,\i\.\i\)\(\i,\i\.default,\i\.\i,!0,!0\)/,
+                    replace: "$self.withOriginals(()=>$&)"
+                },
+                {
+                    match: /\i\.\i\.getRole\(\i,\i\.roleId\)/,
+                    replace: "$self.getOriginalRole($&)"
+                }
+            ]
+        },
+        {
+            find: /getTextChannelNameDisambiguations\(\i\.guild_id\)\[\i\.id\];return`#/,
+            replacement: [
+                {
+                    match: /\(0,\i\.\i\)\(\i,\i\.default,\i\.\i\)(?=\)\}"`;default:|\}`\}\}\(\i\),)/g,
+                    replace: "$self.withOriginals(()=>$&)"
+                },
+                {
+                    match: /\i(?=\.name\}`\),\(\i=\i,`<@&)/,
+                    replace: "$self.getOriginalRole($&)"
+                }
+            ]
+        },
+        {
+            find: '["aria-hidden"],"aria-label":',
+            replacement: [
+                {
+                    match: /(?<=function\(\i\)\{let\{channel:(\i),.{0,150}?\}=\i;)(?=return \i\.recipients)/,
+                    replace: "$self.useChannelIcon($1.id);"
+                },
+                {
+                    match: /(?<=(\i)\.recipients\.length>=2&&)(?=null==\i\.icon\?)/,
+                    replace: "!$self.getChannelIcon($1.id)&&"
+                }
+            ]
+        },
+        {
+            find: /\?\.recipients\.length>=2&&null==\i\.icon\?/,
+            replacement: {
+                match: /(?<=(\i)\?\.recipients\.length>=2&&)(?=null==\i\.icon\?)/,
+                replace: "!$self.getChannelIcon($1.id)&&"
+            }
+        },
+        {
+            find: "PrivateChannel.renderAvatar: Invalid prop configuration",
+            replacement: [
+                {
+                    match: /(?=let\{channel:\i,selected:\i=!1,user:\i,activities:)/,
+                    replace: "$self.useChannelIcon(arguments[0].channel.id);"
+                },
+                {
+                    match: /(?<=(\i)\.recipients\.length>=2&&)(?=null==\i\.icon\))/,
+                    replace: "!$self.getChannelIcon($1.id)&&"
+                }
+            ]
+        },
+        {
+            find: '"GlobalDiscoveryServersSearchResultsStore"',
+            replacement: {
+                match: /(?<=getGuild\(\i\)\{return )\i\.get\(\i\)/,
+                replace: "$self.applyGuild($&)"
+            }
+        },
+        {
+            find: '"DiscoverableGuildsStore"',
+            replacement: [
+                {
+                    match: /(?<=getGuild\(\i\)\{return )\i\[\i\]\?\.guild\?\?null/,
+                    replace: "$self.applyGuild($&)"
+                },
+                {
+                    match: /(?<=getGuilds\(\i\)\{return \i\.map\(\i=>)\i\[\i\]\?\.guild/,
+                    replace: "$self.applyGuild($&)"
+                }
+            ]
         }
     ],
 
     getOriginalGuild,
+    applyRole,
+    getOriginalRole,
+    applyRoles: (roles: Record<string, Role>) =>
+        Object.fromEntries(Object.entries(roles).map(([id, role]) => [id, applyRole(role)])),
+    renderOriginalName(guild: Guild) {
+        const { name } = getOriginalGuild(guild);
+        return name === guild.name ? null : <Paragraph size="xs">{name}</Paragraph>;
+    },
+    getChannelName,
+    withOriginals,
+    getChannelIcon(channelId: string) {
+        if (!useOriginals) {
+            return getLocalImage(getImageKey("channel", channelId), "avatar") ?? getEntityOverride("channel", channelId).iconUrl;
+        }
+    },
+    useChannelIcon(channelId: string) {
+        settings.use(["channels"]);
+        useLocalImage(getImageKey("channel", channelId), "avatar");
+    },
+
     applyGuild<T extends EditableGuild | null | undefined>(guild: T): T {
         if (!guild) {
             return guild;
         }
 
-        const override = getGuildOverride(guild.id);
+        const override = getEntityOverride("guild", guild.id);
         const name = override.name || guild.name;
         const icon = getLocalImage(guild.id, "avatar") ?? (override.iconUrl || guild.icon);
-        if (name === guild.name && icon === guild.icon) {
+        const banner = "banner" in guild ? getLocalImage(guild.id, "banner") ?? (override.bannerUrl || guild.banner) : undefined;
+        if (name === guild.name && icon === guild.icon && banner === guild.banner) {
             return guild;
         }
 
         const cached = editedGuilds.get(guild);
-        if (cached?.name === name && cached.icon === icon) {
+        if (cached?.name === name && cached.icon === icon && cached.banner === banner) {
             return cached as T;
         }
 
-        const edited = Object.assign({}, guild, { name, icon, [originalGuild]: guild });
+        const edited = Object.assign({}, guild, { name, icon, [originalGuild]: guild }, "banner" in guild && { banner });
         editedGuilds.set(guild, edited);
         return edited;
     },

@@ -8,12 +8,13 @@ import { Heading } from "@components/Heading";
 import { Button, Divider, ErrorBoundary, Flex, FormSwitch, Paragraph } from "@components/index";
 import { classNameFactory } from "@utils/css";
 import { saveFile } from "@utils/web";
-import { Guild, RenderModalProps, User } from "@vencord/discord-types";
-import { ColorPicker, DisplayProfileUtils, IconUtils, loadUserSettingsModal, Modal, NavigationRouter, openModal, openModalLazy, Select, showToast, TabBar, TextInput, useEffect, useLayoutEffect, useRef, useState } from "@webpack/common";
+import { RenderModalProps, User } from "@vencord/discord-types";
+import { ChannelStore, ColorPicker, DisplayProfileUtils, GuildRoleStore, GuildStore, IconUtils, loadUserSettingsModal, Modal, NavigationRouter, openModalLazy, SearchableSelect, Select, showToast, TabBar, TextInput, useEffect, useLayoutEffect, useRef, useState } from "@webpack/common";
 
 import { CosmeticsEditor } from "./cosmetics";
-import { emptyGuildOverride, emptyOverride, getGuildOverride, getOriginalGuild, getUserOverride, hasFlag, logger, OverrideFlags, saveGuildOverride, saveUserOverride, UserOverride, UserTag } from "./data";
+import { emptyEntityOverride, emptyOverride, EntityKind, getEntityOverride, getImageKey, getUserOverride, hasFlag, logger, OverrideFlags, saveEntityOverride, saveUserOverride, tagOptions, UserOverride, withOriginals } from "./data";
 import { exportImages, getImages, ImageChanges, ImageKind, imageTypes, importImages, saveImageChanges, UserImages, validateImage } from "./images";
+import { getChanges, getOriginalName, logEdit } from "./log";
 
 const cl = classNameFactory("vc-editEverything-");
 
@@ -31,15 +32,6 @@ const guildOptions = {
     avatar: [OverrideFlags.DisableServerAvatars, OverrideFlags.KeepServerAvatar, "avatars"],
     banner: [OverrideFlags.DisableServerBanners, OverrideFlags.KeepServerBanner, "banners"],
 } as const;
-
-const tagOptions = [
-    { label: "Default", value: "" },
-    { label: "App", value: "BOT" },
-    { label: "Official", value: "OFFICIAL" },
-    { label: "Server", value: "SERVER" },
-    { label: "Original Poster", value: "ORIGINAL_POSTER" },
-    { label: "Hide tag", value: "NONE" },
-] satisfies { label: string; value: UserTag; }[];
 
 function errorMessage(error: unknown) {
     return error instanceof Error ? error.message : String(error);
@@ -147,7 +139,7 @@ function ImageEditor({ kind, image, url, placeholder, fallbackColor, onFile, onU
 
     return (
         <section className={cl("section")}>
-            <Heading>{kind === "icon" ? "Server Icon" : kind === "avatar" ? "Avatar Image" : "Banner Image"}</Heading>
+            <Heading>{kind === "icon" ? "Icon" : kind === "avatar" ? "Avatar Image" : "Banner Image"}</Heading>
             {kind !== "banner" ? (
                 <div className={cl("avatarRow")}>
                     {src && <img key={src} src={src} className={cl("preview", "avatar")} alt={`${kind} preview`} />}
@@ -249,11 +241,13 @@ function EditModal({ user, modalProps }: { user: User; modalProps: RenderModalPr
         setBusy(true);
         setError(undefined);
         try {
+            const before = getChanges("user", user.id);
             if (Object.keys(changes).length) {
                 await saveImageChanges(new Map([[user.id, changes]]));
             }
 
             saveUserOverride(user.id, next);
+            logEdit("user", user.id, before);
             modalProps.onClose();
             showToast({ text: "User edits saved.", variant: "success" });
             return true;
@@ -494,32 +488,39 @@ export function openUserEditModal(user: User) {
     }
 }
 
-function GuildEditModal({ guild, modalProps }: { guild: Guild; modalProps: RenderModalProps; }) {
-    const { id, name, icon } = getOriginalGuild(guild);
-    const [override, setOverride] = useState(() => getGuildOverride(id));
-    const [image, setImage] = useState<Blob>();
+const entityLabels = { guild: "Server", channel: "Channel", role: "Role", group: "Group" } as const;
+
+function EntityEditModal({ kind, id, modalProps }: { kind: EntityKind; id: string; modalProps: RenderModalProps; }) {
+    const channel = kind === "channel" ? ChannelStore.getChannel(id) : undefined;
+    const guild = kind === "guild" ? GuildStore.database.get(id) : undefined;
+    const isGroup = channel?.isGroupDM();
+    const label = entityLabels[isGroup ? "group" : kind];
+    const imageKey = getImageKey(kind, id);
+    const name = getOriginalName(kind, id);
+    const [override, setOverride] = useState(() => ({ ...emptyEntityOverride, ...getEntityOverride(kind, id) }));
+    const [images, setLocalImages] = useState<UserImages>({});
     const [busy, setBusy] = useState(true);
     const [error, setError] = useState<string>();
 
     useEffect(() => {
-        getImages(id)
+        getImages(imageKey)
             .then(images => {
-                setImage(images?.avatar);
+                setLocalImages(images ?? {});
                 setBusy(false);
             })
             .catch(error => {
-                logger.error("Could not load server icon", error);
+                logger.error("Could not load icon", error);
                 setError(errorMessage(error));
             });
-    }, [id]);
+    }, [imageKey]);
 
-    async function selectImage(file: File) {
+    async function selectImage(kind: ImageKind, file: File) {
         setBusy(true);
         setError(undefined);
         try {
             await validateImage(file);
-            setImage(file);
-            setOverride(override => ({ ...override, iconUrl: "" }));
+            setLocalImages(images => ({ ...images, [kind]: file }));
+            setOverride(override => ({ ...override, [kind === "avatar" ? "iconUrl" : "bannerUrl"]: "" }));
         } catch (error) {
             setError(errorMessage(error));
         } finally {
@@ -529,9 +530,9 @@ function GuildEditModal({ guild, modalProps }: { guild: Guild; modalProps: Rende
 
     async function save() {
         // Discord puts server icons in an unquoted CSS url().
-        const iconUrl = override.iconUrl.trim().replace(/[()'"\s]/g, char => `%${char.charCodeAt(0).toString(16)}`);
-        const next = { name: override.name.trim(), iconUrl };
-        if (next.iconUrl && !/^https?:\/\//i.test(next.iconUrl)) {
+        const [iconUrl, bannerUrl] = [override.iconUrl, override.bannerUrl]
+            .map(url => url.trim().replace(/[()'"\s]/g, char => `%${char.charCodeAt(0).toString(16)}`));
+        if ([iconUrl, bannerUrl].some(url => url && !/^https?:\/\//i.test(url))) {
             setError("Image URLs must start with http:// or https://.");
             return;
         }
@@ -539,12 +540,14 @@ function GuildEditModal({ guild, modalProps }: { guild: Guild; modalProps: Rende
         setBusy(true);
         setError(undefined);
         try {
-            await saveImageChanges(new Map([[id, { avatar: image ?? null }]]));
-            saveGuildOverride(id, next);
+            const before = getChanges(kind, id);
+            await saveImageChanges(new Map([[imageKey, { avatar: images.avatar ?? null, banner: images.banner ?? null }]]));
+            saveEntityOverride(kind, id, { ...override, name: override.name.trim(), iconUrl, bannerUrl });
+            logEdit(kind, id, before);
             modalProps.onClose();
-            showToast({ text: "Server edits saved.", variant: "success" });
+            showToast({ text: `${label} edits saved.`, variant: "success" });
         } catch (error) {
-            logger.error("Could not save server edits", error);
+            logger.error("Could not save edits", error);
             setError(errorMessage(error));
             setBusy(false);
         }
@@ -553,7 +556,7 @@ function GuildEditModal({ guild, modalProps }: { guild: Guild; modalProps: Rende
     return (
         <Modal
             {...modalProps}
-            title={`Edit Server ${name}`}
+            title={`Edit ${label} ${name}`}
             size="md"
             notice={error ? { message: error, type: "critical", role: "alert" } : undefined}
             actions={[
@@ -562,8 +565,8 @@ function GuildEditModal({ guild, modalProps }: { guild: Guild; modalProps: Rende
                     variant: "critical-primary",
                     disabled: busy,
                     onClick: () => {
-                        setOverride(emptyGuildOverride);
-                        setImage(undefined);
+                        setOverride(emptyEntityOverride);
+                        setLocalImages({});
                         setError(undefined);
                     }
                 },
@@ -577,37 +580,84 @@ function GuildEditModal({ guild, modalProps }: { guild: Guild; modalProps: Rende
         >
             <div className={cl("modal")}>
                 <section className={cl("section")}>
-                    <Heading>Server Name</Heading>
+                    <Heading>{label} Name</Heading>
                     <TextInput
-                        aria-label="Server name"
+                        aria-label={`${label} name`}
                         placeholder={name}
                         value={override.name}
                         onChange={name => setOverride(override => ({ ...override, name }))}
                     />
                 </section>
-                <ImageEditor
-                    kind="icon"
-                    image={image}
-                    url={override.iconUrl}
-                    placeholder={IconUtils.getGuildIconURL({ id, icon, size: 80, canAnimate: true })}
-                    disabled={busy}
-                    onFile={selectImage}
-                    onUrl={iconUrl => setOverride(override => ({ ...override, iconUrl }))}
-                    onReset={() => {
-                        setImage(undefined);
-                        setOverride(override => ({ ...override, iconUrl: "" }));
-                        setError(undefined);
-                    }}
-                />
+                {kind === "role" && (
+                    <ColorField
+                        label="Role Colour"
+                        value={override.color}
+                        disabled={busy}
+                        onChange={color => setOverride(override => ({ ...override, color }))}
+                    />
+                )}
+                {(guild || isGroup) && (
+                    <ImageEditor
+                        kind="icon"
+                        image={images.avatar}
+                        url={override.iconUrl}
+                        placeholder={channel
+                            ? withOriginals(() => IconUtils.getChannelIconURL({ id, icon: channel.icon, size: 80 }))
+                            : IconUtils.getGuildIconURL({ id, icon: guild?.icon, size: 80, canAnimate: true })}
+                        disabled={busy}
+                        onFile={file => selectImage("avatar", file)}
+                        onUrl={iconUrl => setOverride(override => ({ ...override, iconUrl }))}
+                        onReset={() => {
+                            setLocalImages(images => ({ ...images, avatar: undefined }));
+                            setOverride(override => ({ ...override, iconUrl: "" }));
+                            setError(undefined);
+                        }}
+                    />
+                )}
+                {guild && (
+                    <>
+                        <ImageEditor
+                            kind="banner"
+                            image={images.banner}
+                            url={override.bannerUrl}
+                            placeholder={IconUtils.getGuildBannerURL(guild, true) ?? undefined}
+                            disabled={busy}
+                            onFile={file => selectImage("banner", file)}
+                            onUrl={bannerUrl => setOverride(override => ({ ...override, bannerUrl }))}
+                            onReset={() => {
+                                setLocalImages(images => ({ ...images, banner: undefined }));
+                                setOverride(override => ({ ...override, bannerUrl: "" }));
+                                setError(undefined);
+                            }}
+                        />
+                        <section className={cl("section")}>
+                            <Heading>Roles</Heading>
+                            <SearchableSelect
+                                placeholder="Edit a role"
+                                options={GuildRoleStore.getSortedRoles(id)
+                                    .filter(role => role.id !== id)
+                                    .map(role => ({ label: role.name, value: role.id }))}
+                                value={undefined}
+                                closeOnSelect
+                                onChange={roleId => openEntityEditModal("role", roleId)}
+                            />
+                        </section>
+                    </>
+                )}
             </div>
         </Modal>
     );
 }
 
-const SafeGuildEditModal = ErrorBoundary.wrap(GuildEditModal, { noop: false });
+const SafeEntityEditModal = ErrorBoundary.wrap(EntityEditModal, { noop: false });
 
-export function openGuildEditModal(guild: Guild) {
-    openModal(modalProps => <SafeGuildEditModal guild={guild} modalProps={modalProps} />);
+export function openEntityEditModal(kind: EntityKind, id: string) {
+    openModalLazy(async () => {
+        if (kind === "role") {
+            await loadUserSettingsModal().catch(error => logger.error("Could not load colour picker", error));
+        }
+        return modalProps => <SafeEntityEditModal kind={kind} id={id} modalProps={modalProps} />;
+    });
 }
 
 export function ImageBackup() {
@@ -627,7 +677,7 @@ export function ImageBackup() {
 
     return (
         <div className={cl("backup")}>
-            <Paragraph>Back up local avatars, banners and server icons. Import replaces matching images by ID.</Paragraph>
+            <Paragraph>Back up local avatars, banners and icons. Import replaces matching images by ID.</Paragraph>
             <Flex>
                 <FileButton
                     label="Import Images"
@@ -635,7 +685,7 @@ export function ImageBackup() {
                     disabled={busy}
                     onSelect={file => run(async () => {
                         const count = await importImages(file);
-                        showToast({ text: `Imported images for ${count} ${count === 1 ? "user or server" : "users and servers"}.`, variant: "success" });
+                        showToast({ text: `Imported images for ${count} ${count === 1 ? "item" : "items"}.`, variant: "success" });
                     })}
                 />
                 <Button

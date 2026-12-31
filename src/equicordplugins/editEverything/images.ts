@@ -8,7 +8,7 @@ import * as DataStore from "@api/DataStore";
 import { User } from "@vencord/discord-types";
 import { React, useCallback } from "@webpack/common";
 
-import { logger, refreshGuild, settings } from "./data";
+import { logger, refresh, settings } from "./data";
 
 export type ImageKind = "avatar" | "banner";
 export type UserImages = Partial<Record<ImageKind, Blob>>;
@@ -17,7 +17,7 @@ export type ImageChanges = Partial<Record<ImageKind, Blob | null>>;
 export const imageTypes = "image/png,image/jpeg,image/gif,image/webp,image/avif";
 const maxImageSize = 10 * 1024 * 1024;
 const dataUrlPattern = /^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/;
-const imageKinds = ["avatar", "banner"] as const;
+export const imageKinds = ["avatar", "banner"] as const;
 let store: DataStore.UseStore;
 let loadingImages: Promise<void>;
 
@@ -76,8 +76,12 @@ function updateImages(userId: string, changes: ImageChanges) {
     }
 
     imageListeners.get(userId)?.forEach(listener => listener());
-    refreshGuild(userId);
+    refresh(userId);
 }
+
+export const getImageKeys = () => savedImages.keys();
+
+export const getSavedImage = (key: string, kind: ImageKind) => savedImages.get(key)?.[kind]?.blob;
 
 export function getLocalImage(userId: string | undefined, kind: ImageKind) {
     const image = userId && savedImages.get(userId)?.[kind];
@@ -219,7 +223,7 @@ export async function importImages(file: File) {
     const legacyKind = file.name.toLowerCase().startsWith("edit-users-banners") ? "banner" : "avatar";
     const changes = new Map<string, ImageChanges>();
     for (const [userId, data] of Object.entries(backup)) {
-        if (!/^\d{17,20}$/.test(userId)) {
+        if (!/^(?:channel:)?\d{17,20}$/.test(userId)) {
             throw new Error("The backup contains an invalid user ID.");
         }
 
