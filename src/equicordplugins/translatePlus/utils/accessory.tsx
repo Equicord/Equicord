@@ -6,16 +6,22 @@
 
 import { languages } from "@equicordplugins/translatePlus/misc/languages";
 import { cl, Translation } from "@equicordplugins/translatePlus/misc/types";
+import { settings } from "@equicordplugins/translatePlus/settings";
+import { Logger } from "@utils/Logger";
 import { Message } from "@vencord/discord-types";
-import { Parser, useEffect, useState } from "@webpack/common";
+import { ChannelStore, Parser, useEffect, UserStore, useState } from "@webpack/common";
 
 import { Icon } from "./icon";
-import { translate } from "./translator";
+import { FAILED_TEXT, translate } from "./translator";
 
+const logger = new Logger("Translate+");
 const setters = new Map();
+const autoTranslations = new Map<string, Promise<Translation>>();
 
 export function Accessory({ message }: { message: Message; }) {
     const [translation, setTranslation] = useState<Translation | undefined>(undefined);
+    const ids: string[] = settings.use(["autoChannels"]).autoChannels.match(/\d+/g) ?? [];
+    const auto = ids.includes(message.channel_id) || ids.includes(ChannelStore.getChannel(message.channel_id)?.parent_id);
 
     useEffect(() => {
         if ((message as any).vencordEmbeddedBy) return;
@@ -24,6 +30,29 @@ export function Accessory({ message }: { message: Message; }) {
 
         return () => void setters.delete(message.id);
     }, []);
+
+    useEffect(() => {
+        if (!auto || !message.content || (message as any).vencordEmbeddedBy || message.author.id === UserStore.getCurrentUser().id) return;
+
+        let cancelled = false;
+        const { target } = settings.store;
+        const key = `${target}:${message.content}`;
+        const pending = autoTranslations.get(key) ?? translate(message.content);
+        autoTranslations.set(key, pending);
+
+        pending.then(result => {
+            if (result.text === FAILED_TEXT) autoTranslations.delete(key);
+            else if (!cancelled && result.src !== target && result.text !== message.content) setTranslation(result);
+        }).catch(e => {
+            autoTranslations.delete(key);
+            logger.error("Failed to auto translate message", e);
+        });
+
+        return () => {
+            cancelled = true;
+            setTranslation(undefined);
+        };
+    }, [auto, message.content]);
 
     if (!translation) return null;
 

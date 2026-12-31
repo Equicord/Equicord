@@ -21,6 +21,7 @@ import "./style.css";
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
+import { Channel } from "@vencord/discord-types";
 import { ChannelStore, Menu } from "@webpack/common";
 
 import { settings } from "./settings";
@@ -44,6 +45,24 @@ const messageCtxPatch: NavContextMenuPatchCallback = (children, { message }) => 
     ));
 };
 
+const channelCtxPatch: NavContextMenuPatchCallback = (children, { channel }: { channel?: Channel; }) => {
+    const ids: string[] = settings.use(["autoChannels"]).autoChannels.match(/\d+/g) ?? [];
+    if (!channel) return;
+
+    const enabled = ids.includes(channel.id);
+    const group = findGroupChildrenByChildId("mark-channel-read", children) ?? children;
+    group.push(
+        <Menu.MenuCheckboxItem
+            id="ec-trans-auto"
+            label="Auto Translate"
+            checked={enabled}
+            action={() => {
+                settings.store.autoChannels = (enabled ? ids.filter(id => id !== channel.id) : [...ids, channel.id]).join(", ");
+            }}
+        />
+    );
+};
+
 export default definePlugin({
     name: "Translate+",
     description: "Vencord's translate plugin but with support for artistic languages!",
@@ -52,7 +71,13 @@ export default definePlugin({
     authors: [Devs.Ven, EquicordDevs.Prince527],
     settings,
     contextMenus: {
-        "message": messageCtxPatch
+        "message": messageCtxPatch,
+        "channel-context": channelCtxPatch,
+        "thread-context": channelCtxPatch,
+        "gdm-context": channelCtxPatch,
+        "user-context"(children, props) {
+            if (!props.channel?.guild_id) channelCtxPatch(children, props);
+        }
     },
     renderMessageAccessory: props => <Accessory message={props.message} />,
     messagePopoverButton: {

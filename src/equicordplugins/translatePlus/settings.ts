@@ -14,6 +14,11 @@ export const settings = definePluginSettings({
         default: "en",
         restartNeeded: true
     },
+    autoChannels: {
+        type: OptionType.STRING,
+        description: "Channel, forum or category IDs to automatically translate, separated by commas. You can also right click a channel to toggle it.",
+        default: ""
+    },
     toki: {
         type: OptionType.BOOLEAN,
         description: "Enable Toki Pona",
