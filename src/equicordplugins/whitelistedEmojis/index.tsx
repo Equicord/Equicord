@@ -10,6 +10,7 @@ import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatc
 import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
+import { PlusIcon, TrashIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { chooseFile, saveFile } from "@utils/web";
@@ -145,6 +146,8 @@ const buildGuildContextPatch = (guild: { id: string; name: string; }) => {
                 id="add-white-list-guild-emojis"
                 key="add-white-list-guild-emojis"
                 label="Add All Guild Emojis"
+                icon={PlusIcon}
+                leadingAccessory={{ type: "icon", icon: PlusIcon }}
                 action={() => {
                     const emojis = EmojiStore.getGuildEmoji(guild.id);
                     addBulkToAllowedList(emojis.map(emoji => ({
@@ -158,6 +161,8 @@ const buildGuildContextPatch = (guild: { id: string; name: string; }) => {
                 id="remove-white-list-guild-emojis"
                 key="remove-white-list-guild-emojis"
                 label="Remove All Guild Emojis"
+                icon={TrashIcon}
+                leadingAccessory={{ type: "icon", icon: TrashIcon }}
                 action={() => {
                     const emojis = EmojiStore.getGuildEmoji(guild.id);
                     removeBulkFromAllowedList(emojis.map(emoji => ({
@@ -180,6 +185,8 @@ function buildMenuItems(emoji: ContextMenuEmoji) {
                 id="white-list-emoji"
                 key="white-list-emoji"
                 label={isInList ? "Remove from Whitelist" : "Add to Whitelist"}
+                icon={isInList ? TrashIcon : PlusIcon}
+                leadingAccessory={{ type: "icon", icon: isInList ? TrashIcon : PlusIcon }}
                 action={() => isInList ? removeFromAllowedList(emoji) : addToAllowedList(emoji)}
             />
         </>

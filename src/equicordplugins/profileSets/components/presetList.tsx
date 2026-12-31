@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { ChevronSmallDownIcon, ChevronSmallLeftIcon, ChevronSmallUpIcon, PencilIcon, RestartIcon, TrashIcon } from "@components/Icons";
 import { deletePreset, movePreset, renamePreset, updatePresetFromCurrent } from "@equicordplugins/profileSets/utils/actions";
 import { PresetSection, type ProfilePresetEx } from "@equicordplugins/profileSets/utils/storage";
 import { classes } from "@utils/misc";
@@ -136,6 +137,8 @@ export function PresetList({
                                             <Menu.MenuItem
                                                 id="rename"
                                                 label="Rename"
+                                                icon={PencilIcon}
+                                                leadingAccessory={{ type: "icon", icon: PencilIcon }}
                                                 action={() => {
                                                     setRenaming(actualIndex);
                                                     setRenameText(preset.name);
@@ -144,6 +147,8 @@ export function PresetList({
                                             <Menu.MenuItem
                                                 id="update"
                                                 label="Update"
+                                                icon={RestartIcon}
+                                                leadingAccessory={{ type: "icon", icon: RestartIcon }}
                                                 action={async () => {
                                                     await updatePresetFromCurrent(actualIndex, section, guildId);
                                                     onUpdate();
@@ -154,6 +159,8 @@ export function PresetList({
                                                 <Menu.MenuItem
                                                     id="move-up"
                                                     label="Move Up"
+                                                    icon={ChevronSmallUpIcon}
+                                                    leadingAccessory={{ type: "icon", icon: ChevronSmallUpIcon }}
                                                     action={() => {
                                                         movePreset(actualIndex, actualIndex - 1, section, guildId);
                                                         onUpdate();
@@ -164,6 +171,8 @@ export function PresetList({
                                                 <Menu.MenuItem
                                                     id="move-down"
                                                     label="Move Down"
+                                                    icon={ChevronSmallDownIcon}
+                                                    leadingAccessory={{ type: "icon", icon: ChevronSmallDownIcon }}
                                                     action={() => {
                                                         movePreset(actualIndex, actualIndex + 1, section, guildId);
                                                         onUpdate();
@@ -174,6 +183,8 @@ export function PresetList({
                                                 <Menu.MenuItem
                                                     id="move-to-page-1"
                                                     label="Move to Page 1"
+                                                    icon={ChevronSmallLeftIcon}
+                                                    leadingAccessory={{ type: "icon", icon: ChevronSmallLeftIcon }}
                                                     action={() => {
                                                         movePreset(actualIndex, 0, section, guildId);
                                                         onPageChange(1);
@@ -185,6 +196,8 @@ export function PresetList({
                                             <Menu.MenuItem
                                                 id="delete"
                                                 label="Delete"
+                                                icon={TrashIcon}
+                                                leadingAccessory={{ type: "icon", icon: TrashIcon }}
                                                 color="danger"
                                                 action={async () => {
                                                     await deletePreset(actualIndex, section, guildId);

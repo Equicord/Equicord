@@ -60,14 +60,15 @@ export const settings = definePluginSettings({
     },
 });
 
-function MenuItem(guildId: string, { id, type, withIcon }: { id?: string, type?: MenuItemParentType, withIcon?: boolean; }) {
+function MenuItem(guildId: string, { id, type }: { id?: string, type?: MenuItemParentType; }) {
     if (type === MenuItemParentType.User && !GuildMemberStore.isMember(guildId, id!)) return null;
 
     return (
         <Menu.MenuItem
             id="perm-viewer-permissions"
             label="View Permissions"
-            leadingAccessory={withIcon ? { type: "icon", icon: SafetyIcon } : undefined}
+            icon={SafetyIcon}
+            leadingAccessory={{ type: "icon", icon: SafetyIcon }}
             action={() => {
                 const guild = GuildStore.getGuild(guildId);
 
@@ -127,7 +128,7 @@ function MenuItem(guildId: string, { id, type, withIcon }: { id?: string, type?:
     );
 }
 
-function makeContextMenuPatch(childId: string | string[], type?: MenuItemParentType, withIcon = false): NavContextMenuPatchCallback {
+function makeContextMenuPatch(childId: string | string[], type?: MenuItemParentType): NavContextMenuPatchCallback {
     return (children, props) => {
         if (
             !props ||
@@ -141,9 +142,9 @@ function makeContextMenuPatch(childId: string | string[], type?: MenuItemParentT
         const group = findGroupChildrenByChildId(childId, children);
 
         const item = match(type)
-            .with(MenuItemParentType.User, () => MenuItem(props.guildId, { id: props.user.id, type, withIcon }))
-            .with(MenuItemParentType.Channel, () => MenuItem(props.guild.id, { id: props.channel.id, type, withIcon }))
-            .with(MenuItemParentType.Guild, () => MenuItem(props.guild.id, { withIcon }))
+            .with(MenuItemParentType.User, () => MenuItem(props.guildId, { id: props.user.id, type }))
+            .with(MenuItemParentType.Channel, () => MenuItem(props.guild.id, { id: props.channel.id, type }))
+            .with(MenuItemParentType.Guild, () => MenuItem(props.guild.id, {}))
             .otherwise(() => null);
 
         if (item == null) return;
@@ -164,6 +165,7 @@ export default definePlugin({
     description: "View the permissions a user or channel has, and the roles of a server",
     tags: ["Servers", "Roles", "Utility"],
     authors: [Devs.Nuckyz, Devs.Ven],
+    isModified: true,
     settings,
 
     patches: [
@@ -215,6 +217,6 @@ export default definePlugin({
         "user-context": makeContextMenuPatch("roles", MenuItemParentType.User),
         "channel-context": makeContextMenuPatch(["mute-channel", "unmute-channel"], MenuItemParentType.Channel),
         "guild-context": makeContextMenuPatch("privacy", MenuItemParentType.Guild),
-        "guild-header-popout": makeContextMenuPatch("privacy", MenuItemParentType.Guild, true)
+        "guild-header-popout": makeContextMenuPatch("privacy", MenuItemParentType.Guild)
     }
 });

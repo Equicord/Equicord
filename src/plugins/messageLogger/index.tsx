@@ -15,7 +15,7 @@ import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { disableStyle, enableStyle } from "@api/Styles";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { EyeIcon, HistoryIcon } from "@components/Icons";
+import { EyeIcon, EyeSlashIcon, HistoryIcon } from "@components/Icons";
 import { Devs, EQUIBOT_USER_ID, EquicordDevs, SUPPORT_CHANNEL_ID, VC_SUPPORT_CATEGORY_ID, VENBOT_USER_ID } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
@@ -155,6 +155,8 @@ const patchMessageContextMenu: NavContextMenuPatchCallback = (children, { messag
                 id={TOGGLE_DIFF_VIEW_ID}
                 key={TOGGLE_DIFF_VIEW_ID}
                 label={isDisabled ? "Enable Diff View" : "Disable Diff View"}
+                icon={isDisabled ? EyeIcon : EyeSlashIcon}
+                leadingAccessory={{ type: "icon", icon: isDisabled ? EyeIcon : EyeSlashIcon }}
                 color="danger"
                 action={() => {
                     if (isDisabled) disabledDiffMessages.delete(id);
@@ -203,6 +205,8 @@ const patchChannelContextMenu: NavContextMenuPatchCallback = (
         <Menu.MenuItem
             id="vc-ml-clear-channel"
             label="Clear Message Log"
+            icon={HistoryIcon}
+            leadingAccessory={{ type: "icon", icon: HistoryIcon }}
             color="danger"
             action={() => {
                 messages.forEach(msg => {

@@ -8,6 +8,7 @@ import { playAudio } from "@api/AudioPlayer";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { popNotice, showNotice } from "@api/Notices";
 import { definePluginSettings } from "@api/Settings";
+import { ClockIcon } from "@components/Icons";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import type { Channel } from "@vencord/discord-types";
@@ -42,6 +43,8 @@ const ChannelContext: NavContextMenuPatchCallback = (children, { channel }) => {
         <Menu.MenuItem
             id="vc-wait-for-slot"
             label={isWaiting ? "Leave Queue" : "Join Queue"}
+            icon={ClockIcon}
+            leadingAccessory={{ type: "icon", icon: ClockIcon }}
             action={() => { waitingChannelId = isWaiting ? null : channel.id; }}
         />
     );

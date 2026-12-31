@@ -7,7 +7,7 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
-import { BookCheckIcon, OpenExternalIcon, PencilIcon, StarFilled, TrashIcon } from "@components/Icons";
+import { BookCheckIcon, BookmarkIcon, FolderIcon, HistoryIcon, OpenExternalIcon, PencilIcon, StarFilled, TrashIcon, XSmallIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import { Text } from "@components/Text";
 import { bookmarkFolderColors, bookmarkPlaceholderName, ChannelTabsStore, findBookmark, getDiscordFolderIcon, getDiscordFolderIconNames, getSavedPath, getTabPath, isBookmarkFolder, openInTab, settings, TabActions, toSavedTab, useBookmarks } from "@equicordplugins/channelTabs/util";
@@ -491,6 +491,8 @@ export function BookmarkContextMenu({ bookmark, bookmarks, index, folderIndex, m
                     <Menu.MenuItem
                         id="remove-from-folder"
                         label="Remove from Folder"
+                        icon={FolderIcon}
+                        leadingAccessory={{ type: "icon", icon: FolderIcon }}
                         action={() => methods.moveBookmark({ index, folderIndex }, { index: Infinity })}
                     />
                 }
@@ -511,6 +513,8 @@ export const tabContextMenuPatch: NavContextMenuPatchCallback = (children, { tab
                 <Menu.MenuItem
                     id="vc-channeltabs-mark-as-read"
                     label={getIntlMessage("MARK_AS_READ")}
+                    icon={BookCheckIcon}
+                    leadingAccessory={{ type: "icon", icon: BookCheckIcon }}
                     disabled={!ReadStateStore.hasUnread(channel.id)}
                     action={() => ReadStateUtils.ackChannel(channel)}
                 />
@@ -525,6 +529,8 @@ export const tabContextMenuPatch: NavContextMenuPatchCallback = (children, { tab
                 <Menu.MenuItem
                     id="vc-channeltabs-close-left"
                     label="Close Tabs to the Left"
+                    icon={XSmallIcon}
+                    leadingAccessory={{ type: "icon", icon: XSmallIcon }}
                     action={() => {
                         if (leftTabs.some(t => t.id === ChannelTabsStore.getActiveTab()?.id)) TabActions.switchToTab(tab.id, "tab_click");
                         leftTabs.forEach(t => TabActions.closeTab(t.id, "context_menu"));
@@ -534,6 +540,8 @@ export const tabContextMenuPatch: NavContextMenuPatchCallback = (children, { tab
             <Menu.MenuItem
                 id="vc-channeltabs-reopen"
                 label="Reopen Closed Tab"
+                icon={HistoryIcon}
+                leadingAccessory={{ type: "icon", icon: HistoryIcon }}
                 disabled={!ChannelTabsStore.getRecentlyClosed().length}
                 action={() => TabActions.reopenClosedTab()}
             />
@@ -542,6 +550,8 @@ export const tabContextMenuPatch: NavContextMenuPatchCallback = (children, { tab
             <Menu.MenuItem
                 id="vc-channeltabs-add-bookmark"
                 label="Add to Bookmarks"
+                icon={BookmarkIcon}
+                leadingAccessory={{ type: "icon", icon: BookmarkIcon }}
                 disabled={!!findBookmark(bookmarks, getTabPath(tab))}
                 action={() => methods.addBookmark(toSavedTab(tab))}
             />

@@ -5,6 +5,7 @@
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { LogsIcon } from "@components/Icons";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { ChannelType } from "@vencord/discord-types/enums";
@@ -46,6 +47,8 @@ const patchChannelContextMenu: NavContextMenuPatchCallback = (children, { channe
         <Menu.MenuItem
             id="vc-view-voice-channel-logs"
             label="View Voice Channel Logs"
+            icon={LogsIcon}
+            leadingAccessory={{ type: "icon", icon: LogsIcon }}
             action={() => openVoiceChannelLog(channel)}
         />
     );

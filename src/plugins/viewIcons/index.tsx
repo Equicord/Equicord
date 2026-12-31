@@ -173,12 +173,16 @@ const AvatarEditContext: NavContextMenuPatchCallback = (children, { avatarEditCo
             <Menu.MenuItem
                 id="view-avatar"
                 label="View Avatar"
+                icon={ImageIcon}
+                leadingAccessory={{ type: "icon", icon: ImageIcon }}
                 action={() => openAvatar(IconUtils.getUserAvatarURL(user, true))}
             />
             {memberAvatar && (
                 <Menu.MenuItem
                     id="view-server-avatar"
                     label="View Server Avatar"
+                    icon={ImageIcon}
+                    leadingAccessory={{ type: "icon", icon: ImageIcon }}
                     action={() => openAvatar(IconUtils.getGuildMemberAvatarURLSimple({
                         userId: user.id,
                         avatar: memberAvatar,
@@ -191,6 +195,8 @@ const AvatarEditContext: NavContextMenuPatchCallback = (children, { avatarEditCo
                 <Menu.MenuItem
                     id="view-avatar-decoration"
                     label="View Avatar Decoration"
+                    icon={ImageIcon}
+                    leadingAccessory={{ type: "icon", icon: ImageIcon }}
                     action={() => openAvatar(IconUtils.getAvatarDecorationURL({
                         avatarDecoration,
                         size: 1024,

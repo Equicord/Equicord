@@ -12,6 +12,7 @@ import { PlainSettings, Settings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { ConfirmModal } from "@components/ConfirmModal";
 import { Heading } from "@components/Heading";
+import { TrashIcon, UploadIcon } from "@components/Icons";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
@@ -124,8 +125,21 @@ function PresetRow({ preset, onDelete }: { preset: PluginPreset; onDelete?(): vo
                 className={cl("menu")}
                 onClick={e => ContextMenuApi.openContextMenu(e, () => (
                     <Menu.Menu navId="vc-plugin-preset-options" onClose={ContextMenuApi.closeContextMenu}>
-                        <Menu.MenuItem id="export" label="Export" action={() => exportPreset(preset)} />
-                        {onDelete && <Menu.MenuItem id="delete" label="Delete" color="danger" action={onDelete} />}
+                        <Menu.MenuItem
+                            id="export"
+                            label="Export"
+                            icon={UploadIcon}
+                            leadingAccessory={{ type: "icon", icon: UploadIcon }}
+                            action={() => exportPreset(preset)}
+                        />
+                        {onDelete && <Menu.MenuItem
+                            id="delete"
+                            label="Delete"
+                            icon={TrashIcon}
+                            leadingAccessory={{ type: "icon", icon: TrashIcon }}
+                            color="danger"
+                            action={onDelete}
+                        />}
                     </Menu.Menu>
                 ))}
             >

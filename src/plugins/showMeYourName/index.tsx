@@ -13,6 +13,7 @@ import { definePluginSettings, migratePluginSetting } from "@api/Settings";
 import { TextButton } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
+import { PencilIcon } from "@components/Icons";
 import ircColors from "@plugins/ircColors";
 import mentionAvatars from "@plugins/mentionAvatars";
 import { Devs, EquicordDevs } from "@utils/constants";
@@ -1182,6 +1183,8 @@ const userContextPatch: NavContextMenuPatchCallback = (children, { user }) => {
         <Menu.MenuItem
             id="smyn-custom-nickname"
             label={customNicknames[user.id] ? "Change SMYN Nickname" : "Add SMYN Nickname"}
+            icon={PencilIcon}
+            leadingAccessory={{ type: "icon", icon: PencilIcon }}
             action={() => openModal(props => (
                 <ErrorBoundary>
                     <CustomNicknameModal modalProps={props} user={user} />

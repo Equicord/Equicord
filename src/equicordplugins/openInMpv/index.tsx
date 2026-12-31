@@ -107,7 +107,13 @@ function contextMenuPatch(groupId: string, keys: string[]): NavContextMenuPatchC
         if (!url) return;
 
         (findGroupChildrenByChildId(groupId, children) ?? children).push(
-            <Menu.MenuItem id="open-in-mpv" label="Open in mpv" icon={PlayExternalIcon} action={() => openInMpv(url)} />
+            <Menu.MenuItem
+                id="open-in-mpv"
+                label="Open in mpv"
+                icon={PlayExternalIcon}
+                leadingAccessory={{ type: "icon", icon: PlayExternalIcon }}
+                action={() => openInMpv(url)}
+            />
         );
     };
 }

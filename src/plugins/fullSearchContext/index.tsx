@@ -18,6 +18,7 @@
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { migratePluginSettings } from "@api/Settings";
+import { AtIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import { getIntlMessage, insertTextIntoChatInputBox } from "@utils/discord";
 import { NoopComponent } from "@utils/react";
@@ -91,6 +92,8 @@ const userContextMenuPatch: NavContextMenuPatchCallback = (children, { user, sho
         <Menu.MenuItem
             id="mention"
             label={getIntlMessage("MENTION")}
+            icon={AtIcon}
+            leadingAccessory={{ type: "icon", icon: AtIcon }}
             action={() => insertTextIntoChatInputBox(`<@${user.id}> `)}
         />
     );

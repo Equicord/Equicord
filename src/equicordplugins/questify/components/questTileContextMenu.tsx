@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { CopyIdIcon, EyeIcon, EyeSlashIcon, OpenExternalIcon, PlusIcon, RobotIcon, XSmallIcon } from "@components/Icons";
 import { addIgnoredQuest, questIsIgnored, removeIgnoredQuest } from "@equicordplugins/questify/settings/ignoredQuests";
 import { rerenderQuests } from "@equicordplugins/questify/settings/rerender";
 import { canAutoCompleteQuest, enrollAndLaunchQuestActivity, enrollAndStartQuestAutoComplete, ensureQuestEnrolled, getQuestActivityApplicationId, getQuestAutoCompleteEntry, isQuestEnrollmentCompatible, stopQuestAutoComplete } from "@equicordplugins/questify/utils/completion";
@@ -39,6 +40,8 @@ export function QuestTileContextMenu(
                 <Menu.MenuItem
                     id={q("launch-activity")}
                     label="Launch Activity"
+                    icon={OpenExternalIcon}
+                    leadingAccessory={{ type: "icon", icon: OpenExternalIcon }}
                     action={async () => {
                         await enrollAndLaunchQuestActivity(quest);
                         rerenderQuests();
@@ -49,6 +52,8 @@ export function QuestTileContextMenu(
                 <Menu.MenuItem
                     id={q("enroll-in-quest")}
                     label="Enroll in Quest"
+                    icon={PlusIcon}
+                    leadingAccessory={{ type: "icon", icon: PlusIcon }}
                     action={async () => {
                         if ((await ensureQuestEnrolled(quest)).type === "success") {
                             rerenderQuests();
@@ -60,6 +65,8 @@ export function QuestTileContextMenu(
                 <Menu.MenuItem
                     id={q("stop-auto-complete")}
                     label="Stop Auto-Complete"
+                    icon={XSmallIcon}
+                    leadingAccessory={{ type: "icon", icon: XSmallIcon }}
                     action={() => {
                         stopQuestAutoComplete(quest, {
                             manual: true,
@@ -73,6 +80,8 @@ export function QuestTileContextMenu(
                 <Menu.MenuItem
                     id={q("start-auto-complete")}
                     label="Start Auto-Complete"
+                    icon={RobotIcon}
+                    leadingAccessory={{ type: "icon", icon: RobotIcon }}
                     action={async () => {
                         if (await enrollAndStartQuestAutoComplete(quest)) {
                             rerenderQuests();
@@ -84,18 +93,24 @@ export function QuestTileContextMenu(
                 <Menu.MenuItem
                     id={q("ignore-quest")}
                     label="Mark as Ignored"
+                    icon={EyeSlashIcon}
+                    leadingAccessory={{ type: "icon", icon: EyeSlashIcon }}
                     action={() => addIgnoredQuest(quest.id)}
                 />
             ) : (
                 <Menu.MenuItem
                     id={q("unignore-quest")}
                     label="Unmark as Ignored"
+                    icon={EyeIcon}
+                    leadingAccessory={{ type: "icon", icon: EyeIcon }}
                     action={() => removeIgnoredQuest(quest.id)}
                 />
             ))}
             <Menu.MenuItem
                 id={q("copy-quest-id")}
                 label="Copy Quest ID"
+                icon={CopyIdIcon}
+                leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                 action={() => copyToClipboard(quest.id)}
             />
         </Menu.MenuGroup>

@@ -137,6 +137,8 @@ function makeContextItem(props) {
         id="ec-ghosted-clear"
         key="ec-ghosted-clear"
         label="unghost"
+        icon={IconGhost}
+        leadingAccessory={{ type: "icon", icon: IconGhost }}
         action={() => {
             clearChannelFromGhost(props.channel.id);
         }}

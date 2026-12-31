@@ -8,7 +8,7 @@ import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { PinIcon } from "@components/Icons";
+import { ChevronSmallDownIcon, ChevronSmallUpIcon, PencilIcon, PinIcon, TrashIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import { makeLazy } from "@utils/lazy";
 import { classes } from "@utils/misc";
@@ -66,6 +66,8 @@ function openCategoryMenu(e: React.MouseEvent, category: Category) {
             <Menu.MenuItem
                 id="vc-pindms-edit-category"
                 label="Edit Category"
+                icon={PencilIcon}
+                leadingAccessory={{ type: "icon", icon: PencilIcon }}
                 action={() => openCategoryModal(category.id, null)}
             />
 
@@ -76,6 +78,8 @@ function openCategoryMenu(e: React.MouseEvent, category: Category) {
                             canMoveCategoryInDirection(category.id, -1) && <Menu.MenuItem
                                 id="vc-pindms-move-category-up"
                                 label="Move Up"
+                                icon={ChevronSmallUpIcon}
+                                leadingAccessory={{ type: "icon", icon: ChevronSmallUpIcon }}
                                 action={() => moveCategory(category.id, -1)}
                             />
                         }
@@ -83,6 +87,8 @@ function openCategoryMenu(e: React.MouseEvent, category: Category) {
                             canMoveCategoryInDirection(category.id, 1) && <Menu.MenuItem
                                 id="vc-pindms-move-category-down"
                                 label="Move Down"
+                                icon={ChevronSmallDownIcon}
+                                leadingAccessory={{ type: "icon", icon: ChevronSmallDownIcon }}
                                 action={() => moveCategory(category.id, 1)}
                             />
                         }
@@ -96,6 +102,8 @@ function openCategoryMenu(e: React.MouseEvent, category: Category) {
                 id="vc-pindms-delete-category"
                 color="danger"
                 label="Delete Category"
+                icon={TrashIcon}
+                leadingAccessory={{ type: "icon", icon: TrashIcon }}
                 action={() => removeCategory(category.id)}
             />
 
@@ -152,6 +160,7 @@ export default definePlugin({
     description: "Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pins, right click DMs",
     tags: ["Friends", "Organisation"],
     authors: [Devs.Ven, Devs.Aria],
+    isModified: true,
     settings,
     contextMenus,
 

@@ -5,6 +5,7 @@
  */
 
 import { Button } from "@components/Button";
+import { ImageIcon } from "@components/Icons";
 import { closeModal, Menu, Modal, openModalLazy, Slider, TextInput, useState } from "@webpack/common";
 
 import { folderIconsData, settings } from "./settings";
@@ -92,6 +93,8 @@ export function makeContextItem(a: folderProp) {
             id="custom-folder-icons"
             key="custom-folder-icons"
             label="Change Icon"
+            icon={ImageIcon}
+            leadingAccessory={{ type: "icon", icon: ImageIcon }}
             action={() => {
                 openModalLazy(async () => {
                     return props => (

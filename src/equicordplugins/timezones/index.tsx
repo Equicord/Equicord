@@ -12,6 +12,7 @@ import { showNotification } from "@api/Notifications";
 import { definePluginSettings, migratePluginSetting } from "@api/Settings";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { ClockIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { Message, User } from "@vencord/discord-types";
@@ -275,6 +276,8 @@ const userContextMenuPatch: NavContextMenuPatchCallback = (children, { user }: {
     const setTimezoneItem = (
         <Menu.MenuItem
             label="Set Local Timezone"
+            icon={ClockIcon}
+            leadingAccessory={{ type: "icon", icon: ClockIcon }}
             id="set-timezone"
             action={() => openModal(modalProps => <SetTimezoneModal userId={user.id} modalProps={modalProps} />)}
         />

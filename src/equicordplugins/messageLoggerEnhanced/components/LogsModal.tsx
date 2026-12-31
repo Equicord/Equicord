@@ -6,7 +6,7 @@
 
 import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
-import { InfoIcon } from "@components/Icons";
+import { CopyIcon, CopyIdIcon, InfoIcon, OpenExternalIcon, TrashIcon, UserIcon } from "@components/Icons";
 import { Text } from "@components/Text";
 import { DBMessageRecord, deleteMessageIDB, deleteMessagesBulkIDB } from "@equicordplugins/messageLoggerEnhanced/db";
 import { cl, clearLogs, settings } from "@equicordplugins/messageLoggerEnhanced/index";
@@ -330,6 +330,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
                         <Menu.MenuItem
                             key="copy-content"
+                            icon={OpenExternalIcon}
+                            leadingAccessory={{ type: "icon", icon: OpenExternalIcon }}
                             id="copy-content"
                             label="Copy Content"
                             action={() => copyWithToast(message.content)}
@@ -339,6 +341,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             key="copy-user-id"
                             id="copy-user-id"
                             label="Copy User ID"
+                            icon={UserIcon}
+                            leadingAccessory={{ type: "icon", icon: UserIcon }}
                             action={() => copyWithToast(message.author.id)}
                         />
 
@@ -349,6 +353,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             action={() => copyWithToast(message.id)}
                         />
 
+                            icon={CopyIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIcon }}
                         <Menu.MenuItem
                             key="copy-channel-id"
                             id="copy-channel-id"
@@ -356,6 +362,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             action={() => copyWithToast(message.channel_id)}
                         />
 
+                            icon={CopyIdIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                         {
                             log.message.guildId != null
                             && (
@@ -363,6 +371,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                                     key="copy-server-id"
                                     id="copy-server-id"
                                     label="Copy Server ID"
+                            icon={CopyIdIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                                     action={() => copyWithToast(log.message.guildId!)}
                                 />
                             )
@@ -370,6 +380,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
                         <Menu.MenuItem
                             key="delete-log"
+                            icon={CopyIdIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                             id="delete-log"
                             label="Delete Log"
                             color="danger"
@@ -380,6 +392,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
                     </Menu.Menu>
                 );
+                                    icon={CopyIdIcon}
+                                    leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
             }}>
             <MessagePreview
                 className={`${cl("modal-msg-preview")} ${message.deleted ? "messagelogger-deleted" : ""}`}
@@ -389,6 +403,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                 compact={false}
                 isGroupStart={isGroupStart}
                 hideSimpleEmbedContent={false}
+                            icon={TrashIcon}
+                            leadingAccessory={{ type: "icon", icon: TrashIcon }}
             />
             {settings.store.ShowWhereMessageIsFrom && channel?.isDM() && message?.author && (
                 <span className={`${cl("modal-from")} ${message.deleted ? cl("modal-from-deleted") : cl("modal-from-edited")}`}>From {message.author.username}'s DMs</span>

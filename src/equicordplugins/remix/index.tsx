@@ -25,6 +25,8 @@ const UploadContextMenuPatch: NavContextMenuPatchCallback = (children, props) =>
     children.push(<Menu.MenuItem
         id="vc-remix"
         label="Remix"
+        icon={PaintbrushIcon}
+        leadingAccessory={{ type: "icon", icon: PaintbrushIcon }}
         action={() => {
             const key = openModal(props =>
                 <RemixModal modalProps={props} close={() => closeModal(key)} />

@@ -77,6 +77,8 @@ function makeSearchItem(src: string) {
         return (
             <Menu.MenuItem
                 label={`Search with ${name}`}
+                icon={SearchIcon}
+                leadingAccessory={{ type: "icon", icon: SearchIcon }}
                 key="search-custom-engine"
                 id="vc-search-custom-engine"
                 action={() => search(src, Engines[name!])}
@@ -124,6 +126,7 @@ export default definePlugin({
     description: "Replaces the Google search with different Engine(s)",
     tags: ["Utility", "Customisation"],
     authors: [Devs.Moxxie, Devs.Ethan],
+    isModified: true,
 
     settings,
 

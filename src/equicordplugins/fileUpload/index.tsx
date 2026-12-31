@@ -295,6 +295,8 @@ const messageContextMenuPatch: NavContextMenuPatchCallback = (children, props) =
         group.push(
             <Menu.MenuItem
                 label={`Upload to ${serviceName}`}
+                icon={ExternalIcon}
+                leadingAccessory={{ type: "icon", icon: ExternalIcon }}
                 key="file-upload"
                 id="file-upload"
                 action={() => uploadFile(url)}
@@ -320,6 +322,8 @@ const imageContextMenuPatch: NavContextMenuPatchCallback = (children, props) => 
         <Menu.MenuGroup id="file-upload-group">
             <Menu.MenuItem
                 label={`Upload to ${serviceName}`}
+                icon={ExternalIcon}
+                leadingAccessory={{ type: "icon", icon: ExternalIcon }}
                 key="file-upload"
                 id="file-upload"
                 action={() => uploadFile(url)}
@@ -386,6 +390,8 @@ const channelAttachMenuPatch: NavContextMenuPatchCallback = (children, props) =>
                     id="file-upload-manual"
                     key="file-upload-manual"
                     label="Choose File..."
+                    icon={ExternalIcon}
+                    leadingAccessory={{ type: "icon", icon: ExternalIcon }}
                     action={() => uploadPickedFile()}
                 />
             </Menu.MenuItem>

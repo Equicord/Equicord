@@ -15,6 +15,7 @@ import {
     removeServerListElement,
     ServerListRenderPosition,
 } from "@api/ServerList";
+import { EyeIcon, EyeSlashIcon } from "@components/Icons";
 import { EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Guild } from "@vencord/discord-types";
@@ -51,6 +52,8 @@ const Patch: NavContextMenuPatchCallback = (
         <Menu.MenuItem
             id="vc-hide-server"
             label={isHidden ? "Unhide Server" : "Hide Server"}
+            icon={isHidden ? EyeIcon : EyeSlashIcon}
+            leadingAccessory={{ type: "icon", icon: isHidden ? EyeIcon : EyeSlashIcon }}
             action={() => {
                 if (isHidden) {
                     HiddenServersStore.removeHiddenGuild(guild.id);
@@ -95,6 +98,8 @@ export default definePlugin({
                     <Menu.MenuItem
                         id="vc-hide-folder"
                         label={isHidden ? "Unhide Folder" : "Hide Folder"}
+                        icon={isHidden ? EyeIcon : EyeSlashIcon}
+                        leadingAccessory={{ type: "icon", icon: isHidden ? EyeIcon : EyeSlashIcon }}
                         action={() => {
                             if (isHidden) {
                                 HiddenServersStore.removeHiddenFolder(folderId, guildIds);

@@ -90,6 +90,8 @@ const SoundButtonContext: NavContextMenuPatchCallback = (children, { sound }: { 
             <Menu.MenuItem
                 id="set-global-exit-sound"
                 label="Set as global exit sound"
+                icon={PlayIcon}
+                leadingAccessory={{ type: "icon", icon: PlayIcon }}
                 action={() => {
                     settings.store.soundGuildId = sound.guildId;
                     settings.store.soundId = sound.soundId;

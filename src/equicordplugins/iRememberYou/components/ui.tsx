@@ -6,6 +6,7 @@
 
 import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
+import { CopyIdIcon, UserIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings";
 import { Text } from "@components/Text";
@@ -56,6 +57,8 @@ function UsersCollectionRows({ usersCollection }: { usersCollection: Data["users
                                                         <Menu.MenuItem
                                                             id="copy-server-id"
                                                             label="Copy Server ID"
+                                                            icon={CopyIdIcon}
+                                                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                                                             action={() => copyWithToast(id, "Server ID copied to clipboard")}
                                                         />
                                                     </Menu.Menu>
@@ -111,11 +114,15 @@ function UserRow({ user, allowOwner = true }: { user: IStorageUser, allowOwner?:
                                         <Menu.MenuItem
                                             id="copy-user-id"
                                             label="Copy User ID"
+                                            icon={CopyIdIcon}
+                                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                                             action={() => copyWithToast(user.id, "User ID copied to clipboard")}
                                         />
                                         <Menu.MenuItem
                                             id="view-profile"
                                             label="View Profile"
+                                            icon={UserIcon}
+                                            leadingAccessory={{ type: "icon", icon: UserIcon }}
                                             action={() => openUserProfile(user.id)}
                                         />
                                     </Menu.Menu>

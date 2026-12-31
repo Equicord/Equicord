@@ -92,7 +92,7 @@ const settings = definePluginSettings({
     }
 });
 
-const makeContextMenuPatch: (shouldAddIcon: boolean) => NavContextMenuPatchCallback = (shouldAddIcon: boolean) => (children, props: { guild?: Guild; folderId?: number; onClose(): void; }) => {
+const contextMenuPatch: NavContextMenuPatchCallback = (children, props: { guild?: Guild; folderId?: number; onClose(): void; }) => {
     const { guild, folderId } = props;
 
     if (guild) {
@@ -103,8 +103,8 @@ const makeContextMenuPatch: (shouldAddIcon: boolean) => NavContextMenuPatchCallb
             <Menu.MenuItem
                 label="Apply NewGuildSettings"
                 id="vc-newguildsettings-apply"
-                icon={shouldAddIcon ? CogWheel : void 0}
-                leadingAccessory={shouldAddIcon ? { type: "icon", icon: CogWheel } : void 0}
+                icon={CogWheel}
+                leadingAccessory={{ type: "icon", icon: CogWheel }}
                 action={() => applyDefaultSettings(guild.id)}
             />
         );
@@ -117,8 +117,8 @@ const makeContextMenuPatch: (shouldAddIcon: boolean) => NavContextMenuPatchCallb
             <Menu.MenuItem
                 label="Apply NewGuildSettings to Folder"
                 id="vc-newguildsettings-apply-folder"
-                icon={shouldAddIcon ? CogWheel : void 0}
-                leadingAccessory={shouldAddIcon ? { type: "icon", icon: CogWheel } : void 0}
+                icon={CogWheel}
+                leadingAccessory={{ type: "icon", icon: CogWheel }}
                 action={async () => {
                     for (const guildId of folder.guildIds) {
                         applyDefaultSettings(guildId);
@@ -181,8 +181,8 @@ export default definePlugin({
     authors: [Devs.Glitch, Devs.Nuckyz, Devs.carince, Devs.Mopi, Devs.GabiRP],
     isModified: true,
     contextMenus: {
-        "guild-context": makeContextMenuPatch(false),
-        "guild-header-popout": makeContextMenuPatch(true)
+        "guild-context": contextMenuPatch,
+        "guild-header-popout": contextMenuPatch
     },
     patches: [
         {

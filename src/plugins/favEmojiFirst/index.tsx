@@ -877,6 +877,8 @@ function insertSetAliasMenuItem(children: Array<React.ReactElement<any> | null>,
         <Menu.MenuItem
             id="vc-emoji-alias-set"
             label="Add alias"
+            icon={PencilIcon}
+            leadingAccessory={{ type: "icon", icon: PencilIcon }}
             action={() => openSetAliasModal(emojiRef)}
         />
     );
@@ -1031,6 +1033,8 @@ const expressionPickerPatch: NavContextMenuPatchCallback = (children, { target }
         <Menu.MenuItem
             id="vc-emoji-alias-set"
             label="Add alias"
+            icon={PencilIcon}
+            leadingAccessory={{ type: "icon", icon: PencilIcon }}
             action={() => openSetAliasModal(emojiRef)}
         />
     );

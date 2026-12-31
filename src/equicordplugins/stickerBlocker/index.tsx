@@ -9,6 +9,7 @@ import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { StickerIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import { classes } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
@@ -104,6 +105,8 @@ function buildMenuItem(name) {
             id="add-sticker-block"
             key="add-sticker-block"
             label={(isStickerBlocked(name)) ? "Unblock Sticker" : "Block Sticker"}
+            icon={StickerIcon}
+            leadingAccessory={{ type: "icon", icon: StickerIcon }}
             action={() => toggleBlock(name)}
         />
     );

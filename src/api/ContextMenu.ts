@@ -18,7 +18,7 @@
 
 import { Logger } from "@utils/Logger";
 import { Menu, React } from "@webpack/common";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 /**
  * @param children The rendered context menu elements
@@ -143,6 +143,9 @@ export function _usePatchContextMenu(props: ContextMenuProps) {
 
     if (!Array.isArray(props.children)) props.children = [props.children];
 
+    const hasNativeIcons = getMenuItems(props.children).some(item => item.props.leadingAccessory);
+    const nativeItems = new Set(getMenuItems(props.children, true));
+
     if (contextMenuPatches) {
         for (const patch of contextMenuPatches) {
             try {
@@ -161,7 +164,26 @@ export function _usePatchContextMenu(props: ContextMenuProps) {
         }
     }
 
+    if (!hasNativeIcons) {
+        for (const item of getMenuItems(props.children, true)) {
+            if (nativeItems.has(item)) continue;
+
+            item.props.icon = item.props.iconLeft = undefined;
+            if (item.props.leadingAccessory?.type === "icon") item.props.leadingAccessory = undefined;
+        }
+    }
+
     return props;
+}
+
+function getMenuItems(node: ReactNode, includeSubmenus = false): Array<ReactElement<any>> {
+    if (Array.isArray(node)) return node.flatMap(child => getMenuItems(child, includeSubmenus));
+    if (!React.isValidElement(node)) return [];
+
+    const { type, props } = node as ReactElement<any>;
+    if (type !== Menu.MenuItem) return getMenuItems(props.children, includeSubmenus);
+
+    return includeSubmenus ? [node, ...getMenuItems(props.children, true)] : [node];
 }
 
 function cloneMenuChildren(obj: ReactElement<any> | Array<ReactElement<any> | null> | null) {

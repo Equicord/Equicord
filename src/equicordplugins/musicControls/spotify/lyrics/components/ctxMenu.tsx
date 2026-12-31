@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { NotesIcon } from "@components/Icons";
 import { providers } from "@equicordplugins/musicControls/spotify/lyrics/api";
 import { lyricsAlternative } from "@equicordplugins/musicControls/spotify/lyrics/providers/store";
 import { copyWithToast } from "@utils/discord";
@@ -41,6 +42,8 @@ export function LyricsContextMenu() {
                 navId="spotify-lyrics-provider"
                 id="spotify-lyrics-provider"
                 label="Lyrics Provider"
+                icon={NotesIcon}
+                leadingAccessory={{ type: "icon", icon: NotesIcon }}
             >
                 {[...providers, ...lyricsAlternative].map(provider =>
                     <Menu.MenuRadioItem

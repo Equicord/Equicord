@@ -5,6 +5,7 @@
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { ChevronSmallDownIcon, ChevronSmallUpIcon } from "@components/Icons";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Channel, Message, User } from "@vencord/discord-types";
@@ -64,11 +65,15 @@ const ChannelMenuPatch: NavContextMenuPatchCallback = (
         <Menu.MenuItem
             id="vc-jump-to-first"
             label="Jump To First Message"
+            icon={ChevronSmallUpIcon}
+            leadingAccessory={{ type: "icon", icon: ChevronSmallUpIcon }}
             action={() => jumpToFirstMessage(targetChannel.id, targetChannel.guild_id)}
         />,
         <Menu.MenuItem
             id="vc-jump-to-last"
             label="Jump To Last Message"
+            icon={ChevronSmallDownIcon}
+            leadingAccessory={{ type: "icon", icon: ChevronSmallDownIcon }}
             action={() => jumpToLastMessage(targetChannel.id, targetChannel.guild_id)}
         />
     );
@@ -81,11 +86,15 @@ const UserMenuPatch: NavContextMenuPatchCallback = (children, { user, channel }:
         <Menu.MenuItem
             id="vc-jump-to-first"
             label="Jump To First Message"
+            icon={ChevronSmallUpIcon}
+            leadingAccessory={{ type: "icon", icon: ChevronSmallUpIcon }}
             action={() => jumpToFirstMessage(channel.id, null)}
         />,
         <Menu.MenuItem
             id="vc-jump-to-last"
             label="Jump To Last Message"
+            icon={ChevronSmallDownIcon}
+            leadingAccessory={{ type: "icon", icon: ChevronSmallDownIcon }}
             action={() => jumpToLastMessage(channel.id, null)}
         />
     );
@@ -100,11 +109,15 @@ const MessageMenuPatch: NavContextMenuPatchCallback = (children, { message }: { 
         <Menu.MenuItem
             id="vc-jump-to-first-user"
             label="Jump To First Message"
+            icon={ChevronSmallUpIcon}
+            leadingAccessory={{ type: "icon", icon: ChevronSmallUpIcon }}
             action={() => jumpToUserMessage(channelId, guildId, message.author.id, true)}
         />,
         <Menu.MenuItem
             id="vc-jump-to-last-user"
             label="Jump To Last Message"
+            icon={ChevronSmallDownIcon}
+            leadingAccessory={{ type: "icon", icon: ChevronSmallDownIcon }}
             action={() => jumpToUserMessage(channelId, guildId, message.author.id, false)}
         />
     );

@@ -5,6 +5,7 @@
  */
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { CloudDownloadIcon } from "@components/Icons";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import type { Guild } from "@vencord/discord-types";
@@ -20,8 +21,20 @@ const Patch: NavContextMenuPatchCallback = (children, { guild }: { guild: Guild;
     if (group) {
         group.push(
             <>
-                <Menu.MenuItem id="emoji.download" label="Download Emojis" action={() => zipGuildAssets(guild, "emojis")}></Menu.MenuItem>
-                <Menu.MenuItem id="sticker.download" label="Download Stickers" action={() => zipGuildAssets(guild, "stickers")}></Menu.MenuItem>
+                <Menu.MenuItem
+                    id="emoji.download"
+                    label="Download Emojis"
+                    icon={CloudDownloadIcon}
+                    leadingAccessory={{ type: "icon", icon: CloudDownloadIcon }}
+                    action={() => zipGuildAssets(guild, "emojis")}
+                ></Menu.MenuItem>
+                <Menu.MenuItem
+                    id="sticker.download"
+                    label="Download Stickers"
+                    icon={CloudDownloadIcon}
+                    leadingAccessory={{ type: "icon", icon: CloudDownloadIcon }}
+                    action={() => zipGuildAssets(guild, "stickers")}
+                ></Menu.MenuItem>
             </>
         );
     }

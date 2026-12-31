@@ -5,6 +5,7 @@
  */
 
 import type { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { XSmallIcon } from "@components/Icons";
 import { EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { RelationshipType } from "@vencord/discord-types/enums";
@@ -29,6 +30,8 @@ const userContextPatch: NavContextMenuPatchCallback = (children, { user }) => {
         <Menu.MenuItem
             id="vc-cancel-outgoing-friend-request"
             label="Cancel Outgoing Friend Request"
+            icon={XSmallIcon}
+            leadingAccessory={{ type: "icon", icon: XSmallIcon }}
             action={() => cancelOutgoingFriendRequest(user.id)}
         />
     );

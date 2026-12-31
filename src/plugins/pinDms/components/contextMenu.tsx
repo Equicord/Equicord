@@ -5,6 +5,7 @@
  */
 
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { ChevronSmallDownIcon, ChevronSmallUpIcon, PinIcon, PlusIcon } from "@components/Icons";
 import { PinOrder, settings } from "@plugins/pinDms";
 import { addChannelToCategory, currentUserCategories, getChannelList, moveChannel, removeChannelFromCategory } from "@plugins/pinDms/data";
 import { ChannelStore, Menu, PrivateChannelSortStore } from "@webpack/common";
@@ -26,6 +27,8 @@ function createPinMenuItem(channelId: string) {
         <Menu.MenuItem
             id="vc-pin-dm"
             label="Pin DMs"
+            icon={PinIcon}
+            leadingAccessory={{ type: "icon", icon: PinIcon }}
         >
 
             {!category && (
@@ -33,6 +36,8 @@ function createPinMenuItem(channelId: string) {
                     <Menu.MenuItem
                         id="vc-add-category"
                         label="Add Category"
+                        icon={PlusIcon}
+                        leadingAccessory={{ type: "icon", icon: PlusIcon }}
                         color="brand"
                         action={() => openCategoryModal(null, channelId)}
                     />
@@ -56,6 +61,8 @@ function createPinMenuItem(channelId: string) {
                     <Menu.MenuItem
                         id="vc-unpin-dm"
                         label="Unpin DM"
+                        icon={PinIcon}
+                        leadingAccessory={{ type: "icon", icon: PinIcon }}
                         color="danger"
                         action={() => removeChannelFromCategory(channelId)}
                     />
@@ -65,6 +72,8 @@ function createPinMenuItem(channelId: string) {
                             <Menu.MenuItem
                                 id="move-up"
                                 label="Move Up"
+                                icon={ChevronSmallUpIcon}
+                                leadingAccessory={{ type: "icon", icon: ChevronSmallUpIcon }}
                                 action={() => moveChannel(category, channelId, previous)}
                             />
                         )
@@ -75,6 +84,8 @@ function createPinMenuItem(channelId: string) {
                             <Menu.MenuItem
                                 id="move-down"
                                 label="Move Down"
+                                icon={ChevronSmallDownIcon}
+                                leadingAccessory={{ type: "icon", icon: ChevronSmallDownIcon }}
                                 action={() => moveChannel(category, channelId, next)}
                             />
                         )

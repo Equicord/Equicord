@@ -6,6 +6,7 @@
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
+import { AtIcon, HeadphonesIcon, Microphone, RightArrow, XSmallIcon } from "@components/Icons";
 import { Devs, EquicordDevs } from "@utils/constants";
 import { insertTextIntoChatInputBox } from "@utils/discord";
 import definePlugin, { makeRange, OptionType } from "@utils/types";
@@ -78,6 +79,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
         0,
         <Menu.MenuItem
             label="Voice Tools"
+            icon={Microphone}
+            leadingAccessory={{ type: "icon", icon: Microphone }}
             key="voice-tools"
             id="voice-tools"
         >
@@ -85,6 +88,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
                 key="voice-tools-mention-all"
                 id="voice-tools-mention-all"
                 label="Mention all Users"
+                icon={AtIcon}
+                leadingAccessory={{ type: "icon", icon: AtIcon }}
                 action={() => mentionVoiceUsers(channel)}
             />
 
@@ -92,6 +97,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
                 key="voice-tools-disconnect-all"
                 id="voice-tools-disconnect-all"
                 label="Disconnect all"
+                icon={XSmallIcon}
+                leadingAccessory={{ type: "icon", icon: XSmallIcon }}
                 action={() => sendPatch(channel, {
                     channel_id: null,
                 })}
@@ -101,6 +108,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
                 key="voice-tools-mute-all"
                 id="voice-tools-mute-all"
                 label="Mute all"
+                icon={Microphone}
+                leadingAccessory={{ type: "icon", icon: Microphone }}
                 action={() => sendPatch(channel, {
                     mute: true,
                 })}
@@ -110,6 +119,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
                 key="voice-tools-unmute-all"
                 id="voice-tools-unmute-all"
                 label="Unmute all"
+                icon={Microphone}
+                leadingAccessory={{ type: "icon", icon: Microphone }}
                 action={() => sendPatch(channel, {
                     mute: false,
                 })}
@@ -119,6 +130,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
                 key="voice-tools-deafen-all"
                 id="voice-tools-deafen-all"
                 label="Deafen all"
+                icon={HeadphonesIcon}
+                leadingAccessory={{ type: "icon", icon: HeadphonesIcon }}
                 action={() => sendPatch(channel, {
                     deaf: true,
                 })}
@@ -128,6 +141,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
                 key="voice-tools-undeafen-all"
                 id="voice-tools-undeafen-all"
                 label="Undeafen all"
+                icon={HeadphonesIcon}
+                leadingAccessory={{ type: "icon", icon: HeadphonesIcon }}
                 action={() => sendPatch(channel, {
                     deaf: false,
                 })}
@@ -135,6 +150,8 @@ const VoiceChannelContext: NavContextMenuPatchCallback = (children, { channel }:
 
             <Menu.MenuItem
                 label="Move all"
+                icon={RightArrow}
+                leadingAccessory={{ type: "icon", icon: RightArrow }}
                 key="voice-tools-move-all"
                 id="voice-tools-move-all"
             >

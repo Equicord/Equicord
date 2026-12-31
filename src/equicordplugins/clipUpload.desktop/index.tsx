@@ -29,6 +29,7 @@ const ctxMenuPatch: NavContextMenuPatchCallback = (children, props) => {
         <Menu.MenuItem
             id="vc-upload-clip-file"
             iconLeft={CloudUploadIcon}
+            leadingAccessory={{ type: "icon", icon: CloudUploadIcon }}
             label="Upload Clip File"
             action={() => openUploadClipFileModal(props.channel.id)}
         />

@@ -7,6 +7,7 @@
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { UserIcon } from "@components/Icons";
 import alwaysExpandProfiles from "@equicordplugins/alwaysExpandProfiles";
 import { Devs } from "@utils/constants";
 import { fetchUserProfile, getCurrentChannel, openUserProfile } from "@utils/discord";
@@ -36,6 +37,8 @@ const AccountPanelContextMenu = ErrorBoundary.wrap(() => {
             <Menu.MenuItem
                 id="vc-ap-view-alternate-popout"
                 label={prioritizeServerProfile ? "View Account Profile" : "View Server Profile"}
+                icon={UserIcon}
+                leadingAccessory={{ type: "icon", icon: UserIcon }}
                 disabled={getCurrentChannel()?.getGuildId() == null}
                 action={async e => {
                     if (isPluginEnabled(alwaysExpandProfiles.name)) {
@@ -71,6 +74,7 @@ export default definePlugin({
     description: "Right click your account panel in the bottom left to view your profile in the current server",
     tags: ["Appearance", "Servers"],
     authors: [Devs.Nuckyz, Devs.relitrix],
+    isModified: true,
     settings,
 
     patches: [

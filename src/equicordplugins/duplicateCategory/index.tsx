@@ -140,6 +140,8 @@ const patchCategoryMenu: NavContextMenuPatchCallback = (children, { channel }: {
                 id="vc-duplicate-category"
                 key="vc-duplicate-category"
                 label="Duplicate Category"
+                icon={CopyIcon}
+                leadingAccessory={{ type: "icon", icon: CopyIcon }}
                 action={() => openModal(props => <DuplicateCategoryModal {...props} category={channel} />)}
             />
         );

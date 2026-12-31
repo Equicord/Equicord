@@ -26,12 +26,9 @@ function startRecording(children) {
     children.push(
         <Menu.MenuItem
             id="start-recording"
-            label={
-                <div>
-                    <ScreenshareIcon height={24} width={24} />
-                    <div>Start Recording</div>
-                </div>
-            }
+            label="Start Recording"
+            icon={ScreenshareIcon}
+            leadingAccessory={{ type: "icon", icon: ScreenshareIcon }}
             action={async () => {
                 const stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: { frameRate: { ideal: 60 } } });
                 recoder = new MediaRecorder(stream);
@@ -47,12 +44,9 @@ function stopRecording(children, props) {
     children.push(
         <Menu.MenuItem
             id="stop-recording"
-            label={
-                <div>
-                    <ScreenshareIcon height={24} width={24} />
-                    <div>Stop Recording</div>
-                </div>
-            }
+            label="Stop Recording"
+            icon={ScreenshareIcon}
+            leadingAccessory={{ type: "icon", icon: ScreenshareIcon }}
             action={() => {
                 recoder.addEventListener("dataavailable", e => {
                     const file = new File([e.data], "recording.webm", { type: "video/webm" });

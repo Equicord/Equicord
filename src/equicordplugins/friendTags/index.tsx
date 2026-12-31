@@ -11,6 +11,7 @@ import { DataStore } from "@api/index";
 import { definePluginSettings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
+import { BookmarkIcon } from "@components/Icons";
 import { Text } from "@components/Text";
 import { Devs } from "@utils/constants";
 import { useForceUpdater } from "@utils/react";
@@ -189,6 +190,8 @@ const userPatch: NavContextMenuPatchCallback = (children, { user }) => {
         <Menu.MenuItem
             id="vc-tag-group"
             label="Tag"
+            icon={BookmarkIcon}
+            leadingAccessory={{ type: "icon", icon: BookmarkIcon }}
         >
             {SavedData.map(tag => {
                 const isTagged = SavedData.filter(e => e.tagName === tag.tagName)[0].userIds.includes(user.id);

@@ -6,7 +6,7 @@
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { FolderIcon, PencilIcon, PlusIcon, TrashIcon } from "@components/Icons";
+import { FolderIcon, PencilIcon, PlusIcon, ResetIcon, TrashIcon } from "@components/Icons";
 import { settings } from "@equicordplugins/gifCollections/settings";
 import { createExpressionCollection, deleteExpressionCollection, EmojiPack, ExpressionType, getServerId, moveCollection, moveCollectionItem, moveFavoriteSticker, moveServer, PickerCategory, renameExpressionCollection, toggleCollectionItem, unpinServer, useExpressionLayout } from "@equicordplugins/gifCollections/utils/expressionCollections";
 import { cl } from "@equicordplugins/gifCollections/utils/misc";
@@ -113,6 +113,8 @@ function CategoryContextMenu({ type, id, name }: { type: ExpressionType; id: str
                     <Menu.MenuItem
                         id="reset-position"
                         label="Reset Position"
+                        icon={ResetIcon}
+                        leadingAccessory={{ type: "icon", icon: ResetIcon }}
                         disabled={!servers.includes(id)}
                         action={() => unpinServer(type, id)}
                     />

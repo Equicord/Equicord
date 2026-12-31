@@ -98,7 +98,12 @@ const HighestRoleIndicator = ErrorBoundary.wrap(({ user, channelId, isCompact }:
                         {makeToggleRoleItem(role.id)}
 
                         {hiddenRoles.length > 0 && (
-                            <Menu.MenuItem id="unhide-menu" label="Unhide Roles in Chat">
+                            <Menu.MenuItem
+                                id="unhide-menu"
+                                label="Unhide Roles in Chat"
+                                icon={EyeIcon}
+                                leadingAccessory={{ type: "icon", icon: EyeIcon }}
+                            >
                                 {hiddenRoles.map(r => (
                                     <Menu.MenuItem
                                         key={r.id}

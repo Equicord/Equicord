@@ -7,6 +7,7 @@
 import { CodeBlock } from "@components/CodeBlock";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
+import { CloudDownloadIcon } from "@components/Icons";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { Text } from "@components/Text";
@@ -167,7 +168,12 @@ function OtherContextMenu({ iconName, Icon, color }: { iconName: string; Icon: I
                 leadingAccessory={{ type: "icon", icon: BugIcon }}
                 action={() => logger.info(Icon)}
             />
-            <Menu.MenuItem id="save" label="Save As...">
+            <Menu.MenuItem
+                id="save"
+                label="Save As..."
+                icon={CloudDownloadIcon}
+                leadingAccessory={{ type: "icon", icon: CloudDownloadIcon }}
+            >
                 <Menu.MenuItem
                     id="save-png"
                     label="PNG"
