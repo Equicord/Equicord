@@ -1,0 +1,11 @@
+.vc-notice-dismisser-rules {
+    display: grid;
+    gap: 8px;
+}
+
+.vc-notice-dismisser-rule {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
