@@ -458,7 +458,7 @@ export default definePlugin({
                     replace: "$self.getMessageSound(arguments[0].message)"
                 },
                 {
-                    match: /(?<=sound:\i\?)\i(?=:void 0)/,
+                    match: /(?<=\i\?)\i(?=:void 0,volume:)/,
                     replace: "$self.getMessageSound(arguments[0].message)"
                 }
             ]
