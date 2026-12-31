@@ -99,6 +99,7 @@ export function Boo({ channel }: { channel: Channel; }) {
 
     const lastMessageTimestampMs = lastMessage ? new Date(lastMessage.timestamp).getTime() : 0;
     const isInactive = !!lastMessage && settings.store.maxInactiveTimeMs > 0 && Number.isFinite(lastMessageTimestampMs) && Date.now() - lastMessageTimestampMs > settings.store.maxInactiveTimeMs;
+    const isTooShort = lastMessage.content.length > 0 && lastMessage.attachments.length === 0 && lastMessage.content.length < settings.store.minMessageLength;
 
     useEffect(() => {
         if (!lastMessage || !currentUserId) return;
@@ -169,7 +170,7 @@ export function Boo({ channel }: { channel: Channel; }) {
         }
 
         // if exempted or bot (if setting enabled), remove from ghost tracking
-        if (isExempted || (settings.store.ignoreBots && lastMessage.author.bot) || isInactive) {
+        if (isExempted || (settings.store.ignoreBots && lastMessage.author.bot) || isInactive || isTooShort) {
             if (countedChannels.has(id)) {
                 countedChannels.delete(id);
                 setBooCount(getBooCount() - 1);
@@ -189,9 +190,9 @@ export function Boo({ channel }: { channel: Channel; }) {
                 setBooCount(getBooCount() + 1);
             }
         }
-    }, [state.isCurrentUser, state.isDataProcessed, id, lastMessage?.id, isInactive]);
+    }, [state.isCurrentUser, state.isDataProcessed, id, lastMessage?.id, isInactive, isTooShort]);
 
-    if (!state.isDataProcessed || !currentUserId || !lastMessage || state.isCurrentUser || isChannelExempted(channel) || isCleared || (settings.store.ignoreBots && lastMessage.author.bot) || isInactive)
+    if (!state.isDataProcessed || !currentUserId || !lastMessage || state.isCurrentUser || isChannelExempted(channel) || isCleared || (settings.store.ignoreBots && lastMessage.author.bot) || isInactive || isTooShort)
         return null;
 
     if (!settings.store.showDmIcons) return null;
