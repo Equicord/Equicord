@@ -19,7 +19,7 @@
 import { ConstEnumToRuntimeEnum } from "@utils/types";
 import * as t from "@vencord/discord-types";
 import * as enums from "@vencord/discord-types/enums";
-import { findByCodeLazy, findByPropsLazy } from "@webpack";
+import { findByCodeLazy, findByPropsLazy, findStoreLazy } from "@webpack";
 
 import { waitForStore } from "./internal";
 
@@ -124,7 +124,7 @@ export let FriendRequestsStore: t.FriendRequestsStore;
 export let FriendRowStore: t.FriendRowStore;
 export let GameStore: t.GameStore;
 export let IdleStore: t.IdleStore;
-export let IncomingCallStore: t.IncomingCallStore;
+export const IncomingCallStore: t.IncomingCallStore = findStoreLazy("IncomingCallStore");
 export let KeybindsStore: t.KeybindsStore;
 export let LayerStore: t.LayerStore;
 export let MessageReactionsStore: t.MessageReactionsStore;
@@ -237,7 +237,6 @@ waitForStore("FriendRequestsStore", m => FriendRequestsStore = m);
 waitForStore("FriendRowStore", m => FriendRowStore = m);
 waitForStore("GameStore", m => GameStore = m);
 waitForStore("IdleStore", m => IdleStore = m);
-waitForStore("IncomingCallStore", m => IncomingCallStore = m);
 waitForStore("KeybindsStore", m => KeybindsStore = m);
 waitForStore("LayerStore", m => LayerStore = m);
 waitForStore("MessageReactionsStore", m => MessageReactionsStore = m);
