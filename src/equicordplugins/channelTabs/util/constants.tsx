@@ -5,7 +5,8 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { SettingsGroup, StartupTabs } from "@equicordplugins/channelTabs/components/ChannelTabsContainer";
+import { BookmarkBarKeybind, SettingsGroup, StartupTabs } from "@equicordplugins/channelTabs/components/ChannelTabsContainer";
+import { IS_MAC } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { makeRange, OptionType } from "@utils/types";
@@ -65,6 +66,11 @@ export const settings = definePluginSettings({
         description: "Show a bookmark bar",
         type: OptionType.BOOLEAN,
         default: true
+    },
+    bookmarkBarKeybind: {
+        type: OptionType.COMPONENT,
+        component: BookmarkBarKeybind,
+        default: IS_MAC ? ["meta", "ctrl", "b"] : ["ctrl", "alt", "b"]
     },
     bookmarkBarPosition: {
         type: OptionType.SELECT,

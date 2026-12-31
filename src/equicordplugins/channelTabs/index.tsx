@@ -10,6 +10,7 @@ import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/Co
 import { DataStore } from "@api/index";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { LinkIcon } from "@components/Icons";
+import { comboEquals, comboFromEvent } from "@equicordplugins/commandPalette/ui/keyboard";
 import { Devs, EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Channel, Message, User } from "@vencord/discord-types";
@@ -39,6 +40,15 @@ const mentionContextMenuPatch: NavContextMenuPatchCallback = (children, { channe
     if (group) group.push(menuItem);
     else children.splice(-1, 0, <Menu.MenuGroup>{menuItem}</Menu.MenuGroup>);
 };
+
+function onKeyDown(e: KeyboardEvent) {
+    const combo = comboFromEvent(e);
+    if (e.repeat || !combo || !comboEquals(combo, settings.store.bookmarkBarKeybind)) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    settings.store.showBookmarkBar = !settings.store.showBookmarkBar;
+}
 
 export default definePlugin({
     name: "ChannelTabs",
@@ -207,10 +217,15 @@ export default definePlugin({
     },
 
     start() {
+        document.addEventListener("keydown", onKeyDown, true);
         DataStore.get("ChannelTabs_bookmarks").then(bookmarks => {
             if (bookmarks && !Object.keys(settings.store.bookmarks).length)
                 settings.store.bookmarks = bookmarks;
         });
+    },
+
+    stop() {
+        document.removeEventListener("keydown", onKeyDown, true);
     },
 
     renderBookmarkButton: () => <ErrorBoundary noop><BookmarkButton /></ErrorBoundary>,
