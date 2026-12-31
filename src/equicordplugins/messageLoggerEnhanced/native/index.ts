@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { DATA_DIR } from "@main/utils/constants";
@@ -15,7 +15,7 @@ export * from "./export";
 export * from "./import";
 
 import { blockedExts } from "@equicordplugins/messageLoggerEnhanced/list";
-import { LoggedAttachment } from "@equicordplugins/messageLoggerEnhanced/types";
+import { AttachmentSource, LoggedAttachment } from "@equicordplugins/messageLoggerEnhanced/types";
 import { DEFAULT_ATTACHMENT_FILE_EXTENSIONS } from "@equicordplugins/messageLoggerEnhanced/utils/constants";
 
 import { ensureDirectoryExists, getAttachmentIdFromFilename, sleep } from "./utils";
@@ -42,10 +42,15 @@ export async function init(_event: IpcMainInvokeEvent) {
     const imageDir = await getImageCacheDir();
 
     await ensureDirectoryExists(imageDir);
-    const files = await readdir(imageDir);
-    for (const filename of files) {
-        const attachmentId = getAttachmentIdFromFilename(filename);
-        nativeSavedImages.set(attachmentId, path.join(imageDir, filename));
+    const entries = await readdir(imageDir, { withFileTypes: true });
+    for (const entry of entries) {
+        const entryPath = path.join(imageDir, entry.name);
+        if (!entry.isDirectory()) {
+            nativeSavedImages.set(getAttachmentIdFromFilename(entry.name), entryPath);
+        } else if (/^\d+ \(/.test(entry.name)) {
+            for (const filename of await readdir(entryPath))
+                nativeSavedImages.set(getAttachmentIdFromFilename(filename), path.join(entryPath, filename));
+        }
     }
 }
 
@@ -114,13 +119,17 @@ export async function chooseFile(_event: IpcMainInvokeEvent, title: string, filt
     return await readFile(path, "utf-8");
 }
 
-export async function downloadAttachment(_event: IpcMainInvokeEvent, attachment: LoggedAttachment, attempts = 0, useOldUrl = false): Promise<{ error: string | null; path: string | null; }> {
+export async function downloadAttachment(_event: IpcMainInvokeEvent, attachment: LoggedAttachment, source: AttachmentSource, attempts = 0, useOldUrl = false): Promise<{ error: string | null; path: string | null; }> {
     try {
         if (!attachment?.url || !attachment.oldUrl || !attachment?.id)
             return { error: "Invalid Attachment", path: null };
 
         if (attachment.id.match(/[\\/.]/) || attachment.fileExtension?.match(/[\\/]/)) {
             return { error: "Invalid Attachment ID", path: null };
+        }
+
+        if (![source.folderId, source.channelId, source.authorId, source.messageId].every(id => /^\d+$/.test(id))) {
+            return { error: "Invalid Attachment Source", path: null };
         }
 
         if (![attachment.url, attachment.oldUrl].every(url => allowedHosts.has(new URL(url).hostname))) {
@@ -162,14 +171,15 @@ export async function downloadAttachment(_event: IpcMainInvokeEvent, attachment:
             }
 
             await sleep(1000);
-            return downloadAttachment(_event, attachment, attempts, useOldUrl);
+            return downloadAttachment(_event, attachment, source, attempts, useOldUrl);
         }
 
         const ab = await res.arrayBuffer();
-        const imageCacheDir = await getImageCacheDir();
-        await ensureDirectoryExists(imageCacheDir);
+        const folderName = source.folderName.replace(/[<>:"/\\|?*\p{Cc}]/gu, "").slice(0, 50);
+        const folder = path.join(await getImageCacheDir(), `${source.folderId} (${folderName})`);
+        await mkdir(folder, { recursive: true });
 
-        const finalPath = path.join(imageCacheDir, `${attachment.id}${attachment.fileExtension}`);
+        const finalPath = path.join(folder, `${source.channelId}-${source.authorId}-${source.messageId}-${attachment.id}${attachment.fileExtension}`);
         await writeFile(finalPath, Buffer.from(ab));
 
         nativeSavedImages.set(attachment.id, finalPath);

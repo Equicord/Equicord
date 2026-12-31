@@ -78,7 +78,7 @@ export async function cacheMessageImages(message: LoggedMessage | LoggedMessageJ
 
             attachment.fileExtension = fileExtension;
 
-            const path = await downloadAttachment(attachment);
+            const path = await downloadAttachment(attachment, message);
 
             if (!path) {
                 Flogger.error("Failed to cache attachment", attachment);

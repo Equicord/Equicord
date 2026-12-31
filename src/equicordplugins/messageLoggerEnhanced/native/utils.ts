@@ -22,7 +22,7 @@ export async function ensureDirectoryExists(cacheDir: string) {
 }
 
 export function getAttachmentIdFromFilename(filename: string) {
-    return path.parse(filename).name;
+    return path.parse(filename).name.split("-").pop()!;
 }
 
 export const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));

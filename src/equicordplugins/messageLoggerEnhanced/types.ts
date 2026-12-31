@@ -27,6 +27,14 @@ export interface LoggedAttachment extends MessageAttachment {
     oldProxyUrl?: string;
 }
 
+export interface AttachmentSource {
+    folderId: string;
+    folderName: string;
+    channelId: string;
+    authorId: string;
+    messageId: string;
+}
+
 export type RefrencedMessage = LoggedMessageJSON & { message_id: string; };
 export interface LoggedMessageJSON extends Omit<LoggedMessage, "timestamp"> {
     mention_everyone?: string;

@@ -24,9 +24,10 @@ import {
     set,
 } from "@api/DataStore";
 import { Flogger, Native } from "@equicordplugins/messageLoggerEnhanced";
-import { LoggedAttachment } from "@equicordplugins/messageLoggerEnhanced/types";
+import { LoggedAttachment, LoggedMessage, LoggedMessageJSON } from "@equicordplugins/messageLoggerEnhanced/types";
 import { DEFAULT_IMAGE_CACHE_DIR } from "@equicordplugins/messageLoggerEnhanced/utils/constants";
 import { sleep } from "@utils/misc";
+import { ChannelStore, GuildStore } from "@webpack/common";
 
 const ImageStore = createStore("MessageLoggerImageData", "MessageLoggerImageStore");
 
@@ -59,12 +60,21 @@ export async function getImage(attachmentId: string, fileExt?: string | null): P
     return await Native.getImageNative(attachmentId);
 }
 
-export async function downloadAttachment(attachemnt: LoggedAttachment): Promise<string | undefined> {
+export async function downloadAttachment(attachemnt: LoggedAttachment, message: LoggedMessage | LoggedMessageJSON): Promise<string | undefined> {
     if (IS_WEB) {
         return await downloadAttachmentWeb(attachemnt);
     }
 
-    const { path, error } = await Native.downloadAttachment(attachemnt);
+    const channel = ChannelStore.getChannel(message.channel_id);
+    const guild = GuildStore.getGuild(channel?.guild_id);
+
+    const { path, error } = await Native.downloadAttachment(attachemnt, {
+        folderId: guild?.id ?? message.channel_id,
+        folderName: guild?.name ?? (channel?.name || channel?.rawRecipients?.[0]?.username || "Unknown"),
+        channelId: message.channel_id,
+        authorId: message.author.id,
+        messageId: message.id
+    });
 
     if (error || !path) {
         Flogger.error("Failed to download attachment", error, path);
