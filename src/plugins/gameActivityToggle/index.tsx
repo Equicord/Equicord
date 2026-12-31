@@ -24,12 +24,23 @@ import equicordToolbox from "@equicordplugins/equicordToolbox";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { findByPropsLazy, findComponentByCodeLazy } from "@webpack";
-import { ConnectedAccountsStore, Menu, Popout, useRef, useState, useStateFromStores } from "@webpack/common";
+import { AuthenticationStore, ConnectedAccountsStore, Menu, Popout, useRef, useState, useStateFromStores } from "@webpack/common";
 
 const Button = findComponentByCodeLazy(".GREEN,positionKeyStemOverride:");
 const ConnectedAccountActions = findByPropsLazy("setShowActivity");
 
 const ShowCurrentGame = getUserSettingLazy<boolean>("status", "showCurrentGame")!;
+
+const DURATIONS = [
+    { label: "For 15 Minutes", duration: 15 * 60 * 1000 },
+    { label: "For 1 Hour", duration: 60 * 60 * 1000 },
+    { label: "For 8 Hours", duration: 8 * 60 * 60 * 1000 },
+    { label: "For 24 Hours", duration: 24 * 60 * 60 * 1000 },
+    { label: "For 3 Days", duration: 3 * 24 * 60 * 60 * 1000 },
+    { label: "Forever", duration: undefined }
+];
+
+let resumeInterval: number | undefined;
 
 const settings = definePluginSettings({
     oldIcon: {
@@ -47,8 +58,63 @@ const settings = definePluginSettings({
         get hidden() {
             return !isPluginEnabled(equicordToolbox.name);
         }
+    },
+    resumeTimes: {
+        type: OptionType.CUSTOM,
+        description: "",
+        default: {} as Record<string, number>
     }
 });
+
+async function updateActivity(accountId: string, update: Promise<unknown>, duration?: number) {
+    delete settings.store.resumeTimes[accountId];
+    await update;
+    if (duration) settings.store.resumeTimes[accountId] = Date.now() + duration;
+}
+
+function toggleGameActivity(duration?: number) {
+    return updateActivity(AuthenticationStore.getId(), ShowCurrentGame.updateSetting(old => !old), duration);
+}
+
+function resumeActivities() {
+    if (ConnectedAccountsStore.isFetching()) return;
+
+    const { resumeTimes } = settings.store;
+    const now = Date.now();
+
+    const userId = AuthenticationStore.getId();
+    if (userId in resumeTimes) {
+        if (ShowCurrentGame.getSetting()) delete resumeTimes[userId];
+        else if (resumeTimes[userId] <= now) ShowCurrentGame.updateSetting(true);
+    }
+
+    for (const { id, type, revoked, showActivity } of ConnectedAccountsStore.getAccounts()) {
+        if (type !== "spotify" || revoked || !(id in resumeTimes)) continue;
+
+        if (showActivity) delete resumeTimes[id];
+        else if (resumeTimes[id] <= now) ConnectedAccountActions.setShowActivity(type, id, true);
+    }
+}
+
+function renderToggleItem(id: string, name: string, enabled: boolean, toggle: (duration?: number) => void) {
+    return (
+        <Menu.MenuItem
+            key={id}
+            id={id}
+            label={`${enabled ? "Disable" : "Enable"} ${name}`}
+            action={() => toggle()}
+        >
+            {enabled && DURATIONS.map(({ label, duration }) => (
+                <Menu.MenuItem
+                    key={label}
+                    id={`${id}-${label}`}
+                    label={label}
+                    action={() => toggle(duration)}
+                />
+            ))}
+        </Menu.MenuItem>
+    );
+}
 
 function Icon({ className }: { className?: string; }) {
     const { oldIcon } = settings.use(["oldIcon"]);
@@ -87,7 +153,7 @@ function GameActivityToggleButton(props: UserAreaRenderProps) {
     const connectedAccounts = useStateFromStores([ConnectedAccountsStore], () => ConnectedAccountsStore.getAccounts());
     const spotifyAccounts = connectedAccounts.filter(account => account.type === "spotify" && !account.revoked);
     // The update is an API request which takes a bit to update the store, so keep local overrides to reflect changes immediately
-    const [spotifyActivityOverrides, setSpotifyActivityOverrides] = useState<Record<string, boolean>>({});
+    const [spotifyActivityOverrides, setSpotifyActivityOverrides] = useState<Record<string, boolean | undefined>>({});
 
     const buttonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -100,11 +166,8 @@ function GameActivityToggleButton(props: UserAreaRenderProps) {
         ariaChecked: !showCurrentGame,
         redGlow: !showCurrentGame,
         plated: props?.nameplate != null,
-        onClick: () => ShowCurrentGame.updateSetting(old => !old)
+        onClick: () => toggleGameActivity()
     };
-
-    if (spotifyAccounts.length === 0)
-        return <Button {...buttonProps} />;
 
     return (
         <Popout
@@ -113,20 +176,23 @@ function GameActivityToggleButton(props: UserAreaRenderProps) {
             targetElementRef={buttonRef}
             renderPopout={({ closePopout }) => (
                 <Menu.Menu navId="vc-gameActivityToggle-menu" onClose={closePopout}>
+                    {renderToggleItem("vc-toggle-game-activity", "Game Activity", showCurrentGame, toggleGameActivity)}
                     {spotifyAccounts.map(account => {
-                        const checked = spotifyActivityOverrides[account.id] ?? account.showActivity;
+                        const enabled = spotifyActivityOverrides[account.id] ?? account.showActivity;
 
-                        return (
-                            <Menu.MenuCheckboxItem
-                                key={account.id}
-                                id={`vc-toggle-spotify-${account.id}`}
-                                label={spotifyAccounts.length === 1 ? "Share Spotify Activity" : `Share Spotify Activity (${account.name})`}
-                                checked={checked}
-                                action={() => {
-                                    ConnectedAccountActions.setShowActivity(account.type, account.id, !checked);
-                                    setSpotifyActivityOverrides(current => ({ ...current, [account.id]: !checked }));
-                                }}
-                            />
+                        return renderToggleItem(
+                            `vc-toggle-spotify-${account.id}`,
+                            spotifyAccounts.length === 1 ? "Spotify Activity" : `Spotify Activity (${account.name})`,
+                            enabled,
+                            duration => {
+                                setSpotifyActivityOverrides(current => ({ ...current, [account.id]: !enabled }));
+                                updateActivity(
+                                    account.id,
+                                    ConnectedAccountActions.setShowActivity(account.type, account.id, !enabled)
+                                        .finally(() => setSpotifyActivityOverrides(current => ({ ...current, [account.id]: undefined }))),
+                                    duration
+                                );
+                            }
                         );
                     })}
                 </Menu.Menu>
@@ -145,11 +211,21 @@ function GameActivityToggleButton(props: UserAreaRenderProps) {
 
 export default definePlugin({
     name: "GameActivityToggle",
-    description: "Adds a button next to the mic and deafen button to toggle game activity. Right click it to toggle Spotify activity.",
+    description: "Adds a button next to the mic and deafen button to toggle game activity. Right click it to toggle Spotify activity or disable either for a set time.",
     tags: ["Activity", "Shortcuts"],
     authors: [Devs.Nuckyz, Devs.RuukuLada],
     dependencies: ["UserSettingsAPI", "UserAreaAPI"],
+    isModified: true,
     settings,
+
+    start() {
+        resumeActivities();
+        resumeInterval = window.setInterval(resumeActivities, 30_000);
+    },
+
+    stop() {
+        clearInterval(resumeInterval);
+    },
 
     userAreaButton: {
         icon: Icon,
@@ -162,13 +238,6 @@ export default definePlugin({
 
         if (location !== "TOOLBOX") return null;
 
-        return (
-            <Menu.MenuCheckboxItem
-                id="game-activity-toggle-toolbox"
-                label="Enable Game Activity"
-                checked={showCurrentGame}
-                action={() => ShowCurrentGame.updateSetting(old => !old)}
-            />
-        );
+        return renderToggleItem("game-activity-toggle-toolbox", "Game Activity", showCurrentGame, toggleGameActivity);
     },
 });
