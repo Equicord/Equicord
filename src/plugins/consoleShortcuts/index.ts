@@ -56,6 +56,8 @@ const define: typeof Object.defineProperty =
         });
     };
 
+const notLoadedOnStartup = ["Checkbox", "PinActions", "SearchableSelect", "Timestamp"];
+
 function makeShortcuts() {
     function newFindWrapper(filterFactory: (...props: any[]) => Webpack.FilterFn, topLevelOnly = false) {
         const cache = new Map<string, unknown>();
@@ -104,7 +106,7 @@ function makeShortcuts() {
     const findByProps = newFindWrapper(filters.byProps);
 
     return {
-        ...Object.fromEntries(Object.keys(Common).map(key => [key, { getter: () => Common[key] }])),
+        ...Object.fromEntries(Object.keys(Common).map(key => [key, { getter: () => Common[key], preload: !notLoadedOnStartup.includes(key) }])),
         wp: Webpack,
         wpc: { getter: () => Webpack.cache },
         wreq: { getter: () => Webpack.wreq },
@@ -247,6 +249,7 @@ export default definePlugin({
     description: "Adds shorter Aliases for many things on the window. Run `shortcutList` for a list.",
     authors: [Devs.Ven],
     tags: ["Developers", "Console", "Shortcuts", "Utility"],
+    isModified: true,
     startAt: StartAt.Init,
 
     patches: [
