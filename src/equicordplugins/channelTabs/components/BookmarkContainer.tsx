@@ -7,7 +7,7 @@
 import { HeaderBarButton } from "@api/HeaderBar";
 import { ChevronSmallDownIcon, ChevronSmallLeftIcon, ChevronSmallRightIcon, ChevronSmallUpIcon, OpenExternalIcon, StarFilled, StarOutlined } from "@components/Icons";
 import { Text } from "@components/Text";
-import { Bookmark, BookmarkFolder, BookmarkPosition, BookmarkProps, Bookmarks, ChannelTabsStore, cl, findBookmark, getDiscordFolderIcon, getSavedPath, getTabPath, getViewedBookmark, isBookmarkFolder, openInTab, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
+import { Bookmark, BookmarkFolder, BookmarkPosition, BookmarkProps, Bookmarks, ChannelTabsStore, cl, findBookmark, getDiscordFolderIcon, getSavedLocation, getSavedPath, getTabPath, getViewedBookmark, isBookmarkFolder, openInTab, openSaved, settings, toSavedTab, UseBookmarkMethods, useBookmarks } from "@equicordplugins/channelTabs/util";
 import { CircleQuestionIcon, DiscoveryIcon, EnvelopeIcon, FriendsIcon, NitroIcon, QuestIcon, ShopIcon } from "@equicordplugins/channelTabs/util/icons";
 import { getGuildAcronym } from "@utils/discord";
 import { classes } from "@utils/misc";
@@ -387,7 +387,23 @@ export default function BookmarkButton() {
         return !!activeTab && !!findBookmark(bookmarks, getViewedBookmark() ?? getTabPath(activeTab));
     });
 
-    if (!showBookmarks || showBookmarkBar && bookmarks.length) return null;
+    if (!showBookmarks) return null;
+
+    if (showBookmarkBar) return (
+        <HeaderBarButton
+            icon={isSaved ? StarFilled : StarOutlined}
+            tooltip={isSaved ? "Remove from Bookmarks" : "Add to Bookmarks"}
+            onClick={() => {
+                const viewed = getViewedBookmark();
+                const location = viewed ? getSavedLocation({ guildId: "@me", channelId: viewed }) : ChannelTabsStore.getActiveTab();
+                if (!location) return;
+
+                const saved = findBookmark(bookmarks, viewed ?? getTabPath(location));
+                if (saved) methods.deleteBookmark(saved.index, saved.folderIndex);
+                else methods.addBookmark(toSavedTab(location));
+            }}
+        />
+    );
 
     return (
         <div className={cl("bookmark-button")}>

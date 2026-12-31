@@ -72,7 +72,7 @@ export const settings = definePluginSettings({
         default: false
     },
     showBookmarks: {
-        description: "Show the bookmarks button in the header bar when the bookmark bar is hidden",
+        description: "Show the bookmarks button in the header bar. It bookmarks the current page when the bookmark bar is on and opens your bookmarks when it is off",
         type: OptionType.BOOLEAN,
         default: true
     },
