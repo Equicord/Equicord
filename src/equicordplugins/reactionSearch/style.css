@@ -1,0 +1,14 @@
+.vc-reaction-search-container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 1px;
+}
+
+.vc-reaction-search-container > :last-child {
+    min-height: 0;
+}
+
+.vc-reaction-search-bar {
+    margin: var(--custom-modal-padding-md) var(--space-24) 0 var(--space-16);
+}
