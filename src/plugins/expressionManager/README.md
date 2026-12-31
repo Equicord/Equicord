@@ -4,6 +4,7 @@ Adds many management options for expressions (emojis and stickers)
 
 - **Cloning:** Copy expressions to your own Server
 - **Quick Management:** Quickly edit or delete expressions via the expression picker context menu
+- **Sticker Links:** Copy or open the link of a sticker
 - **Remove from Frequently used:** Reaction bombed a message and now your frequently used list is cluttered? Just remove undesired entries
 
 ![](https://github.com/user-attachments/assets/5e2dd7a2-ec2c-46c5-8de0-919595bf32fa)
