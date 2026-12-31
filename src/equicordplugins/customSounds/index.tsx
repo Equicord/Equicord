@@ -454,11 +454,11 @@ export default definePlugin({
             find: 'notif_type:"MESSAGE_CREATE"',
             replacement: [
                 {
-                    match: /(?<=playNotificationSound\()\i(?=,)/,
+                    match: /(?<=playNotificationSound\()\i(?=,)/g,
                     replace: "$self.getMessageSound(arguments[0].message)"
                 },
                 {
-                    match: /(?<=\i\?)\i(?=:void 0,volume:)/,
+                    match: /(?<=\?)\i(?=(?::\i\?\i)?:void 0,volume:)/g,
                     replace: "$self.getMessageSound(arguments[0].message)"
                 }
             ]
