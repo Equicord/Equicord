@@ -23,10 +23,11 @@ import { getIntlMessage, insertTextIntoChatInputBox } from "@utils/discord";
 import { NoopComponent } from "@utils/react";
 import definePlugin from "@utils/types";
 import { Message, User } from "@vencord/discord-types";
-import { filters, findByCodeLazy, waitFor } from "@webpack";
+import { extractAndLoadChunksLazy, filters, findByCodeLazy, waitFor } from "@webpack";
 import { ChannelStore, ComponentDispatch, ContextMenuApi, Menu, UserStore } from "@webpack/common";
 
 const useMessageMenu = findByCodeLazy(".MESSAGE,commandTargetId:");
+const requireMessageMenu = extractAndLoadChunksLazy(['location:"right_click"', "shouldHideMediaOptions:"]);
 
 interface CopyIdMenuItemProps {
     id: string;
@@ -98,18 +99,34 @@ const userContextMenuPatch: NavContextMenuPatchCallback = (children, { user, sho
 migratePluginSettings("FullSearchContext", "SearchReply");
 export default definePlugin({
     name: "FullSearchContext",
-    description: "Makes the message context menu in message search results have all options you'd expect and adds a mention option for users in voice channels.",
+    description: "Makes the message context menu in message search results, pins and the inbox have all options you'd expect and adds a mention option for users in voice channels.",
     tags: ["Utility"],
     authors: [Devs.Ven, Devs.Aria],
     isModified: true,
 
-    patches: [{
-        find: "search-result-${",
-        replacement: {
-            match: /this(?=\.handleContextMenu\(\i,\i\))/,
-            replace: "$self"
+    patches: [
+        {
+            find: "search-result-${",
+            replacement: {
+                match: /this(?=\.handleContextMenu\(\i,\i\))/,
+                replace: "$self"
+            }
+        },
+        {
+            find: '"Channel Pins"',
+            replacement: {
+                match: /(?<=className:\i\.\i,)message:(\i),channel:\i,(?=onKeyDown:)/,
+                replace: "$&onContextMenu:vcEvent=>$self.handleContextMenu(vcEvent,$1),"
+            }
+        },
+        {
+            find: ".deleteRecentMention(",
+            replacement: {
+                match: /message:(\i(?:\.message)?),channel:\i,(?=className:\i\.\i,)/g,
+                replace: "$&onContextMenu:vcEvent=>$self.handleContextMenu(vcEvent,$1),"
+            }
         }
-    }],
+    ],
 
     handleContextMenu(event: React.MouseEvent, message: Message) {
         const channel = ChannelStore.getChannel(message.channel_id);
@@ -117,13 +134,16 @@ export default definePlugin({
 
         event.stopPropagation();
 
-        ContextMenuApi.openContextMenu(event, contextMenuProps =>
-            <MessageMenu
-                message={message}
-                channel={channel}
-                onHeightUpdate={contextMenuProps.onHeightUpdate}
-            />
-        );
+        ContextMenuApi.openContextMenuLazy(event, async () => {
+            await requireMessageMenu();
+
+            return contextMenuProps =>
+                <MessageMenu
+                    message={message}
+                    channel={channel}
+                    onHeightUpdate={contextMenuProps.onHeightUpdate}
+                />;
+        });
     },
 
     contextMenus: {
