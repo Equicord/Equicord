@@ -1,0 +1,18 @@
+.vc-role-color-palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px 16px;
+    margin-bottom: 12px;
+}
+
+.vc-role-color-palette-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.vc-role-color-palette-swatch [role="button"] {
+    width: 32px;
+    height: 32px;
+}
