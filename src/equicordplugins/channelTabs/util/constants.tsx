@@ -62,9 +62,17 @@ export const settings = definePluginSettings({
         hidden: true
     },
     showBookmarkBar: {
-        description: "Show a bookmark bar below your tabs",
+        description: "Show a bookmark bar",
         type: OptionType.BOOLEAN,
         default: true
+    },
+    bookmarkBarPosition: {
+        type: OptionType.SELECT,
+        description: "Where to show the bookmark bar",
+        options: [
+            { label: "Top", value: "top", default: true },
+            { label: "Bottom", value: "bottom" }
+        ]
     },
     bookmarkFolderDropdown: {
         description: "Open folders on the bookmark bar as a dropdown that closes once you pick a bookmark",

@@ -88,22 +88,30 @@
     top: -4px;
 }
 
-[data-fullscreen]:has(> .vc-channeltabs-bar) {
+[data-fullscreen]:has(> .vc-channeltabs-bar-top) {
     grid-template-rows: [top] min-content [titleBarEnd] min-content [noticeEnd] 1fr [end];
 }
 
-[data-window-chrome]:has(+ .vc-channeltabs-bar) {
+[data-window-chrome]:has(+ .vc-channeltabs-bar-top) {
     align-self: start;
 }
 
 .vc-channeltabs-bar {
     display: flex;
     gap: var(--space-4);
-    grid-area: titleBar;
-    margin-top: var(--custom-app-top-bar-height);
     overflow-x: auto;
     padding: var(--space-4) var(--space-8);
     scrollbar-width: none;
+}
+
+.vc-channeltabs-bar-top {
+    grid-area: titleBar;
+    margin-top: var(--custom-app-top-bar-height);
+}
+
+.vc-channeltabs-bar-bottom {
+    grid-column: start / end;
+    grid-row: 4;
 }
 
 .vc-channeltabs-bar-item {

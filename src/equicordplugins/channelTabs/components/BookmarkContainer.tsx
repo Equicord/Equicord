@@ -286,7 +286,7 @@ function BookmarkBarItem({ isExpanded, onToggle, ...props }: BookmarkProps & {
     onToggle: (folder: BookmarkFolder) => void;
 }) {
     const { bookmark, index } = props;
-    const { bookmarkFolderDropdown } = settings.use(["bookmarkFolderDropdown"]);
+    const { bookmarkFolderDropdown, bookmarkBarPosition } = settings.use(["bookmarkFolderDropdown", "bookmarkBarPosition"]);
     const [isOpen, setIsOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     const showInline = isExpanded && !bookmarkFolderDropdown;
@@ -310,7 +310,7 @@ function BookmarkBarItem({ isExpanded, onToggle, ...props }: BookmarkProps & {
 
     return (
         <Popout
-            position="bottom"
+            position={bookmarkBarPosition === "bottom" ? "top" : "bottom"}
             align="left"
             animation={Popout.Animation.NONE}
             shouldShow={isOpen}
@@ -343,7 +343,7 @@ function BookmarkBarItem({ isExpanded, onToggle, ...props }: BookmarkProps & {
 }
 
 export function BookmarkBar() {
-    const { showBookmarkBar } = settings.use(["showBookmarkBar"]);
+    const { showBookmarkBar, bookmarkBarPosition } = settings.use(["showBookmarkBar", "bookmarkBarPosition"]);
     const userId = useStateFromStores([UserStore], () => UserStore.getCurrentUser()?.id);
     const [bookmarks = [], methods] = useBookmarks(userId);
     const [expandedFolders, setExpandedFolders] = useState<BookmarkFolder[]>([]);
@@ -352,7 +352,7 @@ export function BookmarkBar() {
 
     return (
         <div
-            className={cl("bar")}
+            className={cl("bar", `bar-${bookmarkBarPosition}`)}
             onWheel={e => { e.currentTarget.scrollLeft += e.deltaY; }}
             onMouseDown={e => e.button === 1 && e.preventDefault()}
         >
