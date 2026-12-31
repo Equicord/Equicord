@@ -227,6 +227,12 @@ const settings = definePluginSettings({
         restartNeeded: true,
         default: false,
     },
+    maxChannelTabs: {
+        type: OptionType.NUMBER,
+        description: "Maximum number of Discord channel tabs you can have open",
+        default: 9,
+        min: 1,
+    },
     noMirroredCamera: {
         type: OptionType.BOOLEAN,
         description: "Prevents the camera from being mirrored on your screen",
@@ -464,6 +470,14 @@ export default definePlugin({
                 replace: "return 1;"
             },
             predicate: () => settings.store.removeChannelTabs && !isPluginEnabled(channelTabs.name)
+        },
+        {
+            find: 'displayName="ChannelTabsStore"',
+            replacement: {
+                match: /(?<=\.isStaff\(\)===!0\?25:)9/,
+                replace: "$self.settings.store.maxChannelTabs"
+            },
+            predicate: () => !isPluginEnabled(channelTabs.name)
         },
         {
             find: '"middle_click":0===',
