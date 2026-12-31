@@ -115,13 +115,13 @@ export default definePlugin({
         );
     },
     stickerButton: ErrorBoundary.wrap(({
-        innerClassName,
+        className,
         isActive,
         onClick
     }) => {
         return (
             <button
-                className={innerClassName}
+                className={className}
                 onClick={onClick}
                 style={{ backgroundColor: "transparent" }}
             >

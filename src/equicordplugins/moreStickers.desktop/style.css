@@ -1,6 +1,7 @@
 .vc-more-stickers-icon {
     fill: var(--interactive-icon-default);
-    margin-top: 20%;
+    display: block;
+    margin: auto;
 }
 
 .vc-more-stickers-icon:hover,
