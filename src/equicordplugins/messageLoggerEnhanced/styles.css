@@ -49,16 +49,16 @@
 }
 
 .vc-msg-logger-enhanced-modal-from {
-    font-size: 14px;
-    margin-left: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin: 16px 0 0 72px;
+    font-size: 12px;
+    color: var(--text-muted);
 }
 
-.msg-logger-modal-from-deleted {
-    color: var(--status-danger);
-}
-
-.vc-msg-logger-enhanced-modal-from-edited {
-    color: var(--white-600);
+.vc-msg-logger-enhanced-modal-msg-preview .messagelogger-deleted-attachment {
+    filter: none !important;
 }
 
 .vc-msg-logger-enhanced-toolbox-btn svg {
@@ -105,5 +105,21 @@
 }
 
 .vc-msg-logger-enhanced-modal-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 106%;
+}
+
+.vc-msg-logger-enhanced-modal-filter > :first-child {
+    flex: 1;
+}
+
+.vc-msg-logger-enhanced-modal-filter-icon {
+    display: flex;
+    color: var(--interactive-icon-default);
+}
+
+.vc-msg-logger-enhanced-modal-filter-help {
+    max-width: none;
 }

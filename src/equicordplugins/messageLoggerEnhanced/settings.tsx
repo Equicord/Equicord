@@ -159,12 +159,20 @@ export const settings = definePluginSettings({
     ShowLogsButton: {
         default: true,
         type: OptionType.BOOLEAN,
-        description: "Toggle to whenever show the toolbox or not",
-        restartNeeded: true,
+        description: "Show a button that opens the logs.",
+    },
+
+    logsButtonLocation: {
+        type: OptionType.SELECT,
+        description: "Where to show the logs button.",
+        options: [
+            { label: "Title bar", value: "titlebar", default: true },
+            { label: "Next to the search bar", value: "toolbar" },
+        ],
     },
 
     ShowWhereMessageIsFrom: {
-        default: false,
+        default: true,
         type: OptionType.BOOLEAN,
         description: "Show message channel/author name and server name",
     },

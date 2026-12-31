@@ -17,7 +17,7 @@ import { copyWithToast, openUserProfile } from "@utils/discord";
 import { LazyComponent } from "@utils/react";
 import { Channel, RenderModalProps, type User } from "@vencord/discord-types";
 import { find, findByCodeLazy } from "@webpack";
-import { Alerts, ChannelStore, closeAllModals, ContextMenuApi, FluxDispatcher, GuildStore, Menu, Modal, NavigationRouter, openModal, React, TabBar, TextInput, Tooltip, useMemo, useRef, useState } from "@webpack/common";
+import { Alerts, ChannelStore, closeAllModals, ContextMenuApi, FluxDispatcher, GuildStore, Menu, Modal, moment, NavigationRouter, openModal, React, TabBar, TextInput, Tooltip, useMemo, useRef, useState } from "@webpack/common";
 
 import { useMessages } from "./hooks";
 
@@ -92,6 +92,22 @@ export function LogsModal({ modalProps, initalQuery }: Props) {
                     </TabBar>
                     <div className={cl("modal-filter")}>
                         <TextInput value={queryEh} onChange={e => setQuery(e)} placeholder="Filter Messages" />
+                        <Tooltip
+                            tooltipClassName={cl("modal-filter-help")}
+                            text={
+                                <>
+                                    <div>server:name or ID</div>
+                                    <div>channel:name or ID</div>
+                                    <div>user:name or ID</div>
+                                    <div>message:ID</div>
+                                    <div>has:attachment, image, video, embed or link</div>
+                                    <div>before:, after: or around:2026-01-31</div>
+                                    <div>Start a filter with ! to exclude matches</div>
+                                </>
+                            }
+                        >
+                            {props => <div {...props} className={cl("modal-filter-icon")}><InfoIcon /></div>}
+                        </Tooltip>
                     </div>
                 </div>
             }
@@ -298,6 +314,7 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
     const channel = ChannelStore.getChannel(message?.channel_id);
     const guild = GuildStore.getGuild(channel?.guild_id);
+    const { deletedTimestamp } = log.message;
 
     return (
         <div
@@ -313,6 +330,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             key="jump-to-message"
                             id="jump-to-message"
                             label="Jump To Message"
+                            icon={OpenExternalIcon}
+                            leadingAccessory={{ type: "icon", icon: OpenExternalIcon }}
                             action={() => {
                                 NavigationRouter.transitionTo(`/channels/${ChannelStore.getChannel(message.channel_id)?.guild_id ?? "@me"}/${message.channel_id}${message.id ? "/" + message.id : ""}`);
                                 closeAllModals();
@@ -322,6 +341,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             key="open-user-profile"
                             id="open-user-profile"
                             label="Open user profile"
+                            icon={UserIcon}
+                            leadingAccessory={{ type: "icon", icon: UserIcon }}
                             action={() => {
                                 closeAllModals();
                                 openUserProfile(message.author.id);
@@ -330,10 +351,10 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
                         <Menu.MenuItem
                             key="copy-content"
-                            icon={OpenExternalIcon}
-                            leadingAccessory={{ type: "icon", icon: OpenExternalIcon }}
                             id="copy-content"
                             label="Copy Content"
+                            icon={CopyIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIcon }}
                             action={() => copyWithToast(message.content)}
                         />
 
@@ -341,8 +362,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             key="copy-user-id"
                             id="copy-user-id"
                             label="Copy User ID"
-                            icon={UserIcon}
-                            leadingAccessory={{ type: "icon", icon: UserIcon }}
+                            icon={CopyIdIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                             action={() => copyWithToast(message.author.id)}
                         />
 
@@ -350,20 +371,20 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                             key="copy-message-id"
                             id="copy-message-id"
                             label="Copy Message ID"
+                            icon={CopyIdIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                             action={() => copyWithToast(message.id)}
                         />
 
-                            icon={CopyIcon}
-                            leadingAccessory={{ type: "icon", icon: CopyIcon }}
                         <Menu.MenuItem
                             key="copy-channel-id"
                             id="copy-channel-id"
                             label="Copy Channel ID"
+                            icon={CopyIdIcon}
+                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                             action={() => copyWithToast(message.channel_id)}
                         />
 
-                            icon={CopyIdIcon}
-                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                         {
                             log.message.guildId != null
                             && (
@@ -371,8 +392,8 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
                                     key="copy-server-id"
                                     id="copy-server-id"
                                     label="Copy Server ID"
-                            icon={CopyIdIcon}
-                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
+                                    icon={CopyIdIcon}
+                                    leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                                     action={() => copyWithToast(log.message.guildId!)}
                                 />
                             )
@@ -380,10 +401,10 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
                         <Menu.MenuItem
                             key="delete-log"
-                            icon={CopyIdIcon}
-                            leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
                             id="delete-log"
                             label="Delete Log"
+                            icon={TrashIcon}
+                            leadingAccessory={{ type: "icon", icon: TrashIcon }}
                             color="danger"
                             action={() =>
                                 deleteMessageIDB(log.message.id).then(() => reset())
@@ -392,29 +413,30 @@ function LMessage({ log, isGroupStart, reset, }: LMessageProps) {
 
                     </Menu.Menu>
                 );
-                                    icon={CopyIdIcon}
-                                    leadingAccessory={{ type: "icon", icon: CopyIdIcon }}
             }}>
+            {isGroupStart && (
+                <div className={cl("modal-from")}>
+                    {settings.store.ShowWhereMessageIsFrom && channel?.isDM() && (
+                        <span>From {message.author.username}'s DMs</span>
+                    )}
+                    {settings.store.ShowWhereMessageIsFrom && channel?.isGroupDM() && channel.name && (
+                        <span>From {channel.name} Group DM</span>
+                    )}
+                    {settings.store.ShowWhereMessageIsFrom && channel?.name && guild && (
+                        <span>From {channel.name} in {guild.name}</span>
+                    )}
+                    {deletedTimestamp && <span>Deleted {moment(deletedTimestamp).format("lll")}</span>}
+                </div>
+            )}
             <MessagePreview
-                className={`${cl("modal-msg-preview")} ${message.deleted ? "messagelogger-deleted" : ""}`}
+                className={cl("modal-msg-preview")}
                 author={message.author}
                 message={message}
                 channel={ChannelStore.getChannel(message.channel_id) || new PrivateChannelRecord({ id: "" })}
                 compact={false}
                 isGroupStart={isGroupStart}
                 hideSimpleEmbedContent={false}
-                            icon={TrashIcon}
-                            leadingAccessory={{ type: "icon", icon: TrashIcon }}
             />
-            {settings.store.ShowWhereMessageIsFrom && channel?.isDM() && message?.author && (
-                <span className={`${cl("modal-from")} ${message.deleted ? cl("modal-from-deleted") : cl("modal-from-edited")}`}>From {message.author.username}'s DMs</span>
-            )}
-            {settings.store.ShowWhereMessageIsFrom && channel?.isGroupDM() && channel?.name && (
-                <span className={`${cl("modal-from")} ${message.deleted ? cl("modal-from-deleted") : cl("modal-from-edited")}`}>From {channel.name} Group DM</span>
-            )}
-            {settings.store.ShowWhereMessageIsFrom && !channel?.isDM() && !channel?.isGroupDM() && channel?.name && guild?.name && (
-                <span className={`${cl("modal-from")} ${message.deleted ? cl("modal-from-deleted") : cl("modal-from-edited")}`}>From {channel.name} in {guild.name}</span>
-            )}
         </div>
     );
 }
@@ -429,6 +451,10 @@ function isGroupStart(
     if (!currentMessage || !previousMessage) return true;
 
     if (currentMessage.id === previousMessage.id) return true;
+
+    if (currentMessage.channel_id !== previousMessage.channel_id) return true;
+
+    if (currentMessage.deletedTimestamp?.slice(0, 16) !== previousMessage.deletedTimestamp?.slice(0, 16)) return true;
 
     const [newestMessage, oldestMessage] = sortNewest
         ? [previousMessage, currentMessage]

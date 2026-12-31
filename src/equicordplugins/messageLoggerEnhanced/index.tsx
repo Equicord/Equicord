@@ -8,6 +8,7 @@ export const Native = getNative();
 
 import "./styles.css";
 
+import { addChannelToolbarButton, removeChannelToolbarButton } from "@api/HeaderBar";
 import { LogsIcon } from "@components/Icons";
 import { Devs, EquicordDevs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
@@ -16,14 +17,14 @@ import definePlugin from "@utils/types";
 import { findByPropsLazy } from "@webpack";
 import { FluxDispatcher, MessageStore, SelectedChannelStore, UserStore } from "@webpack/common";
 
-import { OpenLogsButton } from "./components/LogsButton";
+import { OpenLogsButton, ToolbarLogsButton } from "./components/LogsButton";
 import { openLogModal } from "./components/LogsModal";
 import * as idb from "./db";
 import * as LoggedMessageManager from "./LoggedMessageManager";
 import { addMessage } from "./LoggedMessageManager";
 import { settings } from "./settings";
 import { FetchMessagesResponse, LoadMessagePayload, LoggedMessage, LoggedMessageJSON, MessageCreatePayload, MessageDeleteBulkPayload, MessageDeletePayload, MessageUpdatePayload } from "./types";
-import { cleanUpCachedMessage, cleanupUserObject, getNative, hasPingged, isGhostPinged, mapTimestamp, messageJsonToMessageClass, reAddDeletedMessages } from "./utils";
+import { cleanUpCachedMessage, cleanupMessage, cleanupUserObject, getNative, hasPingged, isGhostPinged, mapTimestamp, messageJsonToMessageClass, reAddDeletedMessages } from "./utils";
 import { removeContextMenuBindings, setupContextMenuPatches } from "./utils/contextMenu";
 import { shouldIgnore } from "./utils/index";
 import { LimitedMap } from "./utils/LimitedMap";
@@ -108,7 +109,7 @@ async function messageDeleteBulkHandler({ channelId, guildId, ids }: MessageDele
     const messages = [] as LoggedMessageJSON[];
     for (const id of ids) {
         const msg = await messageDeleteHandler({ type: "MESSAGE_DELETE", channelId, guildId, id, isBulk: true });
-        if (msg) messages.push(msg as LoggedMessageJSON);
+        if (msg) messages.push(cleanupMessage(msg));
     }
 
     await idb.addMessagesBulkIDB(messages);
@@ -306,6 +307,14 @@ export default definePlugin({
                 match: /\i\.attachments\.some\(\i\)\|\|\i\.embeds\.some/,
                 replace: "!arguments[0].deleted && $&"
             }
+        },
+
+        {
+            find: "#{intl::GUILD_COMMUNICATION_DISABLED_ICON_TOOLTIP_BODY}",
+            replacement: {
+                match: /(getUserAvatarURL\(\{avatar:(\i)\.author\.avatar,.{0,100}?,(\i)\):)(\i)(?=,\[)/,
+                replace: "$1($4??$2.author.getAvatarURL?.(null,$3))"
+            }
         }
     ],
     settings,
@@ -318,10 +327,7 @@ export default definePlugin({
 
     headerBarButton: {
         icon: LogsIcon,
-        render() {
-            if (!settings.store.ShowLogsButton) return null;
-            return OpenLogsButton();
-        }
+        render: () => <OpenLogsButton />
     },
 
     processMessageFetch,
@@ -366,6 +372,8 @@ export default definePlugin({
     },
 
     async start() {
+        addChannelToolbarButton("MessageLoggerEnhanced", ToolbarLogsButton);
+
         this.oldGetMessage = oldGetMessage = MessageStore.getMessage;
 
         // we have to do this because the original message logger fetches the message from the store now
@@ -407,6 +415,7 @@ export default definePlugin({
     },
 
     stop() {
+        removeChannelToolbarButton("MessageLoggerEnhanced");
         removeContextMenuBindings();
         MessageStore.getMessage = this.oldGetMessage;
     }

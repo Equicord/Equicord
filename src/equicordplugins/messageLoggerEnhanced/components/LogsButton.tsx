@@ -16,13 +16,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { HeaderBarButton } from "@api/HeaderBar";
+import { ChannelToolbarButton, HeaderBarButton } from "@api/HeaderBar";
 import { LogsIcon } from "@components/Icons";
-import { cl } from "@equicordplugins/messageLoggerEnhanced/index";
+import { cl, settings } from "@equicordplugins/messageLoggerEnhanced/index";
 
 import { openLogModal } from "./LogsModal";
 
 export function OpenLogsButton() {
+    const { ShowLogsButton, logsButtonLocation } = settings.use(["ShowLogsButton", "logsButtonLocation"]);
+    if (!ShowLogsButton || logsButtonLocation !== "titlebar") return null;
+
     return (
         <HeaderBarButton
             className={cl("toolbox-btn")}
@@ -31,4 +34,11 @@ export function OpenLogsButton() {
             icon={LogsIcon}
         />
     );
+}
+
+export function ToolbarLogsButton() {
+    const { ShowLogsButton, logsButtonLocation } = settings.use(["ShowLogsButton", "logsButtonLocation"]);
+    if (!ShowLogsButton || logsButtonLocation !== "toolbar") return null;
+
+    return <ChannelToolbarButton onClick={() => openLogModal()} tooltip="Open Logs" icon={LogsIcon} />;
 }
