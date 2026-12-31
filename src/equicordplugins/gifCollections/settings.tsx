@@ -15,6 +15,7 @@ import { OptionType } from "@utils/types";
 import { Alerts, useState } from "@webpack/common";
 
 import { DATA_COLLECTION_NAME, getCollections, refreshCacheCollection } from "./utils/collectionManager";
+import { layouts, saveExpressionLayouts } from "./utils/expressionCollections";
 import { cl } from "./utils/misc";
 import { downloadCollections, uploadGifCollections } from "./utils/settingsUtils";
 
@@ -85,7 +86,7 @@ export const settings = definePluginSettings({
         description: "Import collections.",
         component: () =>
             <Button onClick={async () =>
-                (await getCollections()).length ? Alerts.show({
+                (await getCollections()).length || layouts.emoji.collections.length || layouts.sticker.collections.length ? Alerts.show({
                     title: "Are you sure?",
                     body: "Importing collections will overwrite your current collections.",
                     confirmText: "Import",
@@ -118,6 +119,10 @@ export const settings = definePluginSettings({
                     onConfirm: async () => {
                         await DataStore.set(DATA_COLLECTION_NAME, []);
                         refreshCacheCollection();
+                        saveExpressionLayouts({
+                            emoji: { ...layouts.emoji, collections: [] },
+                            sticker: { ...layouts.sticker, collections: [] },
+                        });
                     },
                 })}>
                 Reset Collections

@@ -159,3 +159,13 @@
 .vc-gif-collections-button:hover {
     background-color: var(--background-modifier-hover);
 }
+
+.vc-gif-collections-dragging {
+    opacity: 0.4;
+}
+
+.vc-gif-collections-drop-target {
+    border-radius: 8px;
+    outline: 2px solid var(--brand-500);
+    outline-offset: -2px;
+}

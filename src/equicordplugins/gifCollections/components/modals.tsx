@@ -10,7 +10,7 @@ import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
 import { settings } from "@equicordplugins/gifCollections/settings";
 import { Collection, Gif } from "@equicordplugins/gifCollections/types";
-import { cache_collections, createCollection, getItemCollectionNameFromId, moveGifToCollection, renameCollection } from "@equicordplugins/gifCollections/utils/collectionManager";
+import { cache_collections, getItemCollectionNameFromId, moveGifToCollection } from "@equicordplugins/gifCollections/utils/collectionManager";
 import { cl, stripPrefix } from "@equicordplugins/gifCollections/utils/misc";
 import { classes } from "@utils/misc";
 import { RenderModalProps } from "@vencord/discord-types";
@@ -41,12 +41,12 @@ export function openMoveToCollectionModal(gifId: string) {
     openModal(props => <MoveToCollectionModal props={props} gifId={gifId} />);
 }
 
-export function openCreateCollectionModal(gif: Gif) {
-    openModal(props => <CreateCollectionModal props={props} gif={gif} />);
+export function openCreateCollectionModal(onCreate: (name: string) => void) {
+    openModal(props => <CreateCollectionModal props={props} onCreate={onCreate} />);
 }
 
-export function openRenameCollectionModal(name: string) {
-    openModal(props => <RenameCollectionModal props={props} name={name} />);
+export function openRenameCollectionModal(name: string, onRename: (newName: string) => Promise<void>) {
+    openModal(props => <RenameCollectionModal props={props} name={name} onRename={onRename} />);
 }
 
 function InfoModal({ props, title, rows }: { props: RenderModalProps; title: string; rows: { label: string; value: string; }[]; }) {
@@ -106,14 +106,14 @@ function MoveToCollectionModal({ props, gifId }: { props: RenderModalProps; gifI
     );
 }
 
-function CreateCollectionModal({ props, gif }: { props: RenderModalProps; gif: Gif; }) {
+function CreateCollectionModal({ props, onCreate }: { props: RenderModalProps; onCreate: (name: string) => void; }) {
     const [name, setName] = useState("");
     const onSubmit = useCallback((e?: React.FormEvent) => {
         e?.preventDefault();
         if (!name.length) return;
-        createCollection(name, [gif]);
+        onCreate(name);
         props.onClose();
-    }, [name, gif, props]);
+    }, [name, onCreate, props]);
 
     return (
         <Modal
@@ -132,7 +132,7 @@ function CreateCollectionModal({ props, gif }: { props: RenderModalProps; gif: G
     );
 }
 
-function RenameCollectionModal({ props, name }: { props: RenderModalProps; name: string; }) {
+function RenameCollectionModal({ props, name, onRename }: { props: RenderModalProps; name: string; onRename: (newName: string) => Promise<void>; }) {
     const prefix = settings.store.collectionPrefix;
     const strippedName = name.startsWith(prefix) ? name.slice(prefix.length) : name;
     const [newName, setNewName] = useState(strippedName);
@@ -141,9 +141,9 @@ function RenameCollectionModal({ props, name }: { props: RenderModalProps; name:
     const onSubmit = useCallback(async (e?: React.FormEvent) => {
         e?.preventDefault();
         if (!newName.length || tooLong) return;
-        await renameCollection(name, newName);
+        await onRename(newName);
         props.onClose();
-    }, [newName, name, tooLong, props]);
+    }, [newName, onRename, tooLong, props]);
 
     return (
         <Modal
