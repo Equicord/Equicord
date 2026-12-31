@@ -53,12 +53,12 @@ export const soundTypes: readonly SoundType[] = [
     { name: "Highfive Whistle", id: "highfive_whistle" },
     { name: "Human Man", id: "human_man" },
     { name: "LoFi Message", id: "lofi_message1" },
-    { name: "Mention 1 (@role)", id: "mention1" },
-    { name: "Mention 2 (@everyone)", id: "mention2" },
-    { name: "Mention 3 (@here)", id: "mention3" },
+    { name: "Mention 1", id: "mention1" },
+    { name: "Mention 2 (Stream Ping)", id: "mention2" },
+    { name: "Mention 3 (Audio Device Changed)", id: "mention3" },
     { name: "Message 1 (Generic)", id: "message1", seasonal: ["halloween_message1"] },
-    { name: "Message 2 (Reply in Server)", id: "message2" },
-    { name: "Message 3 (DMs and Group DMs)", id: "message3" },
+    { name: "Message 2 (Activity Started)", id: "message2" },
+    { name: "Message 3 (Current Channel)", id: "message3" },
     { name: "Mute", id: "mute", seasonal: ["halloween_mute", "winter_mute"] },
     { name: "Overlay Unlock", id: "overlayunlock" },
     { name: "Poggermode Achievement", id: "poggermode_achievement_unlock" },
@@ -82,6 +82,16 @@ export const soundTypes: readonly SoundType[] = [
     { name: "User Moved", id: "user_moved" },
     { name: "Vibing Wumpus", id: "vibing_wumpus" }
 ] as const;
+
+export const messageSoundTypes: readonly SoundType[] = [
+    { name: "Direct Messages", id: "message1:dm" },
+    { name: "Group DMs", id: "message1:group_dm" },
+    { name: "Server Messages", id: "message1:server" },
+    { name: "Replies to You", id: "message1:reply" },
+    { name: "Mentions", id: "message1:mention" },
+    { name: "Role Mentions", id: "message1:role" },
+    { name: "@everyone and @here", id: "message1:everyone" }
+];
 
 export function makeEmptyOverride(): SoundOverride {
     return {

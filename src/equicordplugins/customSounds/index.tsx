@@ -13,12 +13,13 @@ import { Button } from "@components/Button";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
+import { MessageJSON } from "@vencord/discord-types";
 import { findLazy, mapMangledModuleLazy } from "@webpack";
-import { IncomingCallStore, React, RelationshipStore, showToast, SoundpackStore, TabBar, TextInput } from "@webpack/common";
+import { ChannelStore, GuildMemberStore, IncomingCallStore, React, RelationshipStore, showToast, SoundpackStore, TabBar, TextInput, UserGuildSettingsStore, UserStore } from "@webpack/common";
 
 import { getAllAudio, getAudioDataURI } from "./audioStore";
 import { SoundOverrideComponent } from "./SoundOverrideComponent";
-import { makeEmptyOverride, SoundOverride, soundTypes } from "./types";
+import { makeEmptyOverride, messageSoundTypes, SoundOverride, soundTypes } from "./types";
 import { UserRingtones } from "./UserRingtones";
 
 const Soundpacks: Record<string, string> = findLazy(m => m.WINTER_HOLIDAY === "winter_holiday");
@@ -28,7 +29,7 @@ const { getSoundpackMap } = mapMangledModuleLazy('message1:"bit_message1"', {
 
 const cl = classNameFactory("vc-custom-sounds-");
 
-const allSoundTypes = soundTypes || [];
+const allSoundTypes = [...soundTypes, ...messageSoundTypes];
 
 const AUDIO_STORE_KEY = "ScattrdCustomSounds";
 
@@ -55,6 +56,9 @@ export const getCustomSoundURL: AudioProcessor = (data: PreprocessAudioData) => 
     let userId: string | undefined;
     if (data.audio.startsWith("call_ringing:")) [data.audio, userId] = data.audio.split(":");
 
+    const messageSoundId = messageSoundTypes.find(type => type.id === data.audio)?.id;
+    if (messageSoundId) data.audio = getSoundpackMap(SoundpackStore.getSoundpack()).message1 ?? "message1";
+
     if (settings.store.soundpack) {
         const current: Record<string, string> = getSoundpackMap(SoundpackStore.getSoundpack());
         const name = Object.keys(current).find(key => current[key] === data.audio) ?? data.audio;
@@ -65,7 +69,7 @@ export const getCustomSoundURL: AudioProcessor = (data: PreprocessAudioData) => 
     if (soundId === "call_ringing") userId ??= IncomingCallStore.getIncomingCalls()[0]?.senderId;
 
     const userOverride = userId && RelationshipStore.isFriend(userId) ? settings.store.userRingtones[userId] : undefined;
-    const override = userOverride?.enabled ? userOverride : getOverride(soundId);
+    const override = userOverride?.enabled ? userOverride : getOverride(messageSoundId ?? soundId);
 
     if (!override?.enabled) {
         return;
@@ -342,7 +346,7 @@ export const settings = definePluginSettings({
                 showToast({ text: `Exported ${overrides.length} settings (audio files not included)` });
             };
 
-            const filteredSoundTypes = allSoundTypes.filter(type =>
+            const filteredSoundTypes = (tab === "messages" ? messageSoundTypes : soundTypes).filter(type =>
                 type.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 type.id.toLowerCase().includes(searchQuery.toLowerCase())
             );
@@ -374,6 +378,7 @@ export const settings = definePluginSettings({
                         }}
                     >
                         <TabBar.Item id="global" className={cl("tab")}>Global</TabBar.Item>
+                        <TabBar.Item id="messages" className={cl("tab")}>Messages</TabBar.Item>
                         <TabBar.Item id="friends" className={cl("tab")}>Friends</TabBar.Item>
                     </TabBar>
 
@@ -381,14 +386,14 @@ export const settings = definePluginSettings({
                         <TextInput
                             value={searchQuery}
                             onChange={e => setSearchQuery(e)}
-                            placeholder={tab === "global" ? "Search by name or ID" : "Search friends"}
+                            placeholder={tab === "friends" ? "Search friends" : "Search by name or ID"}
                         />
                     </div>
 
                     {tab === "friends" && <UserRingtones key={resetTrigger} query={searchQuery} />}
 
                     <div className={cl("sounds-list")}>
-                        {tab === "global" && filteredSoundTypes.map(type => {
+                        {tab !== "friends" && filteredSoundTypes.map(type => {
                             const currentOverride = getOverride(type.id);
 
                             return (
@@ -444,10 +449,43 @@ export default definePlugin({
                 match: /(?<=!\i\.current\?\()(\i)\.loop\(\)/,
                 replace: "$1.processAudio?.(),$&"
             }
+        },
+        {
+            find: 'notif_type:"MESSAGE_CREATE"',
+            replacement: [
+                {
+                    match: /(?<=playNotificationSound\()\i(?=,)/,
+                    replace: "$self.getMessageSound(arguments[0].message)"
+                },
+                {
+                    match: /(?<=sound:\i\?)\i(?=:void 0)/,
+                    replace: "$self.getMessageSound(arguments[0].message)"
+                }
+            ]
         }
     ],
     startAt: StartAt.Init,
     audioProcessor: getCustomSoundURL,
+
+    getMessageSound(message: MessageJSON) {
+        const channel = ChannelStore.getChannel(message.channel_id);
+        const { id } = UserStore.getCurrentUser();
+        const pinged = message.mentions.some(user => user.id === id);
+        const roles = GuildMemberStore.getMember(channel.guild_id, id)?.roles;
+
+        const matches = {
+            "message1:dm": channel.isDM(),
+            "message1:reply": pinged && message.referenced_message?.author.id === id,
+            "message1:mention": pinged,
+            "message1:role": !UserGuildSettingsStore.isSuppressRolesEnabled(channel.guild_id) && message.mention_roles.some(role => roles?.includes(role)),
+            "message1:everyone": !UserGuildSettingsStore.isSuppressEveryoneEnabled(channel.guild_id) && message.mention_everyone,
+            "message1:group_dm": channel.isGroupDM(),
+            "message1:server": !channel.isPrivate()
+        };
+
+        return Object.keys(matches).find(key => matches[key] && getOverride(key).enabled) ?? "message1";
+    },
+
     flux: {
         RELATIONSHIP_REMOVE({ relationship }) {
             delete settings.store.userRingtones[relationship.id];
