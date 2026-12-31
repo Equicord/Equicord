@@ -88,6 +88,10 @@ interface OpenImageProps {
 function openImage({ url, width, height, event }: OpenImageProps) {
     event?.stopPropagation();
     const u = new URL(url, window.location.href);
+    if (![window.location.host, window.GLOBAL_ENV.CDN_HOST].includes(u.host)) {
+        openImageModal({ url, width, height });
+        return;
+    }
 
     const format = url.startsWith("/")
         ? "png"
@@ -260,6 +264,7 @@ export default definePlugin({
     description: "Makes avatars and banners in user profiles clickable, adds View Icon/Banner/Avatar Decoration entries in the user, server and group channel context menu.",
     tags: ["Media", "Servers", "Appearance"],
     searchTerms: ["ImageUtilities"],
+    isModified: true,
     dependencies: ["DynamicImageModalAPI"],
 
     settings,
