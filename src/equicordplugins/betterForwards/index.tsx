@@ -20,6 +20,7 @@ import { ChannelActionCreators, ChannelStore, Checkbox, React, Tooltip, useMemo,
 import { Dispatch, MouseEvent, ReactNode, SetStateAction } from "react";
 
 import { ForwardFooter, ForwardPicker } from "./components";
+import { forwardAll, getForwardTitle, isMultiForward, onForward } from "./multiForward";
 import managedStyle from "./style.css?managed";
 
 export const cl = classNameFactory("vc-betterforwards-");
@@ -55,8 +56,10 @@ const getId = ({ id, type }: { id: string; type: string; }) => {
     );
 };
 
+const isValidDelay = (value: number) => value >= 0 || "Must be 0 or higher.";
+
 // Taken From Signature :)
-const settings = definePluginSettings({
+export const settings = definePluginSettings({
     resendOnFail: {
         description: "This will attempt to resend a forwarded message if the forward fails. Could cause unintentional pings or text spam. Bypasses NSFW restrictions.",
         type: OptionType.BOOLEAN,
@@ -84,6 +87,40 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         default: false,
         restartNeeded: true
+    },
+    multiForward: {
+        description: "Forward every message you have highlighted when you click Forward on one of them.",
+        type: OptionType.BOOLEAN,
+        default: true,
+        restartNeeded: true
+    },
+    baseDelay: {
+        description: "Delay between each highlighted message in milliseconds.",
+        type: OptionType.NUMBER,
+        default: 2500,
+        hidden: () => !settings.store.multiForward,
+        isValid: isValidDelay
+    },
+    randomizeDelay: {
+        description: "Add or subtract up to this many milliseconds from each delay.",
+        type: OptionType.NUMBER,
+        default: 500,
+        hidden: () => !settings.store.multiForward,
+        isValid: isValidDelay
+    },
+    cooldownCount: {
+        description: "Take a longer break after this many messages. Set to 0 to disable.",
+        type: OptionType.NUMBER,
+        default: 5,
+        hidden: () => !settings.store.multiForward,
+        isValid: isValidDelay
+    },
+    cooldownDelay: {
+        description: "Extra time to wait during that break in milliseconds.",
+        type: OptionType.NUMBER,
+        default: 5000,
+        hidden: () => !settings.store.multiForward,
+        isValid: isValidDelay
     }
 });
 
@@ -92,8 +129,8 @@ export default definePlugin({
     name: "BetterForwards",
     description: "Message forward utilities including NSFW bypass and UI improvements.",
     tags: ["Chat", "Utility"],
-    searchTerms: ["selfForward", "betterForwardMeta"],
-    authors: [Devs.thororen, Devs.sadan, Devs.nin0dev, EquicordDevs.VillainsRule, Devs.Davri],
+    searchTerms: ["selfForward", "betterForwardMeta", "multiForward"],
+    authors: [Devs.thororen, Devs.sadan, Devs.nin0dev, EquicordDevs.VillainsRule, Devs.Davri, EquicordDevs.ELJoOker],
     settings,
     managedStyle,
     patches: [
@@ -106,8 +143,27 @@ export default definePlugin({
             }
         },
         {
+            find: '="forward-modal";',
+            predicate: () => settings.store.multiForward,
+            replacement: [
+                {
+                    match: /(?<=customSendHandler:\i\}=\i;)/,
+                    replace: "$self.onForward(arguments[0]);"
+                },
+                {
+                    match: /(?<=customSendHandler:\i,)(?=source:\i\}\))/,
+                    replace: "customTitle:$self.getForwardTitle(),"
+                }
+            ]
+        },
+        {
             find: "#{intl::MESSAGE_ACTION_FORWARD_TO}",
             replacement: [
+                {
+                    match: /(?<=;)(?=let \i=await (\i)\.sendForwards\((\i,\i,\{\.\.\.\i,withMessage:\i\})\))/,
+                    replace: "if($self.isMultiForward())return $self.forwardAll($1,$2);",
+                    predicate: () => settings.store.multiForward
+                },
                 {
                     match: /(?<=hasContextMessage:null!=(\i)&&.{100,150}?let (\i)=.{0,25}rejected.{0,25}\);)(?=.{0,25}message:(\i))/,
                     replace: (_, additionalMessage, channels, message) =>
@@ -158,7 +214,12 @@ export default definePlugin({
         }
     ],
 
-    async sendForward(additionalMessage: string | null, channels: { id: string; type: string; }[], message: Message, options: ForwardOptions) {
+    onForward,
+    getForwardTitle,
+    isMultiForward,
+    forwardAll,
+
+    async sendForward(additionalMessage: string | null | undefined, channels: { id: string; type: string; }[], message: Message, options: ForwardOptions) {
         const contentMessage = message.messageSnapshots[0]?.message ?? message;
 
         const newLine = `\n${settings.store.forwardPreface} `;
