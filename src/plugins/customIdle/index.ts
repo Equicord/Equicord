@@ -8,7 +8,7 @@ import { currentNotice, NoticeColors, noticesQueue, showNotice } from "@api/Noti
 import { definePluginSettings } from "@api/Settings";
 import { Devs } from "@utils/constants";
 import definePlugin, { makeRange, OptionType } from "@utils/types";
-import { FluxDispatcher } from "@webpack/common";
+import { FluxDispatcher, SelfPresenceStore } from "@webpack/common";
 
 const settings = definePluginSettings({
     idleTimeout: {
@@ -19,6 +19,13 @@ const settings = definePluginSettings({
         stickToMarkers: false,
         restartNeeded: true // Because of the setInterval patch
     },
+    offlineTimeout: {
+        description: "Minutes of inactivity before going from idle to invisible (0 to disable)",
+        type: OptionType.SLIDER,
+        markers: makeRange(0, 240, 30),
+        default: 0,
+        stickToMarkers: false
+    },
     remainInIdle: {
         description: "When you come back to Discord, remain idle until you confirm you want to go online",
         type: OptionType.BOOLEAN,
@@ -26,11 +33,14 @@ const settings = definePluginSettings({
     }
 });
 
+let isOffline = false;
+
 export default definePlugin({
     name: "CustomIdle",
     description: "Allows you to set the time before Discord goes idle (or disable auto-idle)",
     tags: ["Activity", "Customisation"],
     authors: [Devs.newwares],
+    isModified: true,
     settings,
     patches: [
         {
@@ -47,6 +57,10 @@ export default definePlugin({
                 {
                     match: /\i\.\i\.dispatch\({type:"IDLE",idle:!1}\)/,
                     replace: "$self.handleOnline()"
+                },
+                {
+                    match: /let \i;(?=Date\.now\(\)-(\i)>)/,
+                    replace: "$&$self.handleOffline($1);"
                 }
             ]
         }
@@ -79,6 +93,15 @@ export default definePlugin({
                 });
             }
         });
+    },
+
+    handleOffline(lastActive: number) {
+        const { offlineTimeout } = settings.store;
+        const inactive = offlineTimeout !== 0 && Date.now() - lastActive > offlineTimeout * 60000;
+        if (inactive ? SelfPresenceStore.getStatus() !== "idle" : !isOffline) return;
+
+        isOffline = inactive;
+        FluxDispatcher.dispatch({ type: "FORCE_INVISIBLE", invisible: inactive });
     },
 
     getIdleTimeout() {
