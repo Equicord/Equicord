@@ -10,15 +10,17 @@ import { Heading } from "@components/Heading";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { Channel, SoundboardSound } from "@vencord/discord-types";
-import { findByCodeLazy } from "@webpack";
-import { Constants, GuildStore, Menu, PermissionsBits, PermissionStore, SearchableSelect, SoundboardStore, useEffect, useStateFromStores } from "@webpack/common";
+import { findByCodeLazy, findComponentByCodeLazy } from "@webpack";
+import { Constants, GuildStore, Menu, PermissionsBits, PermissionStore, SoundboardStore, useEffect, useStateFromStores } from "@webpack/common";
 
 const fetchSounds: () => Promise<unknown> = findByCodeLazy('"SOUNDBOARD_FETCH_DEFAULT_SOUNDS"');
+const ManaComboSelect = findComponentByCodeLazy("showChevronButton:!0");
 
 function SoundPicker() {
     const { sounds } = settings.use(["sounds"]);
     const isLoaded = useStateFromStores([SoundboardStore], () => SoundboardStore.hasFetchedAllSounds());
     const options = Array.from(SoundboardStore.getSounds().values()).flat().map(s => ({
+        id: s.soundId,
         value: s.soundId,
         label: `${s.name} (${GuildStore.getGuild(s.guildId)?.name ?? "Discord"})`
     }));
@@ -28,15 +30,16 @@ function SoundPicker() {
     return (
         <section>
             <Heading>Entrance Sounds</Heading>
-            <SearchableSelect
+            <ManaComboSelect
                 options={options}
                 value={sounds.map(s => s.soundId)}
                 placeholder="Select sounds"
-                maxVisibleItems={6}
+                maxOptionsVisible={6}
                 closeOnSelect={false}
-                isDisabled={!isLoaded}
-                multi
-                onChange={(ids: string[]) => {
+                disabled={!isLoaded}
+                selectionMode="multiple"
+                wrapTags
+                onSelectionChange={(ids: string[]) => {
                     settings.store.sounds = ids
                         .map(id => SoundboardStore.getSoundById(id))
                         .filter(Boolean)
