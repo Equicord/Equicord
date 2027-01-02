@@ -1385,6 +1385,10 @@ export const EquicordDevs = Object.freeze({
     Miguelki: {
         name: "Miguelki",
         id: 523415130751500298n
+    },
+     maartix1: {
+        name: "maartix1",
+        id: 1466085013580943547n
     }
 } satisfies Record<string, Dev>);
 
